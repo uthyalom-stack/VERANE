@@ -339,10 +339,22 @@ export async function initTursoSchema() {
   ].filter((column) => !productColumns.has(column.name));
 
   for (const column of missingProductColumns) {
-    await client.execute(
-      `ALTER TABLE "Product" ADD COLUMN ${column.definition};`
-    );
-    console.log(`[TURSO DB INIT] Added missing Product column: ${column.name}`);
+    try {
+      await client.execute(
+        `ALTER TABLE "Product" ADD COLUMN ${column.definition};`
+      );
+      console.log(`[TURSO DB INIT] Added missing Product column: ${column.name}`);
+    } catch (error) {
+      // Another initializer may have added this column after our PRAGMA check.
+      const refreshed = await client.execute('PRAGMA table_info("Product");');
+      const refreshedColumns = new Set(
+        refreshed.rows.map((row) => String(row.name))
+      );
+      if (!refreshedColumns.has(column.name)) {
+        throw error;
+      }
+      console.log(`[TURSO DB INIT] Product column already repaired concurrently: ${column.name}`);
+    }
   }
 
   // Verify total non-sqlite internal tables created
