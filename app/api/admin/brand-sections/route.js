@@ -300,6 +300,16 @@ export async function PUT(request) {
       );
     }
 
+    if (!admin.isSuperAdmin && admin.brand !== brand) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Forbidden. You can only manage sections for your store.",
+        },
+        { status: 403 }
+      );
+    }
+
     if (!Array.isArray(body.sections)) {
       return NextResponse.json(
         {
@@ -501,10 +511,33 @@ export async function DELETE(request) {
       );
     }
 
+    const existingSection = await prisma.homepageSection.findUnique({
+      where: { id },
+      select: { id: true, key: true },
+    });
+
+    if (!existingSection) {
+      return NextResponse.json(
+        { success: false, error: "Section not found." },
+        { status: 404 }
+      );
+    }
+
+    if (
+      !admin.isSuperAdmin &&
+      !existingSection.key.startsWith(`brand-${admin.brand.toLowerCase()}-`)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Forbidden. You can only manage sections for your store.",
+        },
+        { status: 403 }
+      );
+    }
+
     await prisma.homepageSection.delete({
-      where: {
-        id,
-      },
+      where: { id },
     });
 
     return NextResponse.json({

@@ -324,6 +324,39 @@ export async function initTursoSchema() {
     }
   }
 
+  // Repair additive Product columns when an older database already had a
+  // Product table before the initial CREATE TABLE IF NOT EXISTS migration ran.
+  // SQLite's CREATE TABLE IF NOT EXISTS does not add columns to existing tables.
+  const productColumnsResult = await client.execute('PRAGMA table_info("Product");');
+  const productColumns = new Set(
+    productColumnsResult.rows.map((row) => String(row.name))
+  );
+  const missingProductColumns = [
+    { name: "weight", definition: '"weight" REAL' },
+    { name: "packageLength", definition: '"packageLength" REAL DEFAULT 15' },
+    { name: "packageWidth", definition: '"packageWidth" REAL DEFAULT 15' },
+    { name: "packageHeight", definition: '"packageHeight" REAL DEFAULT 15' },
+  ].filter((column) => !productColumns.has(column.name));
+
+  for (const column of missingProductColumns) {
+    try {
+      await client.execute(
+        `ALTER TABLE "Product" ADD COLUMN ${column.definition};`
+      );
+      console.log(`[TURSO DB INIT] Added missing Product column: ${column.name}`);
+    } catch (error) {
+      // Another initializer may have added this column after our PRAGMA check.
+      const refreshed = await client.execute('PRAGMA table_info("Product");');
+      const refreshedColumns = new Set(
+        refreshed.rows.map((row) => String(row.name))
+      );
+      if (!refreshedColumns.has(column.name)) {
+        throw error;
+      }
+      console.log(`[TURSO DB INIT] Product column already repaired concurrently: ${column.name}`);
+    }
+  }
+
   // Verify total non-sqlite internal tables created
   const tablesResult = await client.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';");
   const tableNames = tablesResult.rows.map((row) => String(row.name));

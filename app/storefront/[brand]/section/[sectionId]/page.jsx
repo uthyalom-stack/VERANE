@@ -5,11 +5,20 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import ProductCard from "@/components/storefront/ProductCard";
 
-const VALID_BRANDS = ["UTHY_LUXURY", "ALOMZIEE_FOOTIES"];
+const BRAND_ALIASES = {
+  UTHY: "UTHY_LUXURY",
+  UTHY_LUXURY: "UTHY_LUXURY",
+  ALOMZIEE: "ALOMZIEE_FOOTIES",
+  ALOMZIEE_FOOTIES: "ALOMZIEE_FOOTIES",
+};
+
+function normalizeBrand(value) {
+  return BRAND_ALIASES[String(value || "").trim().toUpperCase()] || null;
+}
 
 export default function StorefrontSectionPage() {
   const params = useParams();
-  const brand = params?.brand;
+  const brand = normalizeBrand(params?.brand);
   const sectionId = params?.sectionId;
   const [section, setSection] = useState(null);
   const [brandName, setBrandName] = useState("");
@@ -24,7 +33,7 @@ export default function StorefrontSectionPage() {
         setLoading(true);
         setError("");
 
-        if (!VALID_BRANDS.includes(brand)) throw new Error("Invalid store.");
+        if (!brand) throw new Error("Invalid store.");
 
         const response = await fetch(`/api/storefront/${encodeURIComponent(brand)}`, {
           cache: "no-store",

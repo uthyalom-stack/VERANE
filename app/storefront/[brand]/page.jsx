@@ -6,7 +6,16 @@ import { useParams } from "next/navigation";
 import StorefrontProductActions from "@/components/StorefrontProductActions";
 import { getProductStockStatus } from "@/lib/product-options";
 
-const VALID_BRANDS = ["UTHY_LUXURY", "ALOMZIEE_FOOTIES"];
+const BRAND_ALIASES = {
+  UTHY: "UTHY_LUXURY",
+  UTHY_LUXURY: "UTHY_LUXURY",
+  ALOMZIEE: "ALOMZIEE_FOOTIES",
+  ALOMZIEE_FOOTIES: "ALOMZIEE_FOOTIES",
+};
+
+function normalizeBrand(value) {
+  return BRAND_ALIASES[String(value || "").trim().toUpperCase()] || null;
+}
 
 function formatPrice(price) {
   return `₦${Number(price || 0).toLocaleString("en-NG")}`;
@@ -64,7 +73,7 @@ function ProductCard({ product }) {
 
 export default function BrandStorefrontPage() {
   const params = useParams();
-  const brand = params?.brand;
+  const brand = normalizeBrand(params?.brand);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,7 +86,7 @@ export default function BrandStorefrontPage() {
         setLoading(true);
         setError("");
 
-        if (!VALID_BRANDS.includes(brand)) throw new Error("Invalid store.");
+        if (!brand) throw new Error("Invalid store.");
 
         const response = await fetch(`/api/storefront/${encodeURIComponent(brand)}`, { cache: "no-store" });
         const result = await response.json().catch(() => null);
