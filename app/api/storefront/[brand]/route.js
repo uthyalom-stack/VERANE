@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
-const VALID_BRANDS = ["UTHY_LUXURY", "ALOMZIEE_FOOTIES"];
+const BRAND_ALIASES = {
+  UTHY: "UTHY_LUXURY",
+  UTHY_LUXURY: "UTHY_LUXURY",
+  ALOMZIEE: "ALOMZIEE_FOOTIES",
+  ALOMZIEE_FOOTIES: "ALOMZIEE_FOOTIES",
+};
+
+function normalizeBrand(value) {
+  return BRAND_ALIASES[String(value || "").trim().toUpperCase()] || null;
+}
 
 function getStorageKey(brand) {
   return `storefront:${brand}`;
@@ -86,9 +95,10 @@ function toPublicProduct(product) {
  */
 export async function GET(request, { params }) {
   try {
-    const { brand } = await params;
+    const { brand: brandParam } = await params;
+    const brand = normalizeBrand(brandParam);
 
-    if (!VALID_BRANDS.includes(brand)) {
+    if (!brand) {
       return NextResponse.json(
         { success: false, error: "Invalid brand." },
         { status: 400 }
