@@ -1,6 +1,7 @@
 import "server-only";
 import "./globals.css";
 import { headers } from "next/headers";
+import { normalizeSiteUrl } from "@/lib/site-url";
 
 async function getPageContext() {
   const requestHeaders = await headers();
@@ -27,7 +28,9 @@ export async function generateMetadata() {
   const siteName = settings?.siteName || "VÉRANE";
   const tagline = settings?.tagline || "UTHY LUXURY × ALOMZIEE FOOTIES";
   const description = settings?.description || "Two brands. One expression. Premium handmade fashion.";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "https://verane.vercel.app";
+  const siteUrl = normalizeSiteUrl(
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL
+  );
 
   if (isAdminRoute) {
     return {
