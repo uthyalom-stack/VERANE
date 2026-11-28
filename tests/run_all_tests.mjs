@@ -2,6 +2,7 @@ import { spawn } from "child_process";
 import path from "path";
 
 const testFiles = [
+  "tests/test_site_url.js",
   "tests/test_security_audit_suite.js",
   "tests/test_turso_shared_client_adapter.js",
   "tests/test_customer_auth.js",
