@@ -144,9 +144,7 @@ export default function CollaborationProductPage() {
         );
       }
 
-      const currentCollaboration =
-        collaborationData?.collaboration ||
-        collaborationData?.request;
+      const currentCollaboration = collaborationData?.collaboration;
 
       if (!currentCollaboration) {
         throw new Error(
@@ -309,6 +307,15 @@ export default function CollaborationProductPage() {
       return;
     }
 
+    if (!collaboration?.id) {
+      setError("The active collaboration record could not be identified.");
+      return;
+    }
+
+    const isBrandA =
+      admin?.role === "SUPERADMIN" ||
+      normalizeBrand(admin?.role) === normalizeBrand(collaboration?.brandA);
+
     try {
       setSaving(true);
 
@@ -321,9 +328,9 @@ export default function CollaborationProductPage() {
           },
           credentials: "include",
           body: JSON.stringify({
-            collaborationId: collaboration?.id,
-            productAId: selectedProductA,
-            productBId: selectedProductB,
+            collaborationId: collaboration.id,
+            productAId: isBrandA ? selectedProductA : selectedProductB,
+            productBId: isBrandA ? selectedProductB : selectedProductA,
             name: name.trim(),
             description: description.trim(),
             price: numericPrice,
