@@ -28,7 +28,7 @@ async function run() {
       "Product.weight",
     ].sort());
 
-    const product = await client.execute('SELECT * FROM "Product" WHERE "id" = "p1";');
+    const product = await client.execute({ sql: 'SELECT * FROM "Product" WHERE "id" = ?;', args: ["p1"] });
     assert.equal(product.rows[0].name, "Legacy product");
     assert.equal(product.rows[0].sizeGuideImage, null);
     assert.equal(product.rows[0].weight, null);
@@ -36,7 +36,7 @@ async function run() {
     assert.equal(Number(product.rows[0].packageWidth), 15);
     assert.equal(Number(product.rows[0].packageHeight), 15);
 
-    const category = await client.execute('SELECT * FROM "Category" WHERE "id" = "c1";');
+    const category = await client.execute({ sql: 'SELECT * FROM "Category" WHERE "id" = ?;', args: ["c1"] });
     assert.equal(category.rows[0].name, "Legacy category");
     assert.equal(category.rows[0].sizeType, "none");
     assert.equal(category.rows[0].shippingWeight, null);
