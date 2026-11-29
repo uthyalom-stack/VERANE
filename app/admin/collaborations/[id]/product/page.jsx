@@ -163,71 +163,50 @@ export default function CollaborationProductPage() {
         );
       }
 
-      setCollaboration(currentCollaboration);
-
+      // The route parameter is the accepted CollaborationRequest ID. The
+      // nested Collaboration has its own ID, which the products API requires.
       const productsResponse = await fetch(
-        "/api/admin/products",
+        `/api/admin/collaborations/${currentCollaboration.id}/products`,
         {
           cache: "no-store",
           credentials: "include",
         }
       );
 
-      const productsData =
-        await productsResponse
-          .json()
-          .catch(() => null);
-
-      if (!productsResponse.ok) {
+      const productsData = await productsResponse.json().catch(() => null);
+      if (!productsResponse.ok || !productsData?.collaboration) {
         throw new Error(
-          productsData?.error ||
-            "Failed to load products."
+          productsData?.error || "Failed to load collaboration products."
         );
       }
 
-      const allProducts = Array.isArray(productsData)
-        ? productsData
-        : Array.isArray(productsData?.products)
-        ? productsData.products
+      const activeCollaboration = productsData.collaboration;
+      setCollaboration(activeCollaboration);
+
+      const brandA = normalizeBrand(activeCollaboration.brandA);
+      const brandB = normalizeBrand(activeCollaboration.brandB);
+      const currentBrand =
+        currentAdmin.role === "SUPERADMIN"
+          ? brandA
+          : normalizeBrand(currentAdmin.role);
+
+      if (currentBrand !== brandA && currentBrand !== brandB) {
+        throw new Error("This admin account is not assigned to either brand in this collaboration.");
+      }
+
+      const brandAProducts = Array.isArray(productsData.brandAProducts)
+        ? productsData.brandAProducts
+        : [];
+      const brandBProducts = Array.isArray(productsData.brandBProducts)
+        ? productsData.brandBProducts
         : [];
 
-      const currentBrand =
-        normalizeBrand(currentAdmin.role);
+      setMyProducts(currentBrand === brandA ? brandAProducts : brandBProducts);
+      setPartnerProducts(currentBrand === brandA ? brandBProducts : brandAProducts);
 
-      const brandA = normalizeBrand(
-        currentCollaboration.brandA
-      );
-
-      const brandB = normalizeBrand(
-        currentCollaboration.brandB
-      );
-
-      const currentBrandProducts =
-        allProducts.filter(
-          (product) =>
-            normalizeBrand(product.brand) ===
-            currentBrand
-        );
-
-      const partnerBrand =
-        currentBrand === brandA
-          ? brandB
-          : brandA;
-
-      const partnerBrandProducts =
-        allProducts.filter(
-          (product) =>
-            normalizeBrand(product.brand) ===
-            partnerBrand
-        );
-
-      setMyProducts(currentBrandProducts);
-      setPartnerProducts(partnerBrandProducts);
-
-      const existingProducts =
-        Array.isArray(currentCollaboration.products)
-          ? currentCollaboration.products
-          : [];
+      const existingProducts = Array.isArray(activeCollaboration.products)
+        ? activeCollaboration.products
+        : [];
 
       if (existingProducts.length > 0) {
         const existing = existingProducts[0];
@@ -342,7 +321,7 @@ export default function CollaborationProductPage() {
           },
           credentials: "include",
           body: JSON.stringify({
-            collaborationId,
+            collaborationId: collaboration?.id,
             productAId: selectedProductA,
             productBId: selectedProductB,
             name: name.trim(),
