@@ -98,3 +98,17 @@ jobs:
           EOF
       - name: Run Cloudflare Workers runtime smoke tests
         run: npm run cf:smoke
+
+      # Production deployment is deliberately opt-in: the merge commit must
+      # carry the explicit marker after all build and preview checks pass.
+      - name: Deploy verified Worker to Cloudflare
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[deploy-cloudflare]')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 61aece9fb45d1e944c2368cc4b58c232
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not configured in GitHub Actions secrets."
+            exit 1
+          fi
+          npx wrangler deploy
