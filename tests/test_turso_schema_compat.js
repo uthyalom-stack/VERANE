@@ -14,8 +14,8 @@ async function run() {
   try {
     await client.execute('CREATE TABLE "Product" ("id" TEXT PRIMARY KEY, "name" TEXT NOT NULL);');
     await client.execute('CREATE TABLE "Category" ("id" TEXT PRIMARY KEY, "name" TEXT NOT NULL);');
-    await client.execute('INSERT INTO "Product" ("id", "name") VALUES ("p1", "Legacy product");');
-    await client.execute('INSERT INTO "Category" ("id", "name") VALUES ("c1", "Legacy category");');
+    await client.execute({ sql: 'INSERT INTO "Product" ("id", "name") VALUES (?, ?);', args: ["p1", "Legacy product"] });
+    await client.execute({ sql: 'INSERT INTO "Category" ("id", "name") VALUES (?, ?);', args: ["c1", "Legacy category"] });
 
     const repaired = await ensureLegacyTursoColumns(client, quietLogger);
     assert.deepEqual(repaired.sort(), [
