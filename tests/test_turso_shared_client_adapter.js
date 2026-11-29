@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import path from "node:path";
 import fs from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const testDbPath = path.join(process.cwd(), "prisma/test_adapter_suite.db");
 if (fs.existsSync(testDbPath)) {
@@ -9,15 +10,18 @@ if (fs.existsSync(testDbPath)) {
 
 process.env.TURSO_DATABASE_URL = "file:" + testDbPath;
 
-// Simulate OpenNext's request-scoped Cloudflare context getter. Each distinct
-// ExecutionContext must receive its own Prisma/libSQL client.
-let activeRequestContext = {};
+// Simulate OpenNext's AsyncLocalStorage-backed request context getter.
+const requestContextStorage = new AsyncLocalStorage();
+const defaultRequestContext = { ctx: {} };
 Object.defineProperty(globalThis, Symbol.for("__cloudflare-context__"), {
   configurable: true,
   get() {
-    return { ctx: activeRequestContext };
+    return requestContextStorage.getStore() || defaultRequestContext;
   },
 });
+function inSeparateWorkerRequest(callback) {
+  return requestContextStorage.run({ ctx: {} }, callback);
+}
 
 import { initTursoSchema } from "../scripts/init-turso-db.mjs";
 
@@ -30,19 +34,18 @@ async function runComprehensiveAdapterTest() {
   const { checkRateLimit, recordFailedAttempt, resetRateLimit } = await import("../lib/rate-limit.js");
 
   console.log("--- 1. Testing Products, Categories, Collections & Search Parity ---");
-  const firstRequestContext = activeRequestContext;
   const category = await prisma.category.create({
     data: { brand: "UTHY_LUXURY", name: "Formal Shirts", slug: "formal-shirts" },
   });
   assert.ok(category.id);
 
-  // A second Worker request gets a different client but sees the same database.
-  activeRequestContext = {};
-  const categoryFromSecondRequest = await prisma.category.findUnique({ where: { id: category.id } });
+  // Concurrent Worker requests get separate clients but can read the same DB.
+  const [categoryFromSecondRequest, categoryFromThirdRequest] = await Promise.all([
+    inSeparateWorkerRequest(() => prisma.category.findUnique({ where: { id: category.id } })),
+    inSeparateWorkerRequest(() => prisma.category.findMany({ where: { id: category.id } })),
+  ]);
   assert.equal(categoryFromSecondRequest?.id, category.id);
-  activeRequestContext = firstRequestContext;
-  const categoryFromFirstRequest = await prisma.category.findUnique({ where: { id: category.id } });
-  assert.equal(categoryFromFirstRequest?.id, category.id);
+  assert.equal(categoryFromThirdRequest.length, 1);
 
   const collection = await prisma.collection.create({
     data: { name: "Autumn Atelier 2026", brand: "UTHY_LUXURY" },
