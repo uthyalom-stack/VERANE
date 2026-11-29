@@ -2,6 +2,19 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin-auth";
 
+function isTransientDatabaseError(error) {
+  const details = [
+    error?.message,
+    error?.code,
+    error?.cause?.message,
+    error?.cause?.code,
+  ].filter(Boolean).join(" ").toLowerCase();
+
+  return /fetch failed|network|socket|connection reset|connection closed|timed out|timeout|econnreset|econnrefused|eai_again|und_err|sqlite_busy|sqlite_locked|p1001|p1002|p1017|p2024|502|503|504/.test(details);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function GET() {
   try {
     const admin = await getAdminSession();
@@ -26,30 +39,43 @@ export async function GET() {
     // The list screen only renders these fields. Avoid loading every Product
     // scalar and unrelated relations: legacy Turso databases may have additive
     // schema drift even after the core product columns have been repaired.
-    const products = await prisma.product.findMany({
-      where: {
-        brand: admin.brand,
-        archivedAt: null,
-      },
-      select: {
-        id: true,
-        name: true,
-        brand: true,
-        price: true,
-        inventory: true,
-        images: true,
-        category: true,
-        createdAt: true,
-        categoryRef: {
-          select: {
-            name: true,
+    let products;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        products = await prisma.product.findMany({
+          where: {
+            brand: admin.brand,
+            archivedAt: null,
           },
-        },
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+          select: {
+            id: true,
+            name: true,
+            brand: true,
+            price: true,
+            inventory: true,
+            images: true,
+            category: true,
+            createdAt: true,
+            categoryRef: {
+              select: {
+                name: true,
+              },
+            },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        });
+        break;
+      } catch (error) {
+        if (attempt === 3 || !isTransientDatabaseError(error)) throw error;
+        console.warn(`[admin-products] transient database failure; retry ${attempt}/2`, {
+          name: error?.name || "Error",
+          code: error?.code || error?.cause?.code || null,
+        });
+        await sleep(attempt * 300);
+      }
+    };
 
     return NextResponse.json(products);
   } catch (error) {

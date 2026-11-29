@@ -40,16 +40,29 @@ export default function ProductsPage() {
       setLoading(true);
       setError("");
 
-      const response = await fetch("/api/admin/products", {
-        cache: "no-store",
-      });
+      let response;
+      let data = null;
 
-      const data = await response.json().catch(() => null);
+      // Recover from brief Worker, database, or network interruptions.
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          response = await fetch("/api/admin/products", {
+            cache: "no-store",
+          });
+          data = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        throw new Error(
-          data?.error || "Unable to load products."
-        );
+          if (response.ok || ![500, 502, 503, 504].includes(response.status) || attempt === 3) {
+            break;
+          }
+        } catch (fetchError) {
+          if (attempt === 3) throw fetchError;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, attempt * 500));
+      }
+
+      if (!response?.ok) {
+        throw new Error(data?.error || "Unable to load products.");
       }
 
       setProducts(Array.isArray(data) ? data : []);
