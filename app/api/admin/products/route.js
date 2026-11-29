@@ -8,10 +8,7 @@ export async function GET() {
 
     if (!admin) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Unauthorized.",
-        },
+        { success: false, error: "Unauthorized." },
         { status: 401 }
       );
     }
@@ -26,31 +23,29 @@ export async function GET() {
       );
     }
 
+    // The list screen only renders these fields. Avoid loading every Product
+    // scalar and unrelated relations: legacy Turso databases may have additive
+    // schema drift even after the core product columns have been repaired.
     const products = await prisma.product.findMany({
       where: {
         brand: admin.brand,
         archivedAt: null,
       },
-      include: {
-        categoryRef: true,
-        collection: true,
-
-        productColors: {
-          orderBy: {
-            createdAt: "asc",
-          },
-        },
-
-        variants: {
-          include: {
-            color: true,
-          },
-          orderBy: {
-            createdAt: "asc",
+      select: {
+        id: true,
+        name: true,
+        brand: true,
+        price: true,
+        inventory: true,
+        images: true,
+        category: true,
+        createdAt: true,
+        categoryRef: {
+          select: {
+            name: true,
           },
         },
       },
-
       orderBy: {
         createdAt: "desc",
       },
@@ -58,10 +53,13 @@ export async function GET() {
 
     return NextResponse.json(products);
   } catch (error) {
-    console.error(
-      "GET /api/admin/products error:",
-      error
-    );
+    console.error("[admin-products] GET failed", {
+      name: error?.name || "Error",
+      message: error?.message || String(error),
+      code: error?.code || null,
+      meta: error?.meta || null,
+      clientVersion: error?.clientVersion || null,
+    });
 
     return NextResponse.json(
       {
