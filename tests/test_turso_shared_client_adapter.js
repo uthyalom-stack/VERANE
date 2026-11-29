@@ -1,30 +1,51 @@
 import assert from "node:assert";
 import path from "node:path";
 import fs from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const testDbPath = path.join(process.cwd(), "prisma/test_adapter_suite.db");
 if (fs.existsSync(testDbPath)) {
   fs.unlinkSync(testDbPath);
 }
 
-process.env.TURSO_DATABASE_URL = `file:${testDbPath}`;
+process.env.TURSO_DATABASE_URL = "file:" + testDbPath;
+
+// Simulate OpenNext's AsyncLocalStorage-backed request context getter.
+const requestContextStorage = new AsyncLocalStorage();
+const defaultRequestContext = { ctx: {} };
+Object.defineProperty(globalThis, Symbol.for("__cloudflare-context__"), {
+  configurable: true,
+  get() {
+    return requestContextStorage.getStore() || defaultRequestContext;
+  },
+});
+function inSeparateWorkerRequest(callback) {
+  return requestContextStorage.run({ ctx: {} }, callback);
+}
 
 import { initTursoSchema } from "../scripts/init-turso-db.mjs";
 
 async function runComprehensiveAdapterTest() {
-  console.log("=== RUNNING COMPREHENSIVE TURSO SHARED CLIENT (lib/prisma.js) INTEGRATION TEST ===");
+  console.log("=== RUNNING COMPREHENSIVE TURSO REQUEST-SCOPED CLIENT INTEGRATION TEST ===");
 
   await initTursoSchema();
 
   const { default: prisma } = await import("../lib/prisma.js");
   const { checkRateLimit, recordFailedAttempt, resetRateLimit } = await import("../lib/rate-limit.js");
 
-  // 1. PRODUCTS & CATEGORIES & COLLECTIONS CRUD & CASE-INSENSITIVE SEARCH
   console.log("--- 1. Testing Products, Categories, Collections & Search Parity ---");
   const category = await prisma.category.create({
     data: { brand: "UTHY_LUXURY", name: "Formal Shirts", slug: "formal-shirts" },
   });
   assert.ok(category.id);
+
+  // Concurrent Worker requests get separate clients but can read the same DB.
+  const [categoryFromSecondRequest, categoryFromThirdRequest] = await Promise.all([
+    inSeparateWorkerRequest(() => prisma.category.findUnique({ where: { id: category.id } })),
+    inSeparateWorkerRequest(() => prisma.category.findMany({ where: { id: category.id } })),
+  ]);
+  assert.equal(categoryFromSecondRequest?.id, category.id);
+  assert.equal(categoryFromThirdRequest.length, 1);
 
   const collection = await prisma.collection.create({
     data: { name: "Autumn Atelier 2026", brand: "UTHY_LUXURY" },
@@ -49,7 +70,6 @@ async function runComprehensiveAdapterTest() {
   });
   assert.ok(product.id);
 
-  // Search assertions (lowercase, uppercase, mixed-case, description, style, occasion, relations)
   const lowerResults = await prisma.product.findMany({
     where: { archivedAt: null, AND: [{ name: { contains: "couture" } }] },
   });
@@ -71,7 +91,6 @@ async function runComprehensiveAdapterTest() {
   });
   assert.strictEqual(relationResults.length, 1, "Relation search failed");
 
-  // 2. DISCOUNT CRUD
   console.log("--- 2. Testing Discount CRUD ---");
   const discount = await prisma.discount.create({
     data: {
@@ -85,45 +104,32 @@ async function runComprehensiveAdapterTest() {
   });
   assert.ok(discount.id);
   assert.strictEqual(discount.code, "ATELIER10");
-
-  const fetchedDiscount = await prisma.discount.findUnique({
-    where: { code: "ATELIER10" },
-  });
+  const fetchedDiscount = await prisma.discount.findUnique({ where: { code: "ATELIER10" } });
   assert.ok(fetchedDiscount);
 
-  // 3. VARIANTS, COLORS & PRODUCT VARIANT UNIQUENESS CONSTRAINT
   console.log("--- 3. Testing Variants, Colors & ProductVariant Uniqueness Constraint ---");
   const color = await prisma.productColor.create({
     data: { productId: product.id, name: "Emerald Green", hex: "#008000" },
   });
-
   const variant1 = await prisma.productVariant.create({
-    data: {
-      productId: product.id,
-      colorId: color.id,
-      size: "L",
-      stock: 10,
-      initialStock: 10,
-    },
+    data: { productId: product.id, colorId: color.id, size: "L", stock: 10, initialStock: 10 },
   });
   assert.ok(variant1.id);
 
-  // Assert duplicate ProductVariant (same productId + normalized size + normalized colorId) fails
   try {
-    await prisma.$executeRaw`
-      INSERT INTO "ProductVariant" ("id", "productId", "size", "colorId", "stock", "initialStock", "createdAt")
-      VALUES ('dup_v_1', ${product.id}, 'L', ${color.id}, 5, 5, CURRENT_TIMESTAMP);
-    `;
+    await prisma.$executeRawUnsafe(
+      "INSERT INTO \"ProductVariant\" (\"id\", \"productId\", \"size\", \"colorId\", \"stock\", \"initialStock\", \"createdAt\") " +
+      "VALUES ('dup_v_1', '" + product.id + "', 'L', '" + color.id + "', 5, 5, CURRENT_TIMESTAMP)"
+    );
     assert.fail("Should have thrown UNIQUE constraint violation for duplicate ProductVariant");
   } catch (err) {
     assert.ok(
       err.message.includes("UNIQUE constraint failed") || err.message.includes("ProductVariant_productId_size_colorId_key"),
-      `Expected UNIQUE constraint error, got: ${err.message}`
+      "Expected UNIQUE constraint error, got: " + err.message
     );
     console.log("  ✓ ProductVariant uniqueness constraint correctly enforced in SQLite");
   }
 
-  // 4. WAITING LIST & PRODUCT ARCHIVAL
   console.log("--- 4. Testing WaitingList and Product Archival ---");
   const waitingList = await prisma.waitingList.create({
     data: {
@@ -135,31 +141,19 @@ async function runComprehensiveAdapterTest() {
     },
   });
   assert.ok(waitingList.id);
-
-  // Product Archival test
   const archivedProduct = await prisma.product.update({
     where: { id: product.id },
     data: { archivedAt: new Date(), inventory: 0 },
   });
   assert.ok(archivedProduct.archivedAt);
-
-  const activePublicProducts = await prisma.product.findMany({
-    where: { archivedAt: null },
-  });
+  const activePublicProducts = await prisma.product.findMany({ where: { archivedAt: null } });
   assert.strictEqual(activePublicProducts.length, 0, "Archived product should not appear in active queries");
+  await prisma.product.update({ where: { id: product.id }, data: { archivedAt: null, inventory: 20 } });
 
-  // Restore for subsequent test relations
-  await prisma.product.update({
-    where: { id: product.id },
-    data: { archivedAt: null, inventory: 20 },
-  });
-
-  // 5. CUSTOMER DATA (User, Address, Wishlist, Saved Looks)
   console.log("--- 5. Testing Customer User Data, Addresses, Wishlist, Saved Looks ---");
   const user = await prisma.user.create({
     data: { email: "customer_test@verane.app", password: "hashed_password_123", name: "Atelier Client" },
   });
-
   const savedAddress = await prisma.savedAddress.create({
     data: {
       userId: user.id,
@@ -172,19 +166,14 @@ async function runComprehensiveAdapterTest() {
     },
   });
   assert.ok(savedAddress.id);
-
-  const wishlist = await prisma.wishlist.create({
-    data: { userId: user.id, productId: product.id },
-  });
+  const wishlist = await prisma.wishlist.create({ data: { userId: user.id, productId: product.id } });
   assert.ok(wishlist.id);
-
   const savedLook = await prisma.savedLook.create({
     data: { userId: user.id, products: JSON.stringify([product.id]) },
   });
   assert.ok(savedLook.id);
 
-  // 6. ORDERS, ORDER ITEMS, BRAND TRACKING & ATTRIBUTION
-  console.log("--- 6. Testing Orders, Order Items, Brand Tracking & Order Attribution ---");
+  console.log("--- 6. Testing Orders, Order Items, Brand Tracking & Attribution ---");
   const order = await prisma.order.create({
     data: {
       userId: user.id,
@@ -195,27 +184,22 @@ async function runComprehensiveAdapterTest() {
       paymentStatus: "paid",
       status: "processing",
       items: {
-        create: [
-          {
-            productId: product.id,
-            variantId: variant1.id,
-            quantity: 1,
-            price: 90000.0,
-            selectedColor: "Emerald Green",
-            selectedSize: "L",
-          },
-        ],
+        create: [{
+          productId: product.id,
+          variantId: variant1.id,
+          quantity: 1,
+          price: 90000.0,
+          selectedColor: "Emerald Green",
+          selectedSize: "L",
+        }],
       },
-      brandTrackings: {
-        create: [{ brand: "UTHY", status: "Processing" }],
-      },
+      brandTrackings: { create: [{ brand: "UTHY", status: "Processing" }] },
     },
     include: { items: true, brandTrackings: true },
   });
   assert.strictEqual(order.items.length, 1);
   assert.strictEqual(order.brandTrackings.length, 1);
 
-  // Guest checkout and delivery/pickup fulfillment must work without a User record.
   const guestOrder = await prisma.order.create({
     data: {
       orderNumber: "VERANE-GUEST-TURSO-2002",
@@ -241,50 +225,25 @@ async function runComprehensiveAdapterTest() {
   assert.strictEqual(guestOrder.fulfillment.pickupBrand, "UTHY");
   assert.strictEqual(guestOrder.fulfillment.isImmediatePickup, true);
 
-  // 7. CAMPAIGNS, CAMPAIGN VISITS & ORDER ATTRIBUTION
   console.log("--- 7. Testing Campaigns, Campaign Visits & Order Attribution ---");
   const campaign = await prisma.campaign.create({
-    data: {
-      brand: "UTHY",
-      name: "Autumn Launch 2026",
-      slug: "uthy-autumn-launch",
-      destination: "/catalog",
-    },
+    data: { brand: "UTHY", name: "Autumn Launch 2026", slug: "uthy-autumn-launch", destination: "/catalog" },
   });
   assert.ok(campaign.id);
-
   const campaignVisit = await prisma.campaignVisit.create({
-    data: {
-      campaignId: campaign.id,
-      brand: "UTHY",
-      visitorId: "v_visit_12345",
-      destination: "/catalog",
-    },
+    data: { campaignId: campaign.id, brand: "UTHY", visitorId: "v_visit_12345", destination: "/catalog" },
   });
   assert.ok(campaignVisit.id);
-
   const orderAttr = await prisma.orderAttribution.create({
-    data: {
-      orderId: order.id,
-      campaignId: campaign.id,
-      brand: "UTHY",
-      visitorId: "v_visit_12345",
-    },
+    data: { orderId: order.id, campaignId: campaign.id, brand: "UTHY", visitorId: "v_visit_12345" },
   });
   assert.ok(orderAttr.id);
 
-  // 8. COLLABORATIONS & ADMIN NOTIFICATIONS
   console.log("--- 8. Testing Collaborations, Collaboration Products/Variants & Notifications ---");
   const collabRequest = await prisma.collaborationRequest.create({
-    data: {
-      fromBrand: "UTHY",
-      toBrand: "ALOMZIEE",
-      title: "Co-created Footwear & Garment",
-      status: "pending",
-    },
+    data: { fromBrand: "UTHY", toBrand: "ALOMZIEE", title: "Co-created Footwear & Garment", status: "pending" },
   });
   assert.ok(collabRequest.id);
-
   const adminNotif = await prisma.adminNotification.create({
     data: {
       recipientBrand: "ALOMZIEE",
@@ -296,31 +255,25 @@ async function runComprehensiveAdapterTest() {
   });
   assert.ok(adminNotif.id);
 
-  // 9. CMS & SITE SETTINGS
   console.log("--- 9. Testing CMS Sections and Site Settings ---");
   const siteSetting = await prisma.siteSetting.create({
     data: { key: "pageContent", value: JSON.stringify([{ key: "about", content: "Atelier Story" }]) },
   });
   assert.ok(siteSetting.id);
-
   const homepageSection = await prisma.homepageSection.create({
     data: { key: "custom-banner", title: "AUTUMN CAPSULE", enabled: true },
   });
   assert.ok(homepageSection.id);
 
-  // 10. RATE LIMITING & ATOMIC UPSERT
   console.log("--- 10. Testing Rate Limiter Atomic Executions ---");
   const rateLimitKey = "test_ip_turso_adapter_1";
   const recorded = await recordFailedAttempt(rateLimitKey);
   assert.strictEqual(recorded.attempts, 1);
-
   const check = await checkRateLimit(rateLimitKey, { maxAttempts: 5 });
   assert.strictEqual(check.allowed, true);
   assert.strictEqual(check.remaining, 4);
-
   await resetRateLimit(rateLimitKey);
 
-  // 11. CLEANUP FIXTURES
   console.log("--- 11. Clean up test records ---");
   await prisma.orderAttribution.delete({ where: { id: orderAttr.id } });
   await prisma.campaignVisit.delete({ where: { id: campaignVisit.id } });
@@ -346,18 +299,14 @@ async function runComprehensiveAdapterTest() {
   await prisma.collaborationRequest.delete({ where: { id: collabRequest.id } });
 
   console.log("\n==================================================");
-  console.log("✓ ALL TURSO SHARED CLIENT ADAPTER TESTS PASSED!");
+  console.log("✓ ALL TURSO REQUEST-SCOPED CLIENT ADAPTER TESTS PASSED!");
   console.log("==================================================\n");
 
-  if (fs.existsSync(testDbPath)) {
-    fs.unlinkSync(testDbPath);
-  }
+  if (fs.existsSync(testDbPath)) fs.unlinkSync(testDbPath);
 }
 
 runComprehensiveAdapterTest().catch((err) => {
-  console.error("❌ Shared client adapter test failed:", err);
-  if (fs.existsSync(testDbPath)) {
-    fs.unlinkSync(testDbPath);
-  }
+  console.error("❌ Request-scoped adapter test failed:", err);
+  if (fs.existsSync(testDbPath)) fs.unlinkSync(testDbPath);
   process.exit(1);
 });
