@@ -18,14 +18,12 @@ function classList() {
 }
 
 const icon = { textContent: "" };
-const label = { textContent: "" };
 const button = {
   dataset: {},
   title: "",
   setAttribute(name, value) { attributes[name] = value; },
   querySelector(selector) {
     if (selector === "[data-theme-icon]") return icon;
-    if (selector === "[data-theme-label]") return label;
     return null;
   },
 };
@@ -57,8 +55,7 @@ assert.equal(root.dataset.storeTheme, "dark");
 assert.equal(body.dataset.storeTheme, "dark");
 assert.equal(button.dataset.theme, "dark");
 assert.equal(attributes["aria-pressed"], "true");
-assert.equal(label.textContent, "DARK MODE");
-assert.equal(icon.textContent, "☼");
+assert.equal(icon.textContent, "☾");
 
 let prevented = false;
 listeners.click({
@@ -72,8 +69,7 @@ assert.equal(body.dataset.storeTheme, "light");
 assert.equal(values.get("verane-storefront-theme"), "light");
 assert.equal(button.dataset.theme, "light");
 assert.equal(attributes["aria-pressed"], "false");
-assert.equal(label.textContent, "LIGHT MODE");
-assert.equal(icon.textContent, "☾");
+assert.equal(icon.textContent, "☀");
 
 windowListeners.storage({ key: "verane-storefront-theme", newValue: "dark" });
 assert.equal(root.dataset.storeTheme, "dark");

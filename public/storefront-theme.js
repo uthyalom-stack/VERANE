@@ -27,8 +27,7 @@
 
       var label = button.querySelector("[data-theme-label]");
       var icon = button.querySelector("[data-theme-icon]");
-      if (label) label.textContent = theme === "dark" ? "DARK MODE" : "LIGHT MODE";
-      if (icon) icon.textContent = theme === "dark" ? "☼" : "☾";
+      if (icon) icon.textContent = theme === "dark" ? "☾" : "☀";
     });
   }
 
