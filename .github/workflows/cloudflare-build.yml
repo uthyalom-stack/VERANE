@@ -53,6 +53,8 @@ jobs:
       NODE_ENV: production
       DATABASE_URL: file:./prisma/dev.db
       TURSO_DATABASE_URL: file:./prisma/dev.db
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -78,7 +80,7 @@ jobs:
             "name": "verane-cloudflare-toolchain-audit",
             "private": true,
             "dependencies": {
-              "@opennextjs/cloudflare": "1.20.17",
+              "@opennextjs/cloudflare": "1.20.19",
               "wrangler": "4.165.0"
             }
           }
