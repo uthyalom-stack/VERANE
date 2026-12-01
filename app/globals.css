@@ -810,3 +810,6 @@ body.storefront-shell{color:#40372f;background:#f5f0e7}
 .storefront-shell a:focus-visible,.storefront-shell button:focus-visible{outline-color:#9b704d!important}
 .storefront-shell .gradient-text{background-image:linear-gradient(110deg,#8f6748,#b68b65 55%,#71816c)}
 @media(max-width:767px){.storefront-home>section:first-of-type{min-height:78svh}}
+
+/* Keep native storefront controls aligned with the warm light palette. */
+.storefront-shell { color-scheme: light; }
