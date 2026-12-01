@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, Suspense } from "react";
 import Link from "next/link";
+import StorefrontThemeToggle from "@/components/StorefrontThemeToggle";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 function getBrandDisplayName(brand) {
@@ -462,6 +463,8 @@ function StorefrontHeaderInner() {
                   <path d="m20 20-4-4" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
               </button>
+
+              <StorefrontThemeToggle />
 
               {/* ACCOUNT (Desktop) */}
               <Link
