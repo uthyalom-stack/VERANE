@@ -23,7 +23,7 @@ export default function SeasonalThemeProvider() {
         return;
       }
       root.setAttribute("data-seasonal-theme", theme.presetId || "custom");
-      root.style.setProperty("--store-accent", theme.colors?.primary || "#b59a70");
+      root.style.setProperty("--store-accent", `color-mix(in srgb, ${theme.colors?.primary || "#b59a70"} 55%, #b59a70)`);
       root.style.setProperty("--store-accent-soft", `${theme.colors?.primary || "#b59a70"}22`);
       root.style.setProperty("--store-bg", "#090908");
       Object.entries(theme.colors || {}).forEach(([key, value]) => {
