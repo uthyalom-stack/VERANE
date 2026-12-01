@@ -1737,3 +1737,33 @@ body.storefront-shell[data-store-theme="dark"] :is(a,button):focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .verane-theme-toggle { transition: none !important; }
 }
+
+
+/* Put the decorative artwork on the section surface itself so it remains visible
+   even where a section has its own cream/ink fill. */
+.storefront-shell main > section {
+  isolation: isolate;
+}
+.storefront-shell main > section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .42;
+  background:
+    radial-gradient(ellipse at 8% 18%, transparent 0 88px, rgba(143,98,66,.12) 89px 90px, transparent 91px 116px, rgba(143,98,66,.075) 117px 118px, transparent 119px),
+    radial-gradient(ellipse at 94% 82%, transparent 0 118px, rgba(143,98,66,.10) 119px 120px, transparent 121px 150px, rgba(143,98,66,.06) 151px 152px, transparent 153px),
+    repeating-linear-gradient(135deg, rgba(143,98,66,.028) 0 1px, transparent 1px 17px);
+}
+.storefront-shell main > section > * {
+  position: relative;
+  z-index: 1;
+}
+body.storefront-shell[data-store-theme="dark"] main > section::before {
+  opacity: .54;
+  background:
+    radial-gradient(ellipse at 8% 18%, transparent 0 88px, rgba(195,154,112,.2) 89px 90px, transparent 91px 116px, rgba(195,154,112,.12) 117px 118px, transparent 119px),
+    radial-gradient(ellipse at 94% 82%, transparent 0 118px, rgba(195,154,112,.16) 119px 120px, transparent 121px 150px, rgba(195,154,112,.1) 151px 152px, transparent 153px),
+    repeating-linear-gradient(135deg, rgba(195,154,112,.045) 0 1px, transparent 1px 17px);
+}
