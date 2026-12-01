@@ -616,3 +616,75 @@ input:focus, textarea:focus, select:focus {
     background-position: center top;
   }
 }
+
+
+/* Stronger no-photo editorial fallback and full-storefront seasonal palette support. */
+.storefront-home > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 76% 34%, rgba(181,154,112,.19), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(181,154,112,.095), transparent 36%),
+    linear-gradient(128deg, #1b1812 0%, #100f0d 48%, #090908 100%);
+}
+.storefront-home > section:first-of-type > div:first-child {
+  background:
+    radial-gradient(ellipse at 76% 32%, rgba(181,154,112,.18), transparent 42%),
+    radial-gradient(ellipse at 18% 78%, rgba(181,154,112,.09), transparent 38%),
+    linear-gradient(128deg, #1a1712 0%, #0d0c0a 54%, #090908 100%);
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(2) {
+  background-image:
+    linear-gradient(to bottom, rgba(7,7,6,.24), rgba(7,7,6,.43) 58%, #090908 100%) !important;
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(3) {
+  background-image:
+    linear-gradient(to right, rgba(7,7,6,.5), rgba(7,7,6,.16) 62%, transparent) !important;
+}
+.storefront-home > section:first-of-type h1 {
+  text-shadow: 0 10px 65px rgba(0,0,0,.62), 0 0 42px rgba(181,154,112,.09);
+}
+.storefront-home > section:first-of-type .tracking-couture {
+  color: #d0bd9d;
+}
+.storefront-home > section:not(:first-of-type) {
+  background-color: #0c0b09;
+}
+.storefront-home > section:nth-of-type(even) {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(181,154,112,.055), transparent 48%),
+    linear-gradient(180deg, #0e0d0b, #090908);
+}
+
+/* Seasonal palettes tint the whole shopping experience while preserving a dark luxury base. */
+:root[data-seasonal-theme] .storefront-shell {
+  --store-accent: color-mix(in srgb, var(--seasonal-primary, #b59a70) 55%, #b59a70);
+  --store-bg: color-mix(in srgb, var(--seasonal-background, #090908) 30%, #090908);
+  --store-ink: color-mix(in srgb, var(--seasonal-background, #090908) 30%, #090908);
+  --store-panel: color-mix(in srgb, var(--seasonal-surface, #12110f) 38%, #12110f);
+  --store-line: color-mix(in srgb, var(--seasonal-primary, #b59a70) 20%, rgba(255,255,255,.09));
+}
+:root[data-seasonal-theme] .storefront-shell main {
+  background-color: var(--store-bg);
+}
+:root[data-seasonal-theme] .storefront-shell main > section:nth-of-type(even),
+:root[data-seasonal-theme] .storefront-home > section:nth-of-type(even) {
+  background-image:
+    radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--seasonal-primary) 13%, transparent), transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--seasonal-surface) 24%, #0e0d0b), var(--store-bg));
+}
+:root[data-seasonal-theme] .storefront-home > section:first-of-type,
+:root[data-seasonal-theme] .storefront-home > section:first-of-type > div:first-child {
+  background:
+    radial-gradient(ellipse at 76% 32%, color-mix(in srgb, var(--seasonal-primary) 24%, transparent), transparent 42%),
+    radial-gradient(ellipse at 18% 78%, color-mix(in srgb, var(--seasonal-secondary) 18%, transparent), transparent 38%),
+    linear-gradient(128deg, color-mix(in srgb, var(--seasonal-surface) 42%, #1a1712), var(--store-bg) 70%);
+}
+:root[data-seasonal-theme] .storefront-shell .atelier-card,
+:root[data-seasonal-theme] .storefront-shell .verane-product-card > div:first-child > a:first-child {
+  border-color: var(--store-line);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--seasonal-surface) 22%, #171512), #0e0d0b);
+}
+:root[data-seasonal-theme] .storefront-shell .text-amber-400,
+:root[data-seasonal-theme] .storefront-shell .text-amber-300,
+:root[data-seasonal-theme] .storefront-shell .text-amber-500 {
+  color: var(--store-accent) !important;
+}
