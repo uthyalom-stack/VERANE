@@ -6,7 +6,7 @@ const DEFAULT_SETTINGS = {
   tagline: "Two Brands. One Expression.",
   logo: "",
   favicon: "",
-  primaryColor: "#f5b942",
+  primaryColor: "#b59a70",
   email: "",
   phone: "",
   whatsapp: "",
