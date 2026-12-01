@@ -162,7 +162,7 @@ export async function GET() {
       sections: sections.length
         ? sections
         : DEFAULT_SECTIONS.map((section) => ({ ...section, enabled: true })),
-    });
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("GET HOMEPAGE ERROR:", error);
     return NextResponse.json(
