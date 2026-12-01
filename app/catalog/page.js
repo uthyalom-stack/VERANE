@@ -157,7 +157,7 @@ function CatalogContent({ defaultBrand = "all" }) {
   };
 
   return (
-    <main className="min-h-screen bg-[#070707] text-[#f5f5f5] pb-24">
+    <main className="storefront-catalog min-h-screen bg-[#070707] text-[#f5f5f5] pb-24">
       {/* EDITORIAL HEADER BANNER */}
       <section className="relative border-b border-white/[0.08] bg-gradient-to-b from-neutral-950 via-black to-[#070707] py-16 md:py-24 px-5 sm:px-8 lg:px-12 overflow-hidden">
         <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[600px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[120px]" />

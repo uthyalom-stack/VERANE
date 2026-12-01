@@ -132,7 +132,7 @@ export default function BrandStorefrontPage() {
   const brandUrl = `/storefront/${encodeURIComponent(brand)}`;
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="storefront-brand-page min-h-screen bg-black text-white">
       <section className="border-b border-white/10">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
           {brandInfo.image && (

@@ -7,17 +7,17 @@
 }
 
 :root {
-  --background: #070707;
-  --surface: #121212;
-  --surface-hover: #181818;
+  --background: #090908;
+  --surface: #141311;
+  --surface-hover: #1d1a16;
   --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-gold: rgba(245, 185, 66, 0.25);
+  --border-gold: rgba(181, 154, 112, 0.22);
   --foreground: #f5f5f5;
   --muted: #a3a3a3;
   --dark-muted: #525252;
-  --gold: #f5b942;
-  --gold-bright: #ffd166;
-  --primary: #f5b942;
+  --gold: #b59a70;
+  --gold-bright: #d0bd9d;
+  --primary: #b59a70;
 }
 
 html {
@@ -28,7 +28,7 @@ html {
 body {
   color: var(--foreground);
   background:
-    radial-gradient(circle at 50% -10%, rgba(245, 185, 66, 0.07), transparent 40%),
+    radial-gradient(circle at 50% -10%, rgba(181, 154, 112, 0.045), transparent 40%),
     var(--background);
   min-height: 100vh;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -77,12 +77,12 @@ button:disabled {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--gold) !important;
-  box-shadow: 0 0 0 1px var(--gold), 0 0 24px rgba(245, 185, 66, 0.12);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 24px rgba(181, 154, 112, 0.09);
 }
 
 /* Atelier Surface Styling */
 .gradient-text {
-  background: linear-gradient(110deg, #ffd166 0%, var(--gold) 50%, #b7791f 100%);
+  background: linear-gradient(110deg,  #d0bd9d 0%, var(--gold) 50%, #806c4e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -98,7 +98,7 @@ input:focus, textarea:focus, select:focus {
 
 .atelier-card:hover {
   border-color: var(--border-gold);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 25px rgba(245, 185, 66, 0.06);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 25px rgba(181, 154, 112, 0.05);
 }
 
 .atelier-glass {
@@ -129,4 +129,562 @@ input:focus, textarea:focus, select:focus {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* VÉRANE storefront visual system: quiet contrast, antique champagne accents. */
+.storefront-shell {
+  --store-accent: #b59a70;
+  --store-accent-soft: rgba(181, 154, 112, 0.14);
+  --store-border: rgba(255, 255, 255, 0.085);
+  --store-panel: #11100e;
+  --store-bg: #090908;
+}
+
+.storefront-shell main {
+  background-color: var(--store-bg);
+}
+
+.storefront-shell .text-amber-400,
+.storefront-shell .text-amber-300,
+.storefront-shell .text-amber-500 {
+  color: var(--store-accent) !important;
+}
+
+.storefront-shell .bg-amber-400,
+.storefront-shell [class~="hover:bg-amber-400"]:hover {
+  background-color: var(--store-accent) !important;
+}
+
+.storefront-shell .border-amber-400,
+.storefront-shell [class~="hover:border-amber-400"]:hover {
+  border-color: color-mix(in srgb, var(--store-accent) 58%, transparent) !important;
+}
+
+.storefront-shell [class~="shadow-amber-400/10"] {
+  --tw-shadow-color: color-mix(in srgb, var(--store-accent) 10%, transparent) !important;
+}
+
+.storefront-shell header {
+  background-color: rgba(10, 10, 9, 0.88);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+
+.storefront-shell footer {
+  background-color: #080807 !important;
+}
+
+.storefront-shell .atelier-card {
+  border-color: var(--store-border);
+  background: linear-gradient(155deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+  box-shadow: 0 14px 38px rgba(0,0,0,.28);
+}
+
+.storefront-shell .atelier-card:hover {
+  border-color: color-mix(in srgb, var(--store-accent) 34%, transparent);
+  box-shadow: 0 18px 44px rgba(0,0,0,.38);
+}
+
+.storefront-shell a,
+.storefront-shell button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.storefront-shell a:focus-visible,
+.storefront-shell button:focus-visible {
+  outline: 1px solid var(--store-accent);
+  outline-offset: 3px;
+}
+
+/* One-time editorial entrance; no observers, timers, or extra network calls. */
+@keyframes verane-editorial-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.storefront-shell main > section:first-of-type h1,
+.storefront-shell main > section:first-of-type .font-editorial,
+.storefront-shell main > section:first-of-type .tracking-couture {
+  animation: verane-editorial-enter 760ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+.storefront-shell main > section:first-of-type p {
+  animation: verane-editorial-enter 900ms cubic-bezier(.2,.7,.2,1) 90ms both;
+}
+
+.storefront-shell main > section:first-of-type a {
+  transition: transform 260ms cubic-bezier(.2,.7,.2,1), background-color 260ms ease, border-color 260ms ease, color 260ms ease;
+}
+
+.storefront-shell main > section:first-of-type a:hover {
+  transform: translateY(-2px);
+}
+
+.storefront-shell .group img {
+  transition: transform 720ms cubic-bezier(.2,.7,.2,1), filter 720ms ease;
+}
+
+.storefront-shell .group:hover img {
+  filter: saturate(.94);
+}
+
+.storefront-shell .seasonal-announcement {
+  background: #171510;
+  color: var(--store-accent);
+  border-bottom: 1px solid rgba(181,154,112,.16);
+}
+
+@media (max-width: 767px) {
+  .storefront-shell main > section:first-of-type h1,
+  .storefront-shell main > section:first-of-type .font-editorial,
+  .storefront-shell main > section:first-of-type .tracking-couture,
+  .storefront-shell main > section:first-of-type p {
+    animation-duration: 520ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-shell main > section:first-of-type h1,
+  .storefront-shell main > section:first-of-type .font-editorial,
+  .storefront-shell main > section:first-of-type .tracking-couture,
+  .storefront-shell main > section:first-of-type p {
+    animation: none !important;
+  }
+}
+
+
+/* VÉRANE editorial storefront system — shared across every public shopping page. */
+.storefront-shell {
+  --store-accent: #b59a70;
+  --store-accent-soft: rgba(181, 154, 112, .14);
+  --store-ink: #090908;
+  --store-panel: #12110f;
+  --store-line: rgba(255,255,255,.09);
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(181,154,112,.075), transparent 42%),
+    #090908;
+}
+
+.storefront-shell main {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--store-ink);
+}
+
+.storefront-shell main::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(181,154,112,.35), transparent);
+  opacity: .55;
+}
+
+.storefront-shell .text-amber-400,
+.storefront-shell .text-amber-300,
+.storefront-shell .text-amber-500 { color: var(--store-accent) !important; }
+.storefront-shell .bg-amber-400,
+.storefront-shell [class~="hover:bg-amber-400"]:hover { background-color: var(--store-accent) !important; }
+.storefront-shell .border-amber-400,
+.storefront-shell [class~="hover:border-amber-400"]:hover {
+  border-color: color-mix(in srgb, var(--store-accent) 62%, transparent) !important;
+}
+.storefront-shell [class~="shadow-amber-400/10"] {
+  --tw-shadow-color: color-mix(in srgb, var(--store-accent) 10%, transparent) !important;
+}
+
+.storefront-shell header {
+  background: rgba(9,9,8,.88);
+  border-color: var(--store-line);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.storefront-shell footer {
+  background: #080807 !important;
+  border-color: var(--store-line);
+}
+
+.storefront-shell main > section {
+  position: relative;
+}
+
+.storefront-shell main > section:not(:first-of-type) {
+  scroll-margin-top: 6rem;
+}
+
+.storefront-home > section:first-of-type {
+  min-height: min(92svh, 980px);
+  background: #0c0b09;
+}
+
+.storefront-home > section:first-of-type::after {
+  content: "VÉRANE  /  THE HOUSE";
+  position: absolute;
+  right: clamp(20px, 5vw, 72px);
+  bottom: 34px;
+  color: rgba(245,239,228,.52);
+  font-size: 8px;
+  letter-spacing: .32em;
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+.storefront-home > section:first-of-type h1 {
+  max-width: 11ch;
+  text-wrap: balance;
+  text-shadow: 0 8px 50px rgba(0,0,0,.24);
+}
+
+.storefront-home > section:first-of-type p {
+  text-wrap: pretty;
+}
+
+.storefront-home > section:first-of-type a,
+.storefront-catalog button,
+.storefront-product button,
+.storefront-brand-page a {
+  transition:
+    transform 240ms cubic-bezier(.2,.7,.2,1),
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.storefront-home > section:nth-of-type(2),
+.storefront-home > section:nth-of-type(5),
+.storefront-home > section:nth-of-type(7) {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(181,154,112,.045), transparent 56%);
+}
+
+.storefront-home > section:nth-of-type(3),
+.storefront-home > section:nth-of-type(5),
+.storefront-home > section:nth-of-type(8) {
+  border-color: rgba(181,154,112,.14);
+}
+
+.storefront-home > section:has(> div > div > h2),
+.storefront-home > section:has(> div > h2) {
+  position: relative;
+}
+
+.storefront-home h2,
+.storefront-home h3,
+.storefront-catalog h1,
+.storefront-product h1,
+.storefront-brand-page h1,
+.storefront-brand-page h2 {
+  text-wrap: balance;
+}
+
+.storefront-home .font-editorial,
+.storefront-catalog .font-editorial,
+.storefront-product .font-editorial,
+.storefront-brand-page .font-editorial {
+  letter-spacing: -.025em;
+}
+
+.storefront-home img,
+.storefront-brand-page img {
+  object-position: center;
+}
+
+.storefront-home > section:nth-of-type(3),
+.storefront-home > section:nth-of-type(5),
+.storefront-home > section:nth-of-type(8) {
+  background-color: #0b0a09;
+}
+
+.storefront-home > section:nth-of-type(3) > div:first-of-type,
+.storefront-home > section:nth-of-type(5) > div:first-of-type,
+.storefront-home > section:nth-of-type(8) > div:first-of-type {
+  position: relative;
+}
+
+.storefront-home > section:nth-of-type(3) > div:first-of-type::after,
+.storefront-home > section:nth-of-type(5) > div:first-of-type::after,
+.storefront-home > section:nth-of-type(8) > div:first-of-type::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 54px;
+  height: 1px;
+  background: var(--store-accent);
+  opacity: .65;
+}
+
+.verane-product-card {
+  min-width: 0;
+  border-radius: 18px;
+}
+
+.verane-product-card > div:first-child > a:first-child {
+  border-radius: 18px;
+  border-color: rgba(255,255,255,.09);
+  background: linear-gradient(145deg, #171512, #0e0d0b);
+  box-shadow: 0 12px 34px rgba(0,0,0,.22);
+  transition: border-color 280ms ease, box-shadow 280ms ease, transform 280ms ease;
+}
+
+.verane-product-card:hover > div:first-child > a:first-child {
+  border-color: rgba(181,154,112,.34);
+  box-shadow: 0 20px 46px rgba(0,0,0,.34);
+  transform: translateY(-3px);
+}
+
+.verane-product-card img {
+  transition: transform 680ms cubic-bezier(.2,.7,.2,1), filter 680ms ease;
+}
+.verane-product-card:hover img { transform: scale(1.045); filter: saturate(.94); }
+
+.storefront-catalog > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 75% 10%, rgba(181,154,112,.12), transparent 42%),
+    linear-gradient(145deg, #14120f 0%, #090908 70%);
+}
+.storefront-catalog > section:first-of-type h1 { max-width: 12ch; }
+.storefront-catalog input,
+.storefront-catalog select {
+  background-color: #14120f;
+  border-color: rgba(255,255,255,.12);
+  border-radius: 999px;
+}
+.storefront-catalog input:focus,
+.storefront-catalog select:focus {
+  border-color: rgba(181,154,112,.55) !important;
+  box-shadow: 0 0 0 3px rgba(181,154,112,.08);
+}
+.storefront-catalog .grid { align-items: start; }
+
+.storefront-product > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(181,154,112,.055), transparent 42%);
+}
+.storefront-product > section:first-of-type > div > div:first-child > div:first-child {
+  border-radius: 22px;
+  border-color: rgba(255,255,255,.1);
+  background: #14120f;
+  box-shadow: 0 24px 70px rgba(0,0,0,.34);
+}
+.storefront-product > section:first-of-type > div > div:last-child {
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 22px;
+  padding: clamp(18px, 2.4vw, 30px);
+  background: linear-gradient(155deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+}
+.storefront-product > section:first-of-type > div > div:last-child h1 {
+  font-size: clamp(2rem, 4vw, 3.65rem);
+}
+.storefront-product > section:first-of-type > div > div:last-child button:focus-visible {
+  outline: 1px solid var(--store-accent);
+  outline-offset: 3px;
+}
+
+.storefront-brand-page > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(181,154,112,.12), transparent 42%),
+    linear-gradient(145deg, #14120f, #090908 72%);
+}
+.storefront-brand-page > section:first-of-type h1 {
+  font-family: var(--font-editorial, Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -.055em;
+}
+.storefront-brand-page > div > div > section {
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(181,154,112,.13);
+}
+.storefront-brand-page > div > div > section > a > div:first-child {
+  border-color: rgba(255,255,255,.1);
+  box-shadow: 0 18px 50px rgba(0,0,0,.26);
+}
+
+.storefront-shell .atelier-card {
+  border-color: var(--store-line);
+  background: linear-gradient(155deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+  box-shadow: 0 14px 38px rgba(0,0,0,.28);
+}
+.storefront-shell .atelier-card:hover {
+  border-color: color-mix(in srgb, var(--store-accent) 34%, transparent);
+  box-shadow: 0 18px 44px rgba(0,0,0,.38);
+}
+.storefront-shell a:focus-visible,
+.storefront-shell button:focus-visible {
+  outline: 1px solid var(--store-accent);
+  outline-offset: 3px;
+}
+.storefront-shell a,
+.storefront-shell button { -webkit-tap-highlight-color: transparent; }
+
+@keyframes verane-page-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.storefront-shell main > section:first-of-type h1,
+.storefront-shell main > section:first-of-type .font-editorial {
+  animation: verane-page-enter 720ms cubic-bezier(.2,.7,.2,1) both;
+}
+.storefront-shell main > section:first-of-type p {
+  animation: verane-page-enter 820ms cubic-bezier(.2,.7,.2,1) 70ms both;
+}
+.storefront-shell main > section:first-of-type a {
+  transition: transform 240ms cubic-bezier(.2,.7,.2,1), background-color 240ms ease, border-color 240ms ease;
+}
+.storefront-shell main > section:first-of-type a:hover { transform: translateY(-2px); }
+
+@media (max-width: 767px) {
+  .storefront-home > section:first-of-type { min-height: 82svh; }
+  .storefront-home > section:first-of-type::after { display: none; }
+  .storefront-home > section:first-of-type h1 { font-size: clamp(3rem, 13vw, 5.2rem); }
+  .storefront-product > section:first-of-type > div > div:last-child {
+    margin-top: 1.5rem;
+    padding: 18px;
+  }
+  .verane-product-card > div:first-child > a:first-child { border-radius: 14px; }
+  .verane-product-card:hover > div:first-child > a:first-child { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-shell main > section:first-of-type h1,
+  .storefront-shell main > section:first-of-type .font-editorial,
+  .storefront-shell main > section:first-of-type p { animation: none !important; }
+  .verane-product-card:hover > div:first-child > a:first-child { transform: none; }
+}
+
+
+/* Shared polish for the remaining public pages: account, cart, checkout, help and editorial pages. */
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) {
+  background-image:
+    radial-gradient(ellipse at 85% 0%, rgba(181,154,112,.055), transparent 38%),
+    linear-gradient(180deg, rgba(255,255,255,.008), transparent 32%);
+}
+
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) > section:first-of-type:not(:has(img)) {
+  background:
+    radial-gradient(ellipse at 76% 0%, rgba(181,154,112,.11), transparent 44%),
+    linear-gradient(145deg, #13110e 0%, #090908 72%);
+}
+
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) h1 {
+  font-family: var(--font-editorial, Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.storefront-shell main :is(input, textarea, select) {
+  color: #f1eee8;
+  background-color: #14120f;
+  border-color: rgba(255,255,255,.12);
+}
+.storefront-shell main :is(input, textarea, select)::placeholder {
+  color: rgba(225,218,206,.34);
+}
+.storefront-shell main :is(input, textarea, select):focus {
+  border-color: rgba(181,154,112,.58) !important;
+  box-shadow: 0 0 0 3px rgba(181,154,112,.075);
+}
+
+.storefront-shell main [class~="border-white/10"],
+.storefront-shell main [class~="border-white/15"] {
+  border-color: rgba(255,255,255,.095);
+}
+
+.storefront-shell main [class~="bg-neutral-950"] {
+  background-color: #11100e;
+}
+
+.storefront-shell main [class~="bg-neutral-900/90"],
+.storefront-shell main [class~="bg-neutral-900/80"] {
+  background-color: #171512;
+}
+
+.storefront-shell main button:not(:disabled):active {
+  transform: scale(.985);
+}
+
+.storefront-shell main :is(.rounded-2xl, .rounded-3xl) {
+  scroll-margin-top: 6rem;
+}
+
+@media (max-width: 767px) {
+  .storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) > section:first-of-type {
+    background-position: center top;
+  }
+}
+
+
+/* Stronger no-photo editorial fallback and full-storefront seasonal palette support. */
+.storefront-home > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 76% 34%, rgba(181,154,112,.19), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(181,154,112,.095), transparent 36%),
+    linear-gradient(128deg, #1b1812 0%, #100f0d 48%, #090908 100%);
+}
+.storefront-home > section:first-of-type > div:first-child {
+  background:
+    radial-gradient(ellipse at 76% 32%, rgba(181,154,112,.18), transparent 42%),
+    radial-gradient(ellipse at 18% 78%, rgba(181,154,112,.09), transparent 38%),
+    linear-gradient(128deg, #1a1712 0%, #0d0c0a 54%, #090908 100%);
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(2) {
+  background-image:
+    linear-gradient(to bottom, rgba(7,7,6,.24), rgba(7,7,6,.43) 58%, #090908 100%) !important;
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(3) {
+  background-image:
+    linear-gradient(to right, rgba(7,7,6,.5), rgba(7,7,6,.16) 62%, transparent) !important;
+}
+.storefront-home > section:first-of-type h1 {
+  text-shadow: 0 10px 65px rgba(0,0,0,.62), 0 0 42px rgba(181,154,112,.09);
+}
+.storefront-home > section:first-of-type .tracking-couture {
+  color: #d0bd9d;
+}
+.storefront-home > section:not(:first-of-type) {
+  background-color: #0c0b09;
+}
+.storefront-home > section:nth-of-type(even) {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(181,154,112,.055), transparent 48%),
+    linear-gradient(180deg, #0e0d0b, #090908);
+}
+
+/* Seasonal palettes tint the whole shopping experience while preserving a dark luxury base. */
+:root[data-seasonal-theme] .storefront-shell {
+  --store-accent: color-mix(in srgb, var(--seasonal-primary, #b59a70) 55%, #b59a70);
+  --store-bg: color-mix(in srgb, var(--seasonal-background, #090908) 30%, #090908);
+  --store-ink: color-mix(in srgb, var(--seasonal-background, #090908) 30%, #090908);
+  --store-panel: color-mix(in srgb, var(--seasonal-surface, #12110f) 38%, #12110f);
+  --store-line: color-mix(in srgb, var(--seasonal-primary, #b59a70) 20%, rgba(255,255,255,.09));
+}
+:root[data-seasonal-theme] .storefront-shell main {
+  background-color: var(--store-bg);
+}
+:root[data-seasonal-theme] .storefront-shell main > section:nth-of-type(even),
+:root[data-seasonal-theme] .storefront-home > section:nth-of-type(even) {
+  background-image:
+    radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--seasonal-primary) 13%, transparent), transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--seasonal-surface) 24%, #0e0d0b), var(--store-bg));
+}
+:root[data-seasonal-theme] .storefront-home > section:first-of-type,
+:root[data-seasonal-theme] .storefront-home > section:first-of-type > div:first-child {
+  background:
+    radial-gradient(ellipse at 76% 32%, color-mix(in srgb, var(--seasonal-primary) 24%, transparent), transparent 42%),
+    radial-gradient(ellipse at 18% 78%, color-mix(in srgb, var(--seasonal-secondary) 18%, transparent), transparent 38%),
+    linear-gradient(128deg, color-mix(in srgb, var(--seasonal-surface) 42%, #1a1712), var(--store-bg) 70%);
+}
+:root[data-seasonal-theme] .storefront-shell .atelier-card,
+:root[data-seasonal-theme] .storefront-shell .verane-product-card > div:first-child > a:first-child {
+  border-color: var(--store-line);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--seasonal-surface) 22%, #171512), #0e0d0b);
+}
+:root[data-seasonal-theme] .storefront-shell .text-amber-400,
+:root[data-seasonal-theme] .storefront-shell .text-amber-300,
+:root[data-seasonal-theme] .storefront-shell .text-amber-500 {
+  color: var(--store-accent) !important;
 }

@@ -299,8 +299,6 @@ function StorefrontHeaderInner() {
     );
   }
 
-  const primaryColor = settings.primaryColor || "#f5b942";
-
   return (
     <>
       {/* =====================================================
@@ -311,7 +309,7 @@ function StorefrontHeaderInner() {
         <div
           className="text-black text-[9px] sm:text-[10px] uppercase tracking-[0.25em] text-center py-2.5 px-4 font-semibold z-[60] relative"
           style={{
-            backgroundColor: primaryColor,
+            backgroundColor: "var(--store-accent)",
           }}
         >
           {settings.announcementText}
@@ -428,7 +426,7 @@ function StorefrontHeaderInner() {
                 <span
                   className="text-lg sm:text-2xl font-black tracking-[0.22em] transition-opacity group-hover:opacity-85"
                   style={{
-                    color: settings.primaryColor || "#ffffff",
+                    color: "var(--store-accent)",
                   }}
                 >
                   {settings.siteName || "VÉRANE"}
@@ -509,7 +507,7 @@ function StorefrontHeaderInner() {
                 {cartCount > 0 && (
                   <span
                     className="absolute top-1 right-0 min-w-[16px] h-4 px-1 rounded-full text-black text-[8px] font-bold flex items-center justify-center"
-                    style={{ backgroundColor: primaryColor }}
+                    style={{ backgroundColor: "var(--store-accent)" }}
                   >
                     {cartCount > 99 ? "99+" : cartCount}
                   </span>
@@ -811,7 +809,7 @@ function StorefrontHeaderInner() {
               {/* DRAWER FOOTER */}
               <div className="mt-8 pt-4 px-3 border-t border-white/10 flex items-center justify-between">
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-[0.3em]" style={{ color: primaryColor }}>
+                  <p className="text-[9px] font-black uppercase tracking-[0.3em]" style={{ color: "var(--store-accent)" }}>
                     {settings.siteName || "VÉRANE"}
                   </p>
                   <p className="mt-0.5 text-[8px] uppercase tracking-[0.2em] text-neutral-500">
