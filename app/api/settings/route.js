@@ -27,8 +27,9 @@ export async function GET() {
 
     const settings = { ...DEFAULT_SETTINGS };
 
+    const publicKeys = new Set(Object.keys(DEFAULT_SETTINGS));
     rows.forEach((row) => {
-      settings[row.key] = row.value;
+      if (publicKeys.has(row.key)) settings[row.key] = row.value;
     });
 
     return NextResponse.json(settings, {
@@ -41,8 +42,9 @@ export async function GET() {
   } catch (error) {
     console.error("Failed to load site settings:", error);
 
-    return NextResponse.json(DEFAULT_SETTINGS, {
-      status: 200,
-    });
+    return NextResponse.json(
+      { error: "Site settings are temporarily unavailable." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
   }
 }
