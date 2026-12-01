@@ -13,19 +13,21 @@ export default function SeasonalThemeProvider() {
     let interval;
     const apply = (theme) => {
       const root = document.documentElement;
+      const shell = document.querySelector(".storefront-shell");
+      const accentTarget = shell || root;
       if (!theme) {
         root.removeAttribute("data-seasonal-theme");
         ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => root.style.removeProperty(`--seasonal-${key}`));
-        root.style.removeProperty("--store-accent");
-        root.style.removeProperty("--store-accent-soft");
-        root.style.removeProperty("--store-bg");
+        accentTarget.style.removeProperty("--store-accent");
+        accentTarget.style.removeProperty("--store-accent-soft");
+        accentTarget.style.removeProperty("--store-bg");
         setActive(null);
         return;
       }
       root.setAttribute("data-seasonal-theme", theme.presetId || "custom");
-      root.style.setProperty("--store-accent", `color-mix(in srgb, ${theme.colors?.primary || "#b59a70"} 55%, #b59a70)`);
-      root.style.setProperty("--store-accent-soft", `${theme.colors?.primary || "#b59a70"}22`);
-      root.style.setProperty("--store-bg", "#090908");
+      accentTarget.style.setProperty("--store-accent", `color-mix(in srgb, ${theme.colors?.primary || "#b59a70"} 55%, #b59a70)`);
+      accentTarget.style.setProperty("--store-accent-soft", `${theme.colors?.primary || "#b59a70"}22`);
+      accentTarget.style.setProperty("--store-bg", "#090908");
       Object.entries(theme.colors || {}).forEach(([key, value]) => {
         if (["primary","secondary","background","surface","text","muted","accent"].includes(key) && /^#[0-9a-f]{6}$/i.test(value)) {
           root.style.setProperty(`--seasonal-${key}`, value);
@@ -49,9 +51,11 @@ export default function SeasonalThemeProvider() {
       window.clearInterval(interval);
       document.documentElement.removeAttribute("data-seasonal-theme");
       ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => document.documentElement.style.removeProperty(`--seasonal-${key}`));
-      document.documentElement.style.removeProperty("--store-accent");
-      document.documentElement.style.removeProperty("--store-accent-soft");
-      document.documentElement.style.removeProperty("--store-bg");
+      const shell = document.querySelector(".storefront-shell");
+      const accentTarget = shell || document.documentElement;
+      accentTarget.style.removeProperty("--store-accent");
+      accentTarget.style.removeProperty("--store-accent-soft");
+      accentTarget.style.removeProperty("--store-bg");
     };
   }, [brand]);
 
