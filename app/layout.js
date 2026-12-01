@@ -91,7 +91,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className="min-h-screen bg-black text-white antialiased pb-20 md:pb-0"
+        className={`min-h-screen bg-black text-white antialiased pb-20 md:pb-0 ${isAdminRoute ? "" : "storefront-shell"}`}
         style={{ "--primary-color": primaryColor }}
       >
         {!isAdminRoute && (
