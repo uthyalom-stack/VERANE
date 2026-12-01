@@ -39,9 +39,13 @@ function detectImageType(buffer) {
     const signature = buffer.toString("ascii", 0, 6);
     if (signature === "GIF87a" || signature === "GIF89a") return "image/gif";
   }
-  if (buffer.length >= 12 && buffer.toString("ascii", 4, 8) === "ftyp") {
-    const brands = [buffer.toString("ascii", 8, 12), buffer.toString("ascii", 12, 16)];
-    if (brands.includes("avif") || brands.includes("avis")) return "image/avif";
+  if (buffer.length >= 16 && buffer.toString("ascii", 4, 8) === "ftyp") {
+    // ISO-BMFF major_brand is at byte 8; compatible brands follow the
+    // minor-version field and may identify AVIF even when major_brand is mif1.
+    for (let offset = 8; offset + 4 <= Math.min(buffer.length, 64); offset += 4) {
+      const brand = buffer.toString("ascii", offset, offset + 4);
+      if (brand === "avif" || brand === "avis") return "image/avif";
+    }
   }
   return "";
 }
@@ -100,7 +104,14 @@ export async function POST(request) {
       );
     }
 
-    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+    if (file.size <= 0) {
+      return NextResponse.json(
+        { success: false, error: "The selected image is empty." },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
       return NextResponse.json(
         { success: false, error: "Image must be smaller than 10MB." },
         { status: 400 }
