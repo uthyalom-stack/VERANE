@@ -31,6 +31,25 @@ function getFileType(file) {
   return EXTENSION_TYPES[extension] || "";
 }
 
+function detectImageType(buffer) {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "image/jpeg";
+  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) return "image/png";
+  if (buffer.length >= 12 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  if (buffer.length >= 6) {
+    const signature = buffer.toString("ascii", 0, 6);
+    if (signature === "GIF87a" || signature === "GIF89a") return "image/gif";
+  }
+  if (buffer.length >= 16 && buffer.toString("ascii", 4, 8) === "ftyp") {
+    // ISO-BMFF major_brand is at byte 8; compatible brands follow the
+    // minor-version field and may identify AVIF even when major_brand is mif1.
+    for (let offset = 8; offset + 4 <= Math.min(buffer.length, 64); offset += 4) {
+      const brand = buffer.toString("ascii", offset, offset + 4);
+      if (brand === "avif" || brand === "avis") return "image/avif";
+    }
+  }
+  return "";
+}
+
 /**
  * Authenticates an admin and uploads a supported image to R2 storage.
  * @param {Request} request - The request containing the image in multipart form data.
@@ -85,6 +104,13 @@ export async function POST(request) {
       );
     }
 
+    if (file.size <= 0) {
+      return NextResponse.json(
+        { success: false, error: "The selected image is empty." },
+        { status: 400 }
+      );
+    }
+
     if (file.size > 10 * 1024 * 1024) {
       return NextResponse.json(
         { success: false, error: "Image must be smaller than 10MB." },
@@ -92,13 +118,16 @@ export async function POST(request) {
       );
     }
 
-    const contentType = getFileType(file);
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    const contentType = detectImageType(buffer);
+    const declaredType = getFileType(file);
 
-    if (!contentType) {
+    if (!contentType || !ALLOWED_TYPES.has(contentType) || (declaredType && declaredType !== contentType)) {
       return NextResponse.json(
         {
           success: false,
-          error: "Only JPG, PNG, WEBP, GIF and AVIF images are supported.",
+          error: "The uploaded file is not a valid supported image. Use JPG, PNG, WEBP, GIF or AVIF.",
         },
         { status: 400 }
       );
@@ -113,8 +142,6 @@ export async function POST(request) {
       .substring(2, 10)}.${extension}`;
 
     const key = `uploads/${filename}`;
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
 
     console.log(`[R2 UPLOAD] Prepared buffer (${buffer.length} bytes) in ${Date.now() - startTime}ms. Initializing S3Client...`);
 

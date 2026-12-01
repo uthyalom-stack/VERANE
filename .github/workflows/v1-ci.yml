@@ -16,9 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -29,7 +29,7 @@ jobs:
       - name: Audit production dependencies
         run: |
           npm audit --omit=dev --json > npm-audit.json || true
-          node -e 'try { const a=require("./npm-audit.json"); console.log(JSON.stringify({counts:a.metadata?.vulnerabilities, advisories:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2)) } catch (e) { console.log("Audit report unavailable:",e.message) }'
+          node -e 'const a=require("./npm-audit.json"); const entries=Object.entries(a.vulnerabilities||{}); console.log(JSON.stringify({counts:a.metadata?.vulnerabilities, advisories:entries.map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2)); if (!a.metadata?.vulnerabilities || entries.length) process.exit(1);'
 
       - name: Initialize local SQLite schema
         run: npm run db:init

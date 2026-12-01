@@ -70,7 +70,10 @@ export async function GET(request) {
     }
 
     if (isSearchMode) {
-      const limit = limitParam ? Math.max(1, parseInt(limitParam, 10)) : 5;
+      const requestedLimit = limitParam === null ? 5 : Number.parseInt(limitParam, 10);
+      const limit = Number.isFinite(requestedLimit)
+        ? Math.min(20, Math.max(1, requestedLimit))
+        : 5;
 
       const products = await prisma.product.findMany({
         where: whereClause,

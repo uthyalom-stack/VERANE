@@ -230,6 +230,7 @@ const mockPrisma = {
   },
   siteSetting: {
     findMany: async () => {
+      if (db.shouldThrow) throw new Error("Mock database failure");
       return db.siteSettings || [];
     },
     findFirst: async () => {

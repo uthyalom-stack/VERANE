@@ -2,6 +2,11 @@ import assert from "assert";
 import { POST as subscribePost } from "../app/api/subscribe/route.js";
 import { POST as orderPost } from "../app/api/orders/route.js";
 import { GET as productsGet } from "../app/api/products/route.js";
+import { GET as publicSettingsGet } from "../app/api/settings/route.js";
+import { GET as adminSettingsGet } from "../app/api/admin/settings/route.js";
+import { GET as adminHomepageGet } from "../app/api/admin/homepage/route.js";
+import { createSignedAdminToken } from "../lib/admin-auth.js";
+import { setTestCookie, clearTestCookies } from "./mock_next_headers.js";
 import { GET as collaborationsGet } from "../app/api/collaborations/route.js";
 import { db } from "./mock_prisma.js";
 
@@ -148,6 +153,57 @@ async function testPublicCollaborationsDto() {
   console.log("✓ GET /api/collaborations returns public DTOs without exposing internal baseline inventory metadata");
 }
 
+
+async function testPublicSettingsAllowlist() {
+  console.log("\n--- TEST 5: Public Settings Allowlist ---");
+  db.siteSettings = [
+    { key: "siteName", value: "VÉRANE TEST" },
+    { key: "shipbubbleOriginStreet", value: "Private warehouse address" },
+    { key: "shipbubbleOriginPhone", value: "+2348000000000" },
+    { key: "ADMIN_AUTH_SECRET", value: "must-not-be-public" },
+    { key: "customInternalFlag", value: "internal" },
+  ];
+  const response = await publicSettingsGet();
+  assert.strictEqual(response.status, 200);
+  const data = await response.json();
+  assert.strictEqual(data.siteName, "VÉRANE TEST");
+  assert.strictEqual(data.shipbubbleOriginStreet, undefined);
+  assert.strictEqual(data.shipbubbleOriginPhone, undefined);
+  assert.strictEqual(data.ADMIN_AUTH_SECRET, undefined);
+  assert.strictEqual(data.customInternalFlag, undefined);
+  console.log("✓ Public settings expose only explicitly allowlisted keys");
+}
+
+async function testSettingsDatabaseFailures() {
+  console.log("\n--- TEST 6: Settings Database Failure Responses ---");
+  db.shouldThrow = true;
+  const publicResponse = await publicSettingsGet();
+  assert.strictEqual(publicResponse.status, 503);
+  process.env.ADMIN_AUTH_SECRET = "test-admin-auth-secret";
+  setTestCookie("adminAuth", createSignedAdminToken({
+    role: "SUPERADMIN", brand: "ALL", name: "Test Admin",
+  }));
+  const adminResponse = await adminSettingsGet();
+  assert.strictEqual(adminResponse.status, 500);
+  const adminBody = await adminResponse.json();
+  assert.strictEqual(adminBody.success, false);
+  clearTestCookies();
+  db.shouldThrow = false;
+  console.log("✓ Public and admin settings return errors instead of successful default settings on DB failure");
+}
+
+async function testAdminHomepageRequiresSignedSession() {
+  console.log("\n--- TEST 7: Admin Homepage Requires Signed Session ---");
+  clearTestCookies();
+  const unauthenticated = await adminHomepageGet();
+  assert.strictEqual(unauthenticated.status, 401);
+  setTestCookie("adminAuth", "forged-cookie-value");
+  const forged = await adminHomepageGet();
+  assert.strictEqual(forged.status, 401);
+  clearTestCookies();
+  console.log("✓ Admin homepage API rejects missing and forged authentication cookies");
+}
+
 async function runAllSecurityAuditTests() {
   console.log("=== RUNNING VÉRANE SECURITY AUDIT REGRESSION SUITE ===");
   try {
@@ -155,6 +211,9 @@ async function runAllSecurityAuditTests() {
     await testSubscriberValidation();
     await testPublicProductsDto();
     await testPublicCollaborationsDto();
+    await testPublicSettingsAllowlist();
+    await testSettingsDatabaseFailures();
+    await testAdminHomepageRequiresSignedSession();
     console.log("\n==================================================");
     console.log("ALL VÉRANE SECURITY AUDIT TESTS PASSED SUCCESSFULLY!");
     console.log("==================================================");
