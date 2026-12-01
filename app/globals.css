@@ -1156,3 +1156,171 @@ body.storefront-shell{color:#40372f;background:#f5f0e7}
     transition-duration: .01ms !important;
   }
 }
+
+
+/* VÉRANE storefront consistency pass — remove legacy dark surfaces at their source.
+   Admin routes are intentionally excluded because they do not receive .storefront-shell. */
+html:has(body.storefront-shell),
+body.storefront-shell {
+  --background: #f5f0e7;
+  --surface: #fffdf8;
+  --surface-hover: #eee5d8;
+  --foreground: #40372f;
+  --muted: #76675a;
+  --dark-muted: #8d7c6d;
+  --gold: #9b704d;
+  --gold-bright: #b68b65;
+  --primary: #8f6242;
+  color-scheme: light;
+  min-height: 100%;
+  color: #40372f !important;
+  background: #f5f0e7 !important;
+}
+body.storefront-shell {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(230,215,194,.45), transparent 38%),
+    linear-gradient(180deg, #faf7f1 0%, #f5f0e7 58%, #f1e9dd 100%) !important;
+}
+.storefront-shell :is(main, section, article, aside) {
+  color: #40372f;
+}
+.storefront-shell main {
+  color: #40372f !important;
+  background-color: #f5f0e7 !important;
+  background-image:
+    radial-gradient(ellipse at 10% 0%, rgba(230,215,194,.34), transparent 34%),
+    linear-gradient(180deg, #faf7f1 0%, #f5f0e7 62%, #f1e9dd 100%) !important;
+}
+/* Neutralize legacy black/charcoal utility surfaces, including opacity variants. */
+.storefront-shell :is(main, footer) [class~="bg-black"],
+.storefront-shell :is(main, footer) [class~="bg-neutral-950"],
+.storefront-shell :is(main, footer) [class~="bg-neutral-900"],
+.storefront-shell :is(main, footer) [class~="bg-neutral-800"],
+.storefront-shell :is(main, footer) [class*="bg-black/"],
+.storefront-shell :is(main, footer) [class*="bg-neutral-950/"],
+.storefront-shell :is(main, footer) [class*="bg-neutral-900/"],
+.storefront-shell :is(main, footer) [class*="bg-neutral-800/"] {
+  color: #40372f !important;
+  background-color: rgba(238,230,218,.92) !important;
+  border-color: rgba(83,65,49,.15) !important;
+}
+/* Replace dark image vignettes and black hero overlays with soft parchment veils. */
+.storefront-shell main [class*="bg-black/"],
+.storefront-shell main [class*="from-black"],
+.storefront-shell main [class*="via-black"],
+.storefront-shell main [class*="to-black"] {
+  --tw-gradient-from: rgba(245,240,231,.74) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(245,240,231,.08) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), rgba(245,240,231,.28), var(--tw-gradient-to) !important;
+  background-color: rgba(245,240,231,.24) !important;
+}
+.storefront-shell main [class*="bg-gradient-to-br"][class*="from-neutral-900"],
+.storefront-shell main [class*="bg-gradient-to-br"][class*="to-black"] {
+  background: linear-gradient(135deg,#eee6da,#fffdf8) !important;
+}
+/* No public shopping page should inherit the old black canvas between sections. */
+.storefront-shell main > section,
+.storefront-shell main > div > section {
+  background-color: transparent;
+}
+.storefront-shell .storefront-home > section:nth-of-type(odd):not(:first-of-type) {
+  background: linear-gradient(135deg,#eee5d8 0%,#f8f4ed 100%) !important;
+}
+.storefront-shell .storefront-home > section:nth-of-type(even):not(:first-of-type) {
+  background: #f8f4ed !important;
+}
+.storefront-shell .storefront-home > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 82% 18%,rgba(230,215,194,.9),transparent 44%),
+    linear-gradient(125deg,#faf7f1 0%,#efe5d7 56%,#e9ddcd 100%) !important;
+}
+.storefront-shell footer {
+  color: #40372f !important;
+  background: linear-gradient(135deg,#eee5d8,#e6d7c2) !important;
+}
+.storefront-shell footer :is(a,p,span,h1,h2,h3) {
+  color: #665548;
+}
+.storefront-shell footer a:hover { color: #8f6242 !important; }
+.storefront-shell :is(h1,h2,h3,h4) {
+  color: #40372f;
+}
+.storefront-shell main :is(.text-white,.text-neutral-50,.text-neutral-100,.text-neutral-200) {
+  color: #40372f !important;
+}
+.storefront-shell main .text-neutral-300 { color: #66584c !important; }
+.storefront-shell main :is(.text-neutral-400,.text-neutral-500,.text-neutral-600) {
+  color: #817164 !important;
+}
+.storefront-shell main :is(.text-amber-300,.text-amber-400,.text-amber-500) {
+  color: #8f6242 !important;
+}
+/* Keep the primary action dark enough to stand apart from cream and sand surfaces. */
+.storefront-shell main :is(a,button)[class*="bg-amber-400"],
+.storefront-shell main :is(a,button)[class*="bg-amber-500"] {
+  color: #fffaf4 !important;
+  background: linear-gradient(135deg,#a97852,#805638) !important;
+  border: 1px solid #754c32 !important;
+  box-shadow: 0 7px 18px rgba(104,67,42,.2) !important;
+}
+.storefront-shell main :is(a,button)[class*="bg-amber-400"]:hover,
+.storefront-shell main :is(a,button)[class*="bg-amber-500"]:hover {
+  color: #fffdf9 !important;
+  background: linear-gradient(135deg,#936746,#68452f) !important;
+  transform: translateY(-2px);
+}
+.storefront-shell main :is(a,button)[class*="bg-white"] {
+  color: #49382b !important;
+  background: #fffdf8 !important;
+  border: 1px solid rgba(143,98,66,.4) !important;
+  box-shadow: 0 6px 18px rgba(83,65,49,.1) !important;
+}
+.storefront-shell main :is(a,button)[class*="bg-white"]:hover {
+  color: #39291e !important;
+  background: #eadbc9 !important;
+}
+.storefront-shell main :is(a,button)[class*="border-white"] {
+  color: #594535 !important;
+  border-color: rgba(143,98,66,.38) !important;
+}
+.storefront-shell main :is(input,textarea,select) {
+  color: #40372f !important;
+  background: #fffdf8 !important;
+  border-color: rgba(83,65,49,.2) !important;
+}
+.storefront-shell main :is(input,textarea,select)::placeholder { color: #958779 !important; }
+/* The mobile dock and menu are storefront UI too; never leave black slabs behind. */
+.storefront-shell nav[class*="fixed"],
+.storefront-shell header [class*="bg-black"],
+.storefront-shell header [class*="bg-neutral-950"],
+.storefront-shell header [class*="bg-neutral-900"] {
+  color: #40372f !important;
+  background: rgba(250,247,241,.97) !important;
+  border-color: rgba(83,65,49,.14) !important;
+}
+.storefront-shell .verane-product-card {
+  color: #40372f;
+}
+.storefront-shell .verane-product-card :is(h3,p,span) { color: #40372f; }
+.storefront-shell .verane-product-card .text-neutral-400,
+.storefront-shell .verane-product-card .text-neutral-500 { color: #817164 !important; }
+.storefront-shell .verane-product-card button[aria-label] {
+  color: #594535 !important;
+  background: rgba(255,253,248,.96) !important;
+  border: 1px solid rgba(143,98,66,.34) !important;
+}
+.storefront-shell .verane-product-card button[class*="bg-white"] {
+  color: #49382b !important;
+  background: #fffdf8 !important;
+}
+.storefront-shell .verane-product-card button[class*="bg-emerald"] {
+  color: #fff !important;
+  background: #47765a !important;
+}
+.storefront-shell :is(a,button):focus-visible {
+  outline: 3px solid rgba(143,98,66,.72) !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 767px) {
+  .storefront-shell nav[class*="fixed"] { box-shadow: 0 -8px 28px rgba(83,65,49,.09); }
+}
