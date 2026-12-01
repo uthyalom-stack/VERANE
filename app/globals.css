@@ -554,3 +554,65 @@ input:focus, textarea:focus, select:focus {
   .storefront-shell main > section:first-of-type p { animation: none !important; }
   .verane-product-card:hover > div:first-child > a:first-child { transform: none; }
 }
+
+
+/* Shared polish for the remaining public pages: account, cart, checkout, help and editorial pages. */
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) {
+  background-image:
+    radial-gradient(ellipse at 85% 0%, rgba(181,154,112,.055), transparent 38%),
+    linear-gradient(180deg, rgba(255,255,255,.008), transparent 32%);
+}
+
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) > section:first-of-type:not(:has(img)) {
+  background:
+    radial-gradient(ellipse at 76% 0%, rgba(181,154,112,.11), transparent 44%),
+    linear-gradient(145deg, #13110e 0%, #090908 72%);
+}
+
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) h1 {
+  font-family: var(--font-editorial, Georgia, serif);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.storefront-shell main :is(input, textarea, select) {
+  color: #f1eee8;
+  background-color: #14120f;
+  border-color: rgba(255,255,255,.12);
+}
+.storefront-shell main :is(input, textarea, select)::placeholder {
+  color: rgba(225,218,206,.34);
+}
+.storefront-shell main :is(input, textarea, select):focus {
+  border-color: rgba(181,154,112,.58) !important;
+  box-shadow: 0 0 0 3px rgba(181,154,112,.075);
+}
+
+.storefront-shell main [class~="border-white/10"],
+.storefront-shell main [class~="border-white/15"] {
+  border-color: rgba(255,255,255,.095);
+}
+
+.storefront-shell main [class~="bg-neutral-950"] {
+  background-color: #11100e;
+}
+
+.storefront-shell main [class~="bg-neutral-900/90"],
+.storefront-shell main [class~="bg-neutral-900/80"] {
+  background-color: #171512;
+}
+
+.storefront-shell main button:not(:disabled):active {
+  transform: scale(.985);
+}
+
+.storefront-shell main :is(.rounded-2xl, .rounded-3xl) {
+  scroll-margin-top: 6rem;
+}
+
+@media (max-width: 767px) {
+  .storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) > section:first-of-type {
+    background-position: center top;
+  }
+}
