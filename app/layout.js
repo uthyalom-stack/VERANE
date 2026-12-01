@@ -84,6 +84,9 @@ export default async function RootLayout({ children }) {
   const MobileBrandRedirect = isAdminRoute
     ? null
     : (await import("@/components/MobileBrandRedirect")).default;
+  const SeasonalThemeProvider = isAdminRoute
+    ? null
+    : (await import("@/components/SeasonalThemeProvider")).default;
 
   return (
     <html lang="en">
@@ -93,6 +96,7 @@ export default async function RootLayout({ children }) {
       >
         {!isAdminRoute && (
           <>
+            <SeasonalThemeProvider />
             <StorefrontHeader />
             <MobileBrandRedirect />
           </>
