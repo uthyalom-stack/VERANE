@@ -155,7 +155,7 @@ async function testPublicCollaborationsDto() {
 
 
 async function testPublicSettingsAllowlist() {
-  console.log("\\n--- TEST 5: Public Settings Allowlist ---");
+  console.log("\n--- TEST 5: Public Settings Allowlist ---");
   db.siteSettings = [
     { key: "siteName", value: "VÉRANE TEST" },
     { key: "shipbubbleOriginStreet", value: "Private warehouse address" },
@@ -175,7 +175,7 @@ async function testPublicSettingsAllowlist() {
 }
 
 async function testSettingsDatabaseFailures() {
-  console.log("\\n--- TEST 6: Settings Database Failure Responses ---");
+  console.log("\n--- TEST 6: Settings Database Failure Responses ---");
   db.shouldThrow = true;
   const publicResponse = await publicSettingsGet();
   assert.strictEqual(publicResponse.status, 503);
@@ -193,7 +193,7 @@ async function testSettingsDatabaseFailures() {
 }
 
 async function testAdminHomepageRequiresSignedSession() {
-  console.log("\\n--- TEST 7: Admin Homepage Requires Signed Session ---");
+  console.log("\n--- TEST 7: Admin Homepage Requires Signed Session ---");
   clearTestCookies();
   const unauthenticated = await adminHomepageGet();
   assert.strictEqual(unauthenticated.status, 401);
@@ -203,7 +203,8 @@ async function testAdminHomepageRequiresSignedSession() {
   clearTestCookies();
   console.log("✓ Admin homepage API rejects missing and forged authentication cookies");
 }
-\nasync function runAllSecurityAuditTests() {
+
+async function runAllSecurityAuditTests() {
   console.log("=== RUNNING VÉRANE SECURITY AUDIT REGRESSION SUITE ===");
   try {
     await testDisabledOrderCreation();
