@@ -3,6 +3,7 @@ import { cache } from "react";
 import "./globals.css";
 import { headers } from "next/headers";
 import { normalizeSiteUrl } from "@/lib/site-url";
+import Script from "next/script";
 
 const getPageContext = cache(async function getPageContext() {
   const requestHeaders = await headers();
@@ -90,6 +91,9 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en">
+      <head>
+        {!isAdminRoute && <Script src="/storefront-theme.js" strategy="beforeInteractive" />}
+      </head>
       <body
         className={`min-h-screen bg-black text-white antialiased pb-20 md:pb-0 ${isAdminRoute ? "" : "storefront-shell"}`}
         style={{ "--primary-color": primaryColor, "--store-accent": primaryColor }}
