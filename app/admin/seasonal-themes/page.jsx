@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { SEASONAL_THEME_PRESETS, SEASONAL_THEME_CATEGORIES } from "@/lib/seasonal-themes";
 
 const emptyTheme = (preset) => ({
-  id: \`theme-\${Date.now()}-\${Math.random().toString(36).slice(2, 8)}\`,
+  id: `theme-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
   name: preset.name,
   presetId: preset.id,
   status: "draft",
@@ -133,7 +133,7 @@ export default function SeasonalThemesPage() {
   }
 
   async function deleteTheme(theme) {
-    if (!window.confirm(\`Delete "\${theme.name}" from your theme library?\`)) return;
+    if (!window.confirm(`Delete "${theme.name}" from your theme library?`)) return;
     const next = themes.filter((item) => item.id !== theme.id);
     if (await persist(next, "Theme deleted.")) {
       if (selected?.id === theme.id) setSelected(null);
@@ -176,7 +176,7 @@ export default function SeasonalThemesPage() {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {filteredPresets.map((preset) => (
               <article key={preset.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#121212]">
-                <div className="relative h-32 overflow-hidden p-4" style={{ background: \`linear-gradient(120deg, \${preset.colors.background}, \${preset.colors.secondary})\` }}>
+                <div className="relative h-32 overflow-hidden p-4" style={{ background: `linear-gradient(120deg, ${preset.colors.background}, ${preset.colors.secondary})` }}>
                   <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full opacity-20 blur-2xl" style={{ background: preset.colors.primary }} />
                   <p className="relative text-[9px] font-bold uppercase tracking-[.25em]" style={{ color: preset.colors.primary }}>{preset.occasion}</p>
                   <h3 className="relative mt-4 max-w-[85%] text-xl font-semibold leading-tight" style={{ color: preset.colors.text }}>{preset.headline}</h3>
@@ -190,7 +190,7 @@ export default function SeasonalThemesPage() {
 
         <section className="mb-10">
           <div className="mb-4 flex items-end justify-between"><div><h2 className="text-xl font-semibold">My themes</h2><p className="mt-1 text-sm text-white/40">Drafts, scheduled themes and past campaigns.</p></div><button onClick={load} className="text-xs text-amber-300 hover:text-amber-200">Refresh</button></div>
-          {themes.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/40">You have not saved a theme yet. Choose a preset above to get started.</div> : <div className="space-y-2">{themes.map((theme) => <div key={theme.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{theme.name}</p><span className={\`rounded-full px-2.5 py-1 text-[10px] \${statusLabel(theme) === "Active" ? "bg-emerald-400/10 text-emerald-300" : statusLabel(theme) === "Scheduled" ? "bg-sky-400/10 text-sky-300" : "bg-white/10 text-white/50"}\`}>{statusLabel(theme)}</span></div><p className="mt-1 text-xs text-white/40">{theme.startAt ? new Date(theme.startAt).toLocaleString("en-NG") : "No schedule"}{theme.endAt ? \` — \${new Date(theme.endAt).toLocaleString("en-NG")}\` : ""}</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setSelected(theme)} className="rounded-lg border border-white/15 px-3 py-2 text-xs">Edit</button>{theme.status !== "disabled" && <button onClick={() => disableTheme(theme)} className="rounded-lg border border-white/15 px-3 py-2 text-xs">Disable</button>}<button onClick={() => deleteTheme(theme)} className="rounded-lg border border-red-400/20 px-3 py-2 text-xs text-red-300">Delete</button></div></div>)}</div>}
+          {themes.length === 0 ? <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-white/40">You have not saved a theme yet. Choose a preset above to get started.</div> : <div className="space-y-2">{themes.map((theme) => <div key={theme.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[.025] p-4 sm:flex-row sm:items-center sm:justify-between"><div><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{theme.name}</p><span className={`rounded-full px-2.5 py-1 text-[10px] ${statusLabel(theme) === "Active" ? "bg-emerald-400/10 text-emerald-300" : statusLabel(theme) === "Scheduled" ? "bg-sky-400/10 text-sky-300" : "bg-white/10 text-white/50"}`}>{statusLabel(theme)}</span></div><p className="mt-1 text-xs text-white/40">{theme.startAt ? new Date(theme.startAt).toLocaleString("en-NG") : "No schedule"}{theme.endAt ? ` — ${new Date(theme.endAt).toLocaleString("en-NG")}` : ""}</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setSelected(theme)} className="rounded-lg border border-white/15 px-3 py-2 text-xs">Edit</button>{theme.status !== "disabled" && <button onClick={() => disableTheme(theme)} className="rounded-lg border border-white/15 px-3 py-2 text-xs">Disable</button>}<button onClick={() => deleteTheme(theme)} className="rounded-lg border border-red-400/20 px-3 py-2 text-xs text-red-300">Delete</button></div></div>)}</div>}
         </section>
 
         {selected && selectedPreset && (
