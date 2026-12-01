@@ -2,6 +2,7 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import SiteFooter from "@/components/SiteFooter";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
+import { getSeasonalPreset } from "@/lib/seasonal-themes";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,33 @@ async function getHomepageSections() {
   }
 }
 
+async function getActiveSeasonalTheme(brand = "UTHY_LUXURY") {
+  try {
+    const setting = await prisma.siteSetting.findUnique({
+      where: { key: `seasonal-themes:${brand}` },
+    });
+    const saved = JSON.parse(setting?.value || "{}");
+    const now = Date.now();
+    const active = (Array.isArray(saved.themes) ? saved.themes : []).find((theme) =>
+      theme.status === "scheduled" &&
+      Date.parse(theme.startAt) <= now &&
+      Date.parse(theme.endAt) > now
+    );
+    if (!active) return null;
+    const preset = getSeasonalPreset(active.presetId);
+    if (!preset) return null;
+    return {
+      ...preset,
+      ...active,
+      colors: { ...preset.colors, ...(active.customColors || {}) },
+      sections: active.sections?.length ? active.sections : preset.sections.map((id) => ({ id, enabled: true })),
+    };
+  } catch (error) {
+    console.error("Seasonal homepage theme unavailable:", error);
+    return null;
+  }
+}
+
 async function getProducts() {
   try {
     const products = await prisma.product.findMany({
@@ -279,7 +307,7 @@ export default async function HomePage() {
     return FALLBACK_SECTIONS.find((s) => s.key === key) || null;
   };
 
-  const hero = getSection("hero");
+  const baseHero = getSection("hero");\n  const hero = seasonalTheme\n    ? { ...baseHero, title: seasonalTheme.headline, subtitle: seasonalTheme.name, description: seasonalTheme.subheadline, buttonText: "Shop the seasonal edit", buttonLink: "/catalog" }\n    : baseHero;
   const selected = getSection("selected-pieces");
   const uthy = getSection("uthy");
   const alomziee = getSection("alomziee");
