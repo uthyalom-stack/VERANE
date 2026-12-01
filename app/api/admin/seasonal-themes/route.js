@@ -7,7 +7,7 @@ const MAX_THEMES = 50;
 const MAX_JSON_LENGTH = 200_000;
 
 function storageKey(brand) {
-  return \`seasonal-themes:\${brand}\`;
+  return `seasonal-themes:${brand}`;
 }
 
 async function getStoreAdmin() {
