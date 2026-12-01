@@ -430,7 +430,7 @@ export default function ProductDetail() {
       : qty;
 
   return (
-    <main className="min-h-screen bg-[#070707] text-[#f5f5f5] pb-24">
+    <main className="storefront-product min-h-screen bg-[#070707] text-[#f5f5f5] pb-24">
       {/* NAVIGATION BACK BAR */}
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-8">
         <Link
