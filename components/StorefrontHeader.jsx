@@ -509,7 +509,7 @@ function StorefrontHeaderInner() {
                 {cartCount > 0 && (
                   <span
                     className="absolute top-1 right-0 min-w-[16px] h-4 px-1 rounded-full text-black text-[8px] font-bold flex items-center justify-center"
-                    style={{ backgroundColor: primaryColor }}
+                    style={{ backgroundColor: "var(--store-accent)" }}
                   >
                     {cartCount > 99 ? "99+" : cartCount}
                   </span>
