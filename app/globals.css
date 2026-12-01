@@ -1756,7 +1756,7 @@ body.storefront-shell[data-store-theme="dark"] :is(a,button):focus-visible {
     radial-gradient(ellipse at 94% 82%, transparent 0 118px, rgba(143,98,66,.10) 119px 120px, transparent 121px 150px, rgba(143,98,66,.06) 151px 152px, transparent 153px),
     repeating-linear-gradient(135deg, rgba(143,98,66,.028) 0 1px, transparent 1px 17px);
 }
-.storefront-shell main > section > * {
+.storefront-shell main > section > *:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]) {
   position: relative;
   z-index: 1;
 }
