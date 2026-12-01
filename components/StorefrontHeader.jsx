@@ -321,7 +321,7 @@ function StorefrontHeaderInner() {
           MAIN HEADER (Top Header across Desktop & Mobile)
       ===================================================== */}
 
-      <header className="sticky top-0 z-50 bg-black/90 backdrop-blur-xl border-b border-white/10">
+      <header className="verane-site-header sticky top-0 z-50 backdrop-blur-xl border-b">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-10">
           <div className="h-[70px] sm:h-[76px] flex items-center justify-between gap-4">
 
@@ -525,7 +525,7 @@ function StorefrontHeaderInner() {
           ===================================================== */}
 
           {searchOpen && (
-            <div className="border-t border-white/10 py-3.5 animate-in slide-in-from-top-2 duration-200">
+            <div className="verane-search-panel border-t py-3.5 animate-in slide-in-from-top-2 duration-200">
               <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 max-w-3xl mx-auto">
                 <div className="relative flex-1">
                   <input
@@ -640,7 +640,7 @@ function StorefrontHeaderInner() {
           ===================================================== */}
 
           {menuOpen && (
-            <div className="lg:hidden border-t border-white/10 py-6 max-h-[calc(100vh-80px)] overflow-y-auto">
+            <div className="verane-mobile-drawer lg:hidden border-t py-6 max-h-[calc(100vh-80px)] overflow-y-auto">
               <div className="space-y-6 px-2">
 
                 {/* DISCOVER */}
@@ -839,7 +839,7 @@ function StorefrontHeaderInner() {
       ===================================================== */}
 
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-xl border-t border-white/10 md:hidden px-1 py-1.5"
+        className="verane-mobile-nav fixed bottom-0 left-0 right-0 z-50 backdrop-blur-xl border-t md:hidden px-1 py-1.5"
         aria-label="Mobile Bottom Navigation"
       >
         <div className="grid grid-cols-6 items-center justify-items-center max-w-md mx-auto">
