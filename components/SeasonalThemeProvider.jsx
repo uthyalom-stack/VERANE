@@ -15,21 +15,21 @@ export default function SeasonalThemeProvider() {
       const root = document.documentElement;
       if (!theme) {
         root.removeAttribute("data-seasonal-theme");
-        ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => root.style.removeProperty(\`--seasonal-\${key}\`));
+        ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => root.style.removeProperty(`--seasonal-${key}`));
         setActive(null);
         return;
       }
       root.setAttribute("data-seasonal-theme", theme.presetId || "custom");
       Object.entries(theme.colors || {}).forEach(([key, value]) => {
         if (["primary","secondary","background","surface","text","muted","accent"].includes(key) && /^#[0-9a-f]{6}$/i.test(value)) {
-          root.style.setProperty(\`--seasonal-\${key}\`, value);
+          root.style.setProperty(`--seasonal-${key}`, value);
         }
       });
       setActive(theme);
     };
     const load = async () => {
       try {
-        const response = await fetch(\`/api/seasonal-theme?brand=\${brand}\`, { cache: "no-store" });
+        const response = await fetch(`/api/seasonal-theme?brand=${brand}`, { cache: "no-store" });
         const data = await response.json();
         if (!cancelled) apply(response.ok && data.active ? data.theme : null);
       } catch {
@@ -42,7 +42,7 @@ export default function SeasonalThemeProvider() {
       cancelled = true;
       window.clearInterval(interval);
       document.documentElement.removeAttribute("data-seasonal-theme");
-      ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => document.documentElement.style.removeProperty(\`--seasonal-\${key}\`));
+      ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => document.documentElement.style.removeProperty(`--seasonal-${key}`));
     };
   }, [brand]);
 
@@ -53,7 +53,7 @@ export default function SeasonalThemeProvider() {
         <span>{active.headline}</span>
         {active.subheadline && <span className="seasonal-announcement-sub">{active.subheadline}</span>}
       </div>
-      <style jsx global>{\`
+      <style jsx global>{`
         :root[data-seasonal-theme] {
           --primary-color: var(--seasonal-primary);
         }
@@ -91,7 +91,7 @@ export default function SeasonalThemeProvider() {
         @media (prefers-reduced-motion: reduce) {
           :root[data-seasonal-theme] *, :root[data-seasonal-theme] *::before, :root[data-seasonal-theme] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
         }
-      \`}</style>
+      `}</style>
     </>
   );
 }
