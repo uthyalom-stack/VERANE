@@ -1324,3 +1324,24 @@ body.storefront-shell {
 @media (max-width: 767px) {
   .storefront-shell nav[class*="fixed"] { box-shadow: 0 -8px 28px rgba(83,65,49,.09); }
 }
+
+
+/* Legacy arbitrary-value surfaces used by loading, empty and brand templates. */
+.storefront-shell main [class*="bg-[#070707]"],
+.storefront-shell main [class*="bg-[#050505]"],
+.storefront-shell main [class*="bg-[#080807]"],
+.storefront-shell main [class*="bg-[#090908]"],
+.storefront-shell main [class*="bg-[#070707]/"],
+.storefront-shell main [class*="bg-[#050505]/"] {
+  color: #40372f !important;
+  background: #f5f0e7 !important;
+}
+.storefront-shell main [class*="from-neutral-950"],
+.storefront-shell main [class*="via-black"],
+.storefront-shell main [class*="to-[#070707]"] {
+  --tw-gradient-from: #f8f4ed var(--tw-gradient-from-position) !important;
+  --tw-gradient-via: #f0e7db var(--tw-gradient-via-position) !important;
+  --tw-gradient-to: #eee5d8 var(--tw-gradient-to-position) !important;
+}
+.storefront-shell main .text-red-400 { color: #a64c43 !important; }
+.storefront-shell main .text-emerald-400 { color: #47765a !important; }
