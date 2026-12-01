@@ -555,6 +555,28 @@ export default function ProductDetail() {
                 </p>
               )}
 
+              {product.brand === "UTHY_LUXURY" && (
+                <div className="mt-7 rounded-2xl border border-[#b68b65]/25 bg-[#eee6da]/65 p-5 sm:p-6">
+                  <p className="text-[9px] font-bold uppercase tracking-couture text-[#8f6242] mb-2">
+                    The UTHY LUXURY point of view
+                  </p>
+                  <p className="font-editorial text-xl sm:text-2xl leading-snug text-[#40372f]">
+                    Considered clothing, shaped around form, finish and personal expression.
+                  </p>
+                </div>
+              )}
+
+              {product.brand === "ALOMZIEE_FOOTIES" && (
+                <div className="mt-7 rounded-2xl border border-[#b68b65]/25 bg-[#eee6da]/65 p-5 sm:p-6">
+                  <p className="text-[9px] font-bold uppercase tracking-couture text-[#8f6242] mb-2">
+                    The ALOMZIEE FOOTIES point of view
+                  </p>
+                  <p className="font-editorial text-xl sm:text-2xl leading-snug text-[#40372f]">
+                    Handcrafted footwear and accessories that bring character to the finished look.
+                  </p>
+                </div>
+              )}
+
               {/* COLOR SELECTOR */}
               {productColors.length > 0 && (
                 <div className="mt-8">
