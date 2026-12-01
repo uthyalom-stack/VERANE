@@ -333,27 +333,14 @@ function StorefrontHeaderInner() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((current) => !current)}
-                className="w-10 h-10 flex items-center justify-center text-white rounded-full border border-white/10 bg-white/[0.03] active:bg-white/10 transition"
+                className="verane-menu-toggle"
                 aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-controls="verane-mobile-menu"
                 aria-expanded={menuOpen}
               >
-                <div className="relative w-5 h-5 flex items-center justify-center">
-                  <span
-                    className={`absolute block w-5 h-0.5 bg-white transition-all duration-300 ${
-                      menuOpen ? "rotate-45" : "-translate-y-[5px]"
-                    }`}
-                  />
-                  <span
-                    className={`absolute block w-5 h-0.5 bg-white transition-all duration-300 ${
-                      menuOpen ? "opacity-0" : "opacity-100"
-                    }`}
-                  />
-                  <span
-                    className={`absolute block w-5 h-0.5 bg-white transition-all duration-300 ${
-                      menuOpen ? "-rotate-45" : "translate-y-[5px]"
-                    }`}
-                  />
-                </div>
+                <span className={`verane-menu-toggle__line verane-menu-toggle__line--top ${menuOpen ? "is-open" : ""}`} />
+                <span className={`verane-menu-toggle__line verane-menu-toggle__line--middle ${menuOpen ? "is-open" : ""}`} />
+                <span className={`verane-menu-toggle__line verane-menu-toggle__line--bottom ${menuOpen ? "is-open" : ""}`} />
               </button>
             </div>
 
@@ -640,7 +627,7 @@ function StorefrontHeaderInner() {
           ===================================================== */}
 
           {menuOpen && (
-            <div className="verane-mobile-drawer lg:hidden border-t py-6 max-h-[calc(100vh-80px)] overflow-y-auto">
+            <div id="verane-mobile-menu" className="verane-mobile-drawer lg:hidden border-t py-6 max-h-[calc(100vh-80px)] overflow-y-auto" role="region" aria-label="Mobile navigation">
               <div className="space-y-6 px-2">
 
                 {/* DISCOVER */}

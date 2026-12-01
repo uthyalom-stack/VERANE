@@ -2550,3 +2550,84 @@ body.storefront-shell[data-store-theme="dark"] main > section::before {
 body.storefront-shell[data-store-theme="light"] main > section::before {
   mix-blend-mode: multiply;
 }
+
+
+/* Mobile hamburger control: deliberately distinct from the header in both themes. */
+body.storefront-shell .verane-site-header .verane-menu-toggle {
+  position: relative;
+  z-index: 2;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  flex: 0 0 42px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--vf-border) !important;
+  border-radius: 50% !important;
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
+  box-shadow: 0 2px 10px rgba(55,42,29,.08) !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-menu-toggle {
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
+  border-color: var(--vf-border) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,.22) !important;
+}
+body.storefront-shell .verane-site-header .verane-menu-toggle:active {
+  transform: scale(.96);
+  background: var(--vf-surface-3) !important;
+}
+body.storefront-shell .verane-site-header .verane-menu-toggle__line {
+  display: block !important;
+  position: relative;
+  width: 17px;
+  height: 1.5px;
+  min-height: 1.5px;
+  border-radius: 2px;
+  background: currentColor !important;
+  opacity: 1;
+  transform-origin: center;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+body.storefront-shell .verane-site-header .verane-menu-toggle__line--top.is-open {
+  transform: translateY(6.5px) rotate(45deg);
+}
+body.storefront-shell .verane-site-header .verane-menu-toggle__line--middle.is-open {
+  opacity: 0;
+}
+body.storefront-shell .verane-site-header .verane-menu-toggle__line--bottom.is-open {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+body.storefront-shell .verane-site-header .verane-mobile-drawer {
+  position: relative;
+  z-index: 51;
+  background: var(--vf-surface) !important;
+  color: var(--vf-text) !important;
+  border-color: var(--vf-border) !important;
+  box-shadow: 0 18px 32px rgba(55,42,29,.12);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-mobile-drawer {
+  background: var(--vf-surface) !important;
+  color: var(--vf-text) !important;
+  box-shadow: 0 18px 36px rgba(0,0,0,.3);
+}
+body.storefront-shell .verane-site-header .verane-mobile-drawer a,
+body.storefront-shell .verane-site-header .verane-mobile-drawer button {
+  color: var(--vf-text-soft) !important;
+}
+body.storefront-shell .verane-site-header .verane-mobile-drawer a:hover,
+body.storefront-shell .verane-site-header .verane-mobile-drawer button:hover {
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.storefront-shell .verane-menu-toggle__line { transition: none !important; }
+}
