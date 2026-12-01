@@ -273,7 +273,7 @@ export default function ProductCard({
       : "border-white/[0.06] hover:border-amber-400/25";
 
   return (
-    <div className={`group relative flex flex-col justify-between h-full ${className}`}>
+    <div className={`verane-product-card group relative flex flex-col justify-between h-full ${className}`}>
       {/* IMAGE CONTAINER WITH NON-NESTED OVERLAYS */}
       <div className="relative w-full">
         <Link
