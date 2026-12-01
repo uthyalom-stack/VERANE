@@ -76,7 +76,7 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const { isAdminRoute, settings } = await getPageContext();
-  const primaryColor = settings?.primaryColor || "#f5b942";
+  const primaryColor = settings?.primaryColor && settings.primaryColor.toLowerCase() !== "#f5b942" ? settings.primaryColor : "#b59a70";
 
   const StorefrontHeader = isAdminRoute
     ? null
@@ -92,7 +92,7 @@ export default async function RootLayout({ children }) {
     <html lang="en">
       <body
         className={`min-h-screen bg-black text-white antialiased pb-20 md:pb-0 ${isAdminRoute ? "" : "storefront-shell"}`}
-        style={{ "--primary-color": primaryColor }}
+        style={{ "--primary-color": primaryColor, "--store-accent": primaryColor }}
       >
         {!isAdminRoute && (
           <>
