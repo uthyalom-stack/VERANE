@@ -763,3 +763,184 @@ input:focus, textarea:focus, select:focus {
     background-position: 62% center;
   }
 }
+
+
+/* VÉRANE Warm Modern Luxury — light, calm and quietly joyful storefront palette. */
+.storefront-shell {
+  --store-accent: #b68b65;
+  --store-accent-soft: rgba(182,139,101,.14);
+  --store-bg: #f5f0e7;
+  --store-ink: #40372f;
+  --store-panel: #eee6da;
+  --store-line: rgba(83,65,49,.14);
+  --store-border: rgba(83,65,49,.14);
+  color: var(--store-ink);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(230,215,194,.62), transparent 38%),
+    linear-gradient(180deg, #f8f4ed 0%, #f5f0e7 54%, #f1e9dd 100%);
+}
+.storefront-shell main,
+.storefront-shell main:not(.storefront-home):not(.storefront-catalog):not(.storefront-product):not(.storefront-brand-page) {
+  color: var(--store-ink);
+  background-color: var(--store-bg);
+  background-image:
+    radial-gradient(ellipse at 88% 0%, rgba(230,215,194,.38), transparent 36%),
+    linear-gradient(180deg, #f8f4ed 0%, #f5f0e7 60%, #f1e9dd 100%);
+}
+html:has(body.storefront-shell) { background: #f5f0e7; }
+body.storefront-shell {
+  color: #40372f;
+  background: #f5f0e7;
+}
+.storefront-shell header {
+  color: #40372f;
+  background: rgba(248,244,237,.92) !important;
+  border-color: rgba(83,65,49,.13) !important;
+  box-shadow: 0 8px 28px rgba(83,65,49,.045);
+}
+.storefront-shell footer {
+  color: #40372f;
+  background: #eae0d2 !important;
+  border-color: rgba(83,65,49,.13) !important;
+}
+.storefront-shell .text-white,
+.storefront-shell .text-neutral-50,
+.storefront-shell .text-neutral-100,
+.storefront-shell .text-neutral-200 { color: #40372f !important; }
+.storefront-shell .text-neutral-300 { color: #66584c !important; }
+.storefront-shell .text-neutral-400,
+.storefront-shell .text-neutral-500,
+.storefront-shell .text-neutral-600 { color: #817164 !important; }
+.storefront-shell .text-black { color: #40372f !important; }
+.storefront-shell .bg-black,
+.storefront-shell .bg-neutral-950,
+.storefront-shell .bg-neutral-900,
+.storefront-shell .bg-neutral-800 { background-color: #e9dfd1 !important; }
+.storefront-shell .bg-neutral-950\/80,
+.storefront-shell .bg-neutral-900\/90,
+.storefront-shell .bg-neutral-900\/80 { background-color: rgba(238,230,218,.94) !important; }
+.storefront-shell [class~="border-white/5"],
+.storefront-shell [class~="border-white/10"],
+.storefront-shell [class~="border-white/15"],
+.storefront-shell [class~="border-white/20"] {
+  border-color: rgba(83,65,49,.16) !important;
+}
+.storefront-shell .atelier-card,
+.storefront-shell .verane-product-card > div:first-child > a:first-child {
+  color: #40372f;
+  border-color: rgba(83,65,49,.13) !important;
+  background: linear-gradient(145deg, #fffdf8, #eee6da) !important;
+  box-shadow: 0 12px 32px rgba(83,65,49,.075) !important;
+}
+.storefront-shell .atelier-card:hover,
+.storefront-shell .verane-product-card:hover > div:first-child > a:first-child {
+  border-color: rgba(182,139,101,.48) !important;
+  box-shadow: 0 18px 38px rgba(83,65,49,.12) !important;
+}
+.storefront-shell .storefront-home > section,
+.storefront-shell .storefront-catalog > section,
+.storefront-shell .storefront-product > section,
+.storefront-shell .storefront-brand-page > section {
+  color: #40372f;
+}
+.storefront-home > section:first-of-type {
+  min-height: min(88svh, 900px);
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(230,215,194,.92), transparent 44%),
+    radial-gradient(ellipse at 8% 90%, rgba(208,190,166,.45), transparent 38%),
+    linear-gradient(125deg, #f8f4ed 0%, #efe5d7 55%, #e9ddcd 100%) !important;
+}
+.storefront-home > section:first-of-type > div:first-child {
+  background: transparent !important;
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(2),
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(3) {
+  background: linear-gradient(90deg, rgba(245,240,231,.22), rgba(245,240,231,.06)) !important;
+}
+.storefront-home > section:first-of-type h1,
+.storefront-home > section:first-of-type p,
+.storefront-home > section:first-of-type .text-white {
+  color: #40372f !important;
+  text-shadow: none !important;
+}
+.storefront-home > section:nth-of-type(2),
+.storefront-home > section:nth-of-type(4),
+.storefront-home > section:nth-of-type(6),
+.storefront-home > section:nth-of-type(7),
+.storefront-home > section:nth-of-type(9),
+.storefront-home > section:nth-of-type(10) {
+  background: #f5f0e7 !important;
+}
+.storefront-home > section:nth-of-type(3),
+.storefront-home > section:nth-of-type(5),
+.storefront-home > section:nth-of-type(8) {
+  background: linear-gradient(135deg, #eee5d8, #f5f0e7) !important;
+  border-color: rgba(83,65,49,.12) !important;
+}
+.storefront-home > section:not(:first-of-type) h2,
+.storefront-home > section:not(:first-of-type) h3,
+.storefront-catalog h1,
+.storefront-product h1,
+.storefront-brand-page h1,
+.storefront-brand-page h2 {
+  color: #40372f !important;
+}
+.storefront-catalog > section:first-of-type,
+.storefront-brand-page > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 78% 8%, rgba(230,215,194,.9), transparent 45%),
+    linear-gradient(135deg, #f8f4ed, #eee4d6) !important;
+}
+.storefront-product > section:first-of-type {
+  background: linear-gradient(135deg, #f8f4ed, #f0e7db) !important;
+}
+.storefront-product > section:first-of-type > div > div:first-child > div:first-child,
+.storefront-product > section:first-of-type > div > div:last-child {
+  color: #40372f;
+  background: #fffdf8 !important;
+  border-color: rgba(83,65,49,.14) !important;
+  box-shadow: 0 16px 42px rgba(83,65,49,.08) !important;
+}
+.storefront-catalog input,
+.storefront-catalog select,
+.storefront-shell main :is(input, textarea, select) {
+  color: #40372f !important;
+  background: #fffdf8 !important;
+  border-color: rgba(83,65,49,.2) !important;
+}
+.storefront-shell main :is(input, textarea, select)::placeholder {
+  color: #958779 !important;
+}
+.storefront-shell .seasonal-announcement {
+  color: #66503c;
+  background: #e9ddcd !important;
+  border-color: rgba(83,65,49,.12) !important;
+}
+/* Keep photo-led campaign sections legible without burying them in black overlays. */
+.storefront-home > section:not(:first-of-type) > .absolute.inset-0[class*="bg-gradient"],
+.storefront-brand-page > section > .absolute.inset-0[class*="bg-gradient"] {
+  background-image: linear-gradient(90deg, rgba(245,240,231,.82), rgba(245,240,231,.42) 58%, rgba(245,240,231,.08)) !important;
+}
+.storefront-home > section:not(:first-of-type) > .absolute.inset-0[class*="bg-black"],
+.storefront-brand-page > section > .absolute.inset-0[class*="bg-black"] {
+  background: rgba(245,240,231,.28) !important;
+}
+.storefront-shell .bg-amber-400,
+.storefront-shell [class~="hover:bg-amber-400"]:hover {
+  color: #fffaf4 !important;
+  background-color: #b68b65 !important;
+}
+.storefront-shell .text-amber-400,
+.storefront-shell .text-amber-300,
+.storefront-shell .text-amber-500 { color: #9b704d !important; }
+.storefront-shell .border-amber-400 { border-color: rgba(182,139,101,.52) !important; }
+.storefront-shell a:focus-visible,
+.storefront-shell button:focus-visible {
+  outline-color: #9b704d !important;
+}
+.storefront-shell .gradient-text {
+  background-image: linear-gradient(110deg, #8f6748, #b68b65 55%, #71816c);
+}
+@media (max-width: 767px) {
+  .storefront-home > section:first-of-type { min-height: 78svh; }
+}
