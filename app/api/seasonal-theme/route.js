@@ -10,7 +10,7 @@ export async function GET(request) {
     return NextResponse.json({ error: "Invalid storefront." }, { status: 400 });
   }
   try {
-    const setting = await prisma.siteSetting.findUnique({ where: { key: \`seasonal-themes:\${brand}\` } });
+    const setting = await prisma.siteSetting.findUnique({ where: { key: `seasonal-themes:${brand}` } });
     let themes = [];
     try {
       const parsed = JSON.parse(setting?.value || "{}");
