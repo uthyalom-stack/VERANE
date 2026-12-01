@@ -2566,7 +2566,7 @@ body.storefront-shell .verane-site-header .verane-menu-toggle {
   border-radius: 14px !important;
   color: var(--vf-text) !important;
   background: var(--vf-surface-2) !important;
-  box-shadow: 0 3px 12px var(--vf-shadow) !important;
+  box-shadow: 0 3px 12px rgba(67,49,34,.12) !important;
   isolation: isolate;
   cursor: pointer;
   touch-action: manipulation;
