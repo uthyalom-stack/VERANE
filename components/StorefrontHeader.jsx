@@ -28,6 +28,7 @@ function StorefrontHeaderInner() {
   const searchDebounceRef = useRef(null);
   const searchAbortControllerRef = useRef(null);
 
+  const searchParamsKey = searchParams?.toString() || "";
   const brandParam = searchParams?.get("brand") || "";
   const urlSearchParam = searchParams?.get("search") || searchParams?.get("q") || "";
 
@@ -56,7 +57,7 @@ function StorefrontHeaderInner() {
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
-  }, [pathname, searchParams]);
+  }, [pathname, searchParamsKey]);
 
   useEffect(() => {
     if (urlSearchParam && search !== urlSearchParam) {
