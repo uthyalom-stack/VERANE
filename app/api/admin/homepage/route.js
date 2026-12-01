@@ -157,7 +157,12 @@ export async function GET() {
       orderBy: { sortOrder: "asc" },
     });
 
-    return NextResponse.json({ success: true, sections });
+    return NextResponse.json({
+      success: true,
+      sections: sections.length
+        ? sections
+        : DEFAULT_SECTIONS.map((section) => ({ ...section, enabled: true })),
+    });
   } catch (error) {
     console.error("GET HOMEPAGE ERROR:", error);
     return NextResponse.json(
