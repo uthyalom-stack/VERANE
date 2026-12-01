@@ -2306,3 +2306,247 @@ body.storefront-shell[data-store-theme="dark"] :is(.text-black,.text-zinc-950,.t
 body.storefront-shell[data-store-theme="dark"] .text-black[style*="background"] {
   color: #2b2118 !important;
 }
+
+
+/* Canonical storefront theme contract.
+   All public storefront surfaces consume one palette; admin styling is untouched. */
+body.storefront-shell {
+  --vf-bg: #f5f0e7;
+  --vf-bg-raised: #faf7f1;
+  --vf-surface: #fffdf8;
+  --vf-surface-2: #eee6da;
+  --vf-surface-3: #e6d7c2;
+  --vf-text: #40372f;
+  --vf-text-soft: #665548;
+  --vf-muted: #817164;
+  --vf-border: rgba(83,65,49,.16);
+  --vf-accent: #916747;
+  --vf-accent-strong: #754d32;
+  --vf-accent-contrast: #fffaf4;
+  --vf-shadow: 0 12px 32px rgba(67,49,34,.08);
+  color-scheme: light !important;
+  color: var(--vf-text) !important;
+  background: var(--vf-bg) !important;
+}
+body.storefront-shell[data-store-theme="dark"] {
+  --vf-bg: #171512;
+  --vf-bg-raised: #1d1a16;
+  --vf-surface: #242019;
+  --vf-surface-2: #2c261f;
+  --vf-surface-3: #393025;
+  --vf-text: #f1e9df;
+  --vf-text-soft: #d2c3b1;
+  --vf-muted: #aa9986;
+  --vf-border: rgba(226,202,174,.15);
+  --vf-accent: #c49a70;
+  --vf-accent-strong: #dfbd96;
+  --vf-accent-contrast: #21180f;
+  --vf-shadow: 0 14px 36px rgba(0,0,0,.24);
+  color-scheme: dark !important;
+}
+html[data-store-theme="dark"] { color-scheme: dark !important; background: #171512 !important; }
+html[data-store-theme="light"] { color-scheme: light !important; background: #f5f0e7 !important; }
+body.storefront-shell,
+body.storefront-shell main,
+body.storefront-shell .storefront-home,
+body.storefront-shell .storefront-catalog,
+body.storefront-shell .storefront-product,
+body.storefront-shell .storefront-brand-page {
+  color: var(--vf-text) !important;
+}
+body.storefront-shell {
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--vf-accent) 11%, transparent), transparent 38%),
+    linear-gradient(180deg,var(--vf-bg-raised),var(--vf-bg) 60%,var(--vf-bg)) !important;
+}
+body.storefront-shell main {
+  background: transparent !important;
+  color: var(--vf-text) !important;
+}
+body.storefront-shell main > section {
+  color: var(--vf-text) !important;
+  background-color: transparent !important;
+}
+body.storefront-shell main > section:nth-of-type(even):not(:first-of-type) {
+  background-color: color-mix(in srgb,var(--vf-surface-2) 44%,transparent) !important;
+}
+body.storefront-shell main > section:nth-of-type(odd):not(:first-of-type) {
+  background-color: color-mix(in srgb,var(--vf-bg-raised) 72%,transparent) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main > section:nth-of-type(even):not(:first-of-type) {
+  background-color: color-mix(in srgb,var(--vf-surface) 76%,transparent) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main > section:nth-of-type(odd):not(:first-of-type) {
+  background-color: color-mix(in srgb,var(--vf-bg-raised) 78%,transparent) !important;
+}
+
+/* Legacy Tailwind surface utilities are translated into the active palette. */
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class~="bg-white"],
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class*="bg-white/"],
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class~="bg-neutral-50"],
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class~="bg-stone-50"],
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class~="bg-gray-50"] {
+  color: var(--vf-text) !important;
+  background-color: var(--vf-surface) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class~="bg-black"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-black/"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-neutral-950"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-neutral-900"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-neutral-800"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-stone-950"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-stone-900"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-zinc-950"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-zinc-900"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-gray-950"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-gray-900"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-slate-950"],
+body.storefront-shell[data-store-theme="dark"] :is(main,footer,header,nav,aside,article,section) [class*="bg-slate-900"] {
+  color: var(--vf-text) !important;
+  background-color: var(--vf-surface) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class~="bg-black"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-black/"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-neutral-950"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-neutral-900"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-neutral-800"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-stone-950"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-stone-900"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-zinc-950"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-zinc-900"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-gray-950"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-gray-900"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-slate-950"],
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="bg-slate-900"] {
+  color: var(--vf-text) !important;
+  background-color: var(--vf-surface-2) !important;
+  border-color: var(--vf-border) !important;
+}
+
+/* Text utilities follow the active foreground; status colours remain meaningful. */
+body.storefront-shell :is(.text-black,.text-neutral-950,.text-neutral-900,.text-neutral-800,.text-neutral-700,.text-stone-950,.text-stone-900,.text-stone-800,.text-zinc-950,.text-gray-950,.text-slate-950) {
+  color: var(--vf-text) !important;
+}
+body.storefront-shell :is(.text-neutral-600,.text-neutral-500,.text-stone-600,.text-stone-500,.text-zinc-500,.text-gray-500,.text-slate-500) {
+  color: var(--vf-muted) !important;
+}
+body.storefront-shell :is(.text-neutral-400,.text-neutral-300,.text-stone-400,.text-stone-300,.text-zinc-400,.text-gray-400,.text-slate-400) {
+  color: var(--vf-text-soft) !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.text-white,.text-neutral-50,.text-neutral-100,.text-neutral-200,.text-stone-50,.text-stone-100) {
+  color: var(--vf-text) !important;
+}
+body.storefront-shell[data-store-theme="light"] :is(.text-white,.text-neutral-50,.text-neutral-100,.text-neutral-200) {
+  color: var(--vf-text) !important;
+}
+body.storefront-shell :is(h1,h2,h3,h4,h5,h6,p,li,label,small,figcaption) {
+  color: inherit;
+}
+body.storefront-shell :is(input,textarea,select) {
+  color: var(--vf-text) !important;
+  background: var(--vf-surface) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell :is(input,textarea,select)::placeholder { color: var(--vf-muted) !important; }
+body.storefront-shell :is([class*="border-white"],[class*="border-neutral-"],[class*="border-stone-"],[class*="border-zinc-"]) {
+  border-color: var(--vf-border) !important;
+}
+
+/* Shared chrome and floating UI: header, drawer, search, mobile dock and footer. */
+body.storefront-shell .verane-site-header,
+body.storefront-shell header {
+  color: var(--vf-text) !important;
+  background: color-mix(in srgb,var(--vf-surface) 92%,transparent) !important;
+  border-color: var(--vf-border) !important;
+  box-shadow: var(--vf-shadow);
+}
+body.storefront-shell .verane-site-header :is(a,button):not(.verane-theme-toggle),
+body.storefront-shell .verane-mobile-nav a {
+  color: var(--vf-text-soft) !important;
+}
+body.storefront-shell .verane-site-header :is(.verane-mobile-drawer,.verane-search-panel),
+body.storefront-shell .verane-mobile-nav {
+  color: var(--vf-text) !important;
+  background: var(--vf-surface) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell footer {
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell footer :is(a,p,span,h1,h2,h3) { color: var(--vf-text-soft) !important; }
+body.storefront-shell .verane-product-card,
+body.storefront-shell .atelier-card,
+body.storefront-shell .storefront-product [class*="rounded-2xl"][class*="border"] {
+  color: var(--vf-text) !important;
+  border-color: var(--vf-border);
+}
+body.storefront-shell .verane-product-card > div:first-child > a:first-child,
+body.storefront-shell .storefront-product > section:first-of-type > div > div:first-child > div:first-child {
+  background: var(--vf-surface-2) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell .verane-theme-toggle {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  color: var(--vf-accent) !important;
+  background: var(--vf-surface) !important;
+  border: 1px solid var(--vf-border) !important;
+  box-shadow: none !important;
+}
+body.storefront-shell .verane-theme-toggle-icon {
+  display: block !important;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  line-height: 22px;
+  text-align: center;
+}
+body.storefront-shell :is(a,button):focus-visible {
+  outline: 2px solid var(--vf-accent) !important;
+  outline-offset: 3px;
+}
+body.storefront-shell .seasonal-announcement {
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
+  border-color: var(--vf-border) !important;
+}
+
+/* Preserve legible foreground on deliberately coloured action/status controls. */
+body.storefront-shell :is(a,button)[class*="bg-amber-400"],
+body.storefront-shell :is(a,button)[class*="bg-amber-500"] {
+  color: #fffaf4 !important;
+  background: linear-gradient(135deg,#a97852,#805638) !important;
+  border-color: #9b704d !important;
+}
+body.storefront-shell :is(a,button)[class*="bg-emerald-"] { color: #fff !important; }
+body.storefront-shell :is(a,button)[class*="bg-red-"] { color: #fff !important; }
+body.storefront-shell[data-store-theme="dark"] main [class*="from-black"],
+body.storefront-shell[data-store-theme="dark"] main [class*="via-black"],
+body.storefront-shell[data-store-theme="dark"] main [class*="to-black"] {
+  --tw-gradient-from: rgba(23,21,18,.92) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(23,21,18,.12) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from),rgba(23,21,18,.48),var(--tw-gradient-to) !important;
+}
+body.storefront-shell[data-store-theme="light"] main [class*="from-black"],
+body.storefront-shell[data-store-theme="light"] main [class*="via-black"],
+body.storefront-shell[data-store-theme="light"] main [class*="to-black"] {
+  --tw-gradient-from: rgba(245,240,231,.82) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(245,240,231,.08) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from),rgba(245,240,231,.36),var(--tw-gradient-to) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main > section::before {
+  mix-blend-mode: screen;
+}
+body.storefront-shell[data-store-theme="light"] main > section::before {
+  mix-blend-mode: multiply;
+}
