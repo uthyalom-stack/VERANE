@@ -4,6 +4,17 @@ import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "verane-storefront-theme";
 
+function applyStorefrontTheme(nextTheme) {
+  const theme = nextTheme === "dark" ? "dark" : "light";
+  const root = document.documentElement;
+  const body = document.body;
+  root.dataset.storeTheme = theme;
+  body.dataset.storeTheme = theme;
+  root.style.colorScheme = theme;
+  body.style.colorScheme = theme;
+  return theme;
+}
+
 export default function StorefrontThemeToggle() {
   const [theme, setTheme] = useState("light");
 
@@ -12,16 +23,20 @@ export default function StorefrontThemeToggle() {
     try {
       saved = window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
     } catch {}
-    setTheme(saved);
-    document.documentElement.dataset.storeTheme = saved;
-    document.body.dataset.storeTheme = saved;
+    setTheme(applyStorefrontTheme(saved));
+
+    const syncTheme = (event) => {
+      if (event.key !== STORAGE_KEY) return;
+      const next = event.newValue === "dark" ? "dark" : "light";
+      setTheme(applyStorefrontTheme(next));
+    };
+    window.addEventListener("storage", syncTheme);
+    return () => window.removeEventListener("storage", syncTheme);
   }, []);
 
   function toggleTheme() {
-    const next = theme === "light" ? "dark" : "light";
+    const next = applyStorefrontTheme(theme === "light" ? "dark" : "light");
     setTheme(next);
-    document.documentElement.dataset.storeTheme = next;
-    document.body.dataset.storeTheme = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {}
@@ -36,6 +51,7 @@ export default function StorefrontThemeToggle() {
       className="verane-theme-toggle"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={isDark}
+      aria-live="polite"
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? (

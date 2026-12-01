@@ -1767,3 +1767,44 @@ body.storefront-shell[data-store-theme="dark"] main > section::before {
     radial-gradient(ellipse at 94% 82%, transparent 0 118px, rgba(195,154,112,.16) 119px 120px, transparent 121px 150px, rgba(195,154,112,.1) 151px 152px, transparent 153px),
     repeating-linear-gradient(135deg, rgba(195,154,112,.045) 0 1px, transparent 1px 17px);
 }
+
+
+/* Botanical engraving artwork: visible floral linework, not just texture or gradients. */
+.storefront-shell main > section {
+  position: relative;
+  isolation: isolate;
+}
+.storefront-shell main > section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .34;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'320'%20height%3D'320'%20viewBox%3D'0%200%20320%20320'%3E%3Cg%20fill%3D'none'%20stroke%3D'%239b704d'%20stroke-width%3D'1.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20opacity%3D'.9'%3E%3Cpath%20d%3D'M-20%20270%20C45%20230%2040%20170%2095%20145%20S155%2090%20170%2025%20M55%20220%20C95%20230%20115%20255%20125%20295%20M95%20145%20C65%20115%2058%2085%2075%2058%20C105%2070%20119%2095%2095%20145%20M122%20112%20C145%2078%20176%2075%20198%2087%20C184%20116%20155%20128%20122%20112%20M52%20190%20C20%20170%208%20142%2020%20116%20C49%20126%2065%20153%2052%20190%20M125%20255%20C155%20230%20185%20235%20202%20255%20C178%20278%20148%20278%20125%20255'%2F%3E%3Cg%20transform%3D'translate(230%2070)'%3E%3Cpath%20d%3D'M0%20-34%20C9%20-25%2010%20-13%200%200%20C-10%20-13%20-9%20-25%200%20-34Z%20M34%200%20C25%209%2013%2010%200%200%20C13%20-10%2025%20-9%2034%200Z%20M0%2034%20C-9%2025%20-10%2013%200%200%20C10%2013%209%2025%200%2034Z%20M-34%200%20C-25%20-9%20-13%20-10%200%200%20C-13%2010%20-25%209%20-34%200Z'%2F%3E%3Ccircle%20r%3D'8'%2F%3E%3Ccircle%20r%3D'45'%20stroke-dasharray%3D'2%207'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(265%20245)%20scale(.72)'%3E%3Cpath%20d%3D'M0%20-34%20C9%20-25%2010%20-13%200%200%20C-10%20-13%20-9%20-25%200%20-34Z%20M34%200%20C25%209%2013%2010%200%200%20C13%20-10%2025%20-9%2034%200Z%20M0%2034%20C-9%2025%20-10%2013%200%200%20C10%2013%209%2025%200%2034Z%20M-34%200%20C-25%20-9%20-13%20-10%200%200%20C-13%2010%20-25%209%20-34%200Z'%2F%3E%3Ccircle%20r%3D'8'%2F%3E%3C%2Fg%3E%3Cpath%20d%3D'M-8%2028%20C25%202%2050%208%2065%2030%20M250%20145%20C280%20125%20305%20135%20325%20160'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  mix-blend-mode: multiply;
+}
+.storefront-shell main > section > *:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]) {
+  position: relative;
+  z-index: 1;
+}
+body.storefront-shell[data-store-theme="dark"] main > section::before {
+  opacity: .28;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'320'%20height%3D'320'%20viewBox%3D'0%200%20320%20320'%3E%3Cg%20fill%3D'none'%20stroke%3D'%23c39a70'%20stroke-width%3D'1.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20opacity%3D'.9'%3E%3Cpath%20d%3D'M-20%20270%20C45%20230%2040%20170%2095%20145%20S155%2090%20170%2025%20M55%20220%20C95%20230%20115%20255%20125%20295%20M95%20145%20C65%20115%2058%2085%2075%2058%20C105%2070%20119%2095%2095%20145%20M122%20112%20C145%2078%20176%2075%20198%2087%20C184%20116%20155%20128%20122%20112%20M52%20190%20C20%20170%208%20142%2020%20116%20C49%20126%2065%20153%2052%20190%20M125%20255%20C155%20230%20185%20235%20202%20255%20C178%20278%20148%20278%20125%20255'%2F%3E%3Cg%20transform%3D'translate(230%2070)'%3E%3Cpath%20d%3D'M0%20-34%20C9%20-25%2010%20-13%200%200%20C-10%20-13%20-9%20-25%200%20-34Z%20M34%200%20C25%209%2013%2010%200%200%20C13%20-10%2025%20-9%2034%200Z%20M0%2034%20C-9%2025%20-10%2013%200%200%20C10%2013%209%2025%200%2034Z%20M-34%200%20C-25%20-9%20-13%20-10%200%200%20C-13%2010%20-25%209%20-34%200Z'%2F%3E%3Ccircle%20r%3D'8'%2F%3E%3Ccircle%20r%3D'45'%20stroke-dasharray%3D'2%207'%2F%3E%3C%2Fg%3E%3Cg%20transform%3D'translate(265%20245)%20scale(.72)'%3E%3Cpath%20d%3D'M0%20-34%20C9%20-25%2010%20-13%200%200%20C-10%20-13%20-9%20-25%200%20-34Z%20M34%200%20C25%209%2013%2010%200%200%20C13%20-10%2025%20-9%2034%200Z%20M0%2034%20C-9%2025%20-10%2013%200%200%20C10%2013%209%2025%200%2034Z%20M-34%200%20C-25%20-9%20-13%20-10%200%200%20C-13%2010%20-25%209%20-34%200Z'%2F%3E%3Ccircle%20r%3D'8'%2F%3E%3C%2Fg%3E%3Cpath%20d%3D'M-8%2028%20C25%202%2050%208%2065%2030%20M250%20145%20C280%20125%20305%20135%20325%20160'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  mix-blend-mode: screen;
+}
+.storefront-shell .verane-theme-toggle {
+  position: relative;
+  z-index: 70;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+body.storefront-shell[data-store-theme="light"] {
+  color-scheme: light;
+}
+body.storefront-shell[data-store-theme="dark"] {
+  color-scheme: dark;
+}
