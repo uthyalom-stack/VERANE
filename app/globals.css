@@ -1345,3 +1345,107 @@ body.storefront-shell {
 }
 .storefront-shell main .text-red-400 { color: #a64c43 !important; }
 .storefront-shell main .text-emerald-400 { color: #47765a !important; }
+
+
+/* Product detail: gallery-led editorial presentation and clear brand signature. */
+.storefront-product > section:first-of-type > div {
+  align-items: start;
+}
+.storefront-product > section:first-of-type > div > div:first-child {
+  min-width: 0;
+}
+.storefront-product > section:first-of-type > div > div:first-child > div:first-child {
+  overflow: hidden;
+  background: #eee6da !important;
+  border: 1px solid rgba(83,65,49,.15) !important;
+  box-shadow: 0 22px 54px rgba(83,65,49,.12) !important;
+}
+.storefront-product > section:first-of-type > div > div:first-child > div:first-child img {
+  transition: transform 700ms cubic-bezier(.2,.7,.2,1);
+}
+@media (hover:hover) and (pointer:fine) {
+  .storefront-product > section:first-of-type > div > div:first-child > div:first-child:hover img {
+    transform: scale(1.025);
+  }
+}
+.storefront-product > section:first-of-type > div > div:first-child > div:nth-child(2) button {
+  border-color: rgba(83,65,49,.18);
+  background: #fffdf8;
+  box-shadow: 0 4px 14px rgba(83,65,49,.08);
+  opacity: 1;
+}
+.storefront-product > section:first-of-type > div > div:first-child > div:nth-child(2) button[aria-pressed="true"],
+.storefront-product > section:first-of-type > div > div:first-child > div:nth-child(2) button.border-amber-400 {
+  border-color: #9b704d !important;
+  box-shadow: 0 0 0 2px rgba(155,112,77,.16);
+}
+.storefront-product > section:first-of-type > div > div:last-child {
+  position: relative;
+}
+@media (min-width:1024px) {
+  .storefront-product > section:first-of-type > div > div:last-child {
+    position: sticky;
+    top: 7.5rem;
+  }
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > p:first-child {
+  letter-spacing: .2em;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div h1 {
+  max-width: 13ch;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div + div p:first-child {
+  color: #805638 !important;
+  font-family: var(--font-editorial, Georgia, serif);
+  letter-spacing: -.025em;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:nth-child(4) {
+  color: #66584c;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:nth-child(4) > p {
+  color: #66584c !important;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:nth-child(5) {
+  color: #40372f;
+}
+.storefront-product > section:first-of-type > div > div:last-child button {
+  min-height: 42px;
+}
+.storefront-product > section:first-of-type > div > div:last-child button[class*="bg-amber-400"] {
+  color: #fffaf4 !important;
+  background: linear-gradient(135deg,#a97852,#805638) !important;
+  border-color: #754c32 !important;
+}
+.storefront-product > section:first-of-type > div > div:last-child button[class*="bg-neutral-900"],
+.storefront-product > section:first-of-type > div > div:last-child button[class*="bg-neutral-800"] {
+  color: #594535 !important;
+  background: #f0e7da !important;
+  border-color: rgba(83,65,49,.18) !important;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:has(> p.text-neutral-300) {
+  color: #66584c;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:has(> p.text-neutral-300) p {
+  color: #66584c !important;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:has(> p.text-neutral-300) + div {
+  background: linear-gradient(135deg,#f3eadf,#fffdf8) !important;
+  border: 1px solid rgba(182,139,101,.25) !important;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:has(> p.text-neutral-300) + div p {
+  color: #40372f !important;
+}
+.storefront-product > section:first-of-type > div > div:last-child > div:first-child > div:has(> p.text-neutral-300) + div p:first-child {
+  color: #8f6242 !important;
+}
+@media (max-width:767px) {
+  .storefront-product > section:first-of-type > div {
+    gap: 1.5rem;
+  }
+  .storefront-product > section:first-of-type > div > div:first-child > div:first-child {
+    border-radius: 18px;
+  }
+  .storefront-product > section:first-of-type > div > div:last-child {
+    padding: 18px !important;
+  }
+}
