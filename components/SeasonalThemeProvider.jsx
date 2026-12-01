@@ -16,10 +16,16 @@ export default function SeasonalThemeProvider() {
       if (!theme) {
         root.removeAttribute("data-seasonal-theme");
         ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => root.style.removeProperty(`--seasonal-${key}`));
+        root.style.removeProperty("--store-accent");
+        root.style.removeProperty("--store-accent-soft");
+        root.style.removeProperty("--store-bg");
         setActive(null);
         return;
       }
       root.setAttribute("data-seasonal-theme", theme.presetId || "custom");
+      root.style.setProperty("--store-accent", theme.colors?.primary || "#b59a70");
+      root.style.setProperty("--store-accent-soft", `${theme.colors?.primary || "#b59a70"}22`);
+      root.style.setProperty("--store-bg", "#090908");
       Object.entries(theme.colors || {}).forEach(([key, value]) => {
         if (["primary","secondary","background","surface","text","muted","accent"].includes(key) && /^#[0-9a-f]{6}$/i.test(value)) {
           root.style.setProperty(`--seasonal-${key}`, value);
@@ -43,6 +49,9 @@ export default function SeasonalThemeProvider() {
       window.clearInterval(interval);
       document.documentElement.removeAttribute("data-seasonal-theme");
       ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => document.documentElement.style.removeProperty(`--seasonal-${key}`));
+      document.documentElement.style.removeProperty("--store-accent");
+      document.documentElement.style.removeProperty("--store-accent-soft");
+      document.documentElement.style.removeProperty("--store-bg");
     };
   }, [brand]);
 
