@@ -338,9 +338,9 @@ function StorefrontHeaderInner() {
                 aria-controls="verane-mobile-menu"
                 aria-expanded={menuOpen}
               >
-                <span className={`verane-menu-toggle__line verane-menu-toggle__line--top ${menuOpen ? "is-open" : ""}`} />
-                <span className={`verane-menu-toggle__line verane-menu-toggle__line--middle ${menuOpen ? "is-open" : ""}`} />
-                <span className={`verane-menu-toggle__line verane-menu-toggle__line--bottom ${menuOpen ? "is-open" : ""}`} />
+                <svg className="verane-menu-toggle__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17" />}
+                </svg>
               </button>
             </div>
 
