@@ -46,7 +46,7 @@ export default function SiteFooter() {
       {/* Ambient luxury ambient light */}
       <div
         className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[600px] -translate-x-1/2 rounded-full opacity-[0.05] blur-[120px]"
-        style={{ background: "#f5b942" }}
+        style={{ background: "var(--store-accent)" }}
       />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
