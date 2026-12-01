@@ -44,7 +44,7 @@ export default function BrandStorefront({ brand }) {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#070707] text-white">
+      <main className="storefront-brand-page min-h-screen bg-[#070707] text-white">
         <div className="flex min-h-[60vh] flex-col items-center justify-center">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-amber-400" />
           <p className="mt-4 text-xs font-bold uppercase tracking-luxury text-amber-400">Loading Atelier Store...</p>
