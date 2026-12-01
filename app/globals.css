@@ -688,3 +688,78 @@ input:focus, textarea:focus, select:focus {
 :root[data-seasonal-theme] .storefront-shell .text-amber-500 {
   color: var(--store-accent) !important;
 }
+
+
+/* Visible warm editorial surfaces: avoid the near-black fallback swallowing the storefront. */
+.storefront-shell {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(105, 75, 39, .22), transparent 34%),
+    radial-gradient(ellipse at 88% 24%, rgba(83, 57, 30, .16), transparent 38%),
+    linear-gradient(145deg, #17120c 0%, #100d09 52%, #0b0907 100%) !important;
+}
+.storefront-shell main {
+  background-color: #100d09;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(117, 83, 45, .10), transparent 42%),
+    linear-gradient(180deg, #100d09 0%, #0d0a07 100%);
+}
+.storefront-home {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 87, 48, .13), transparent 46%),
+    linear-gradient(180deg, #100d09 0%, #0d0a07 100%) !important;
+}
+.storefront-home > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 78% 28%, rgba(174, 130, 72, .34), transparent 40%),
+    radial-gradient(ellipse at 18% 82%, rgba(111, 77, 39, .25), transparent 42%),
+    linear-gradient(125deg, #302315 0%, #21180f 42%, #100d09 100%) !important;
+}
+.storefront-home > section:first-of-type > div:first-child {
+  background:
+    radial-gradient(ellipse at 78% 28%, rgba(174, 130, 72, .30), transparent 42%),
+    radial-gradient(ellipse at 18% 82%, rgba(111, 77, 39, .22), transparent 42%),
+    linear-gradient(125deg, #2a1f13 0%, #1b140d 52%, #100d09 100%) !important;
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(2) {
+  background-image:
+    linear-gradient(to bottom, rgba(13, 9, 5, .08), rgba(13, 9, 5, .18) 58%, rgba(16, 13, 9, .82) 100%) !important;
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(3) {
+  background-image:
+    linear-gradient(to right, rgba(13, 9, 5, .24), rgba(13, 9, 5, .08) 62%, transparent) !important;
+}
+.storefront-home > section:not(:first-of-type) {
+  background-color: #14100b !important;
+  background-image:
+    radial-gradient(ellipse at 14% 0%, rgba(130, 91, 47, .12), transparent 48%),
+    linear-gradient(180deg, #17120c 0%, #100d09 100%) !important;
+}
+.storefront-home > section:nth-of-type(odd):not(:first-of-type) {
+  background-color: #100d09 !important;
+  background-image:
+    radial-gradient(ellipse at 86% 12%, rgba(111, 78, 42, .13), transparent 46%),
+    linear-gradient(145deg, #120e09 0%, #0c0907 100%) !important;
+}
+.storefront-home .verane-product-card > div:first-child > a:first-child,
+.storefront-shell .atelier-card {
+  background: linear-gradient(145deg, #21190f 0%, #15110c 58%, #100d09 100%);
+  border-color: rgba(190, 151, 96, .18);
+}
+.storefront-shell header {
+  background: rgba(22, 17, 11, .90);
+}
+.storefront-shell footer {
+  background: linear-gradient(145deg, #17120c, #0d0a07) !important;
+}
+.storefront-catalog > section:first-of-type,
+.storefront-brand-page > section:first-of-type,
+.storefront-product > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 78% 16%, rgba(161, 116, 60, .22), transparent 42%),
+    linear-gradient(135deg, #21180e 0%, #15100a 54%, #0e0b08 100%) !important;
+}
+@media (max-width: 767px) {
+  .storefront-home > section:first-of-type {
+    background-position: 62% center;
+  }
+}
