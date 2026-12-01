@@ -296,9 +296,10 @@ function ProductRail({
 }
 
 export default async function HomePage() {
-  const [sections, products] = await Promise.all([
+  const [sections, products, seasonalTheme] = await Promise.all([
     getHomepageSections(),
     getProducts(),
+    getActiveSeasonalTheme("UTHY_LUXURY"),
   ]);
 
   const getSection = (key) => {
@@ -307,7 +308,10 @@ export default async function HomePage() {
     return FALLBACK_SECTIONS.find((s) => s.key === key) || null;
   };
 
-  const baseHero = getSection("hero");\n  const hero = seasonalTheme\n    ? { ...baseHero, title: seasonalTheme.headline, subtitle: seasonalTheme.name, description: seasonalTheme.subheadline, buttonText: "Shop the seasonal edit", buttonLink: "/catalog" }\n    : baseHero;
+  const baseHero = getSection("hero");
+  const hero = seasonalTheme
+    ? { ...baseHero, title: seasonalTheme.headline, subtitle: seasonalTheme.name, description: seasonalTheme.subheadline, buttonText: "Shop the seasonal edit", buttonLink: "/catalog" }
+    : baseHero;
   const selected = getSection("selected-pieces");
   const uthy = getSection("uthy");
   const alomziee = getSection("alomziee");
