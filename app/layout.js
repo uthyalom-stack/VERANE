@@ -90,11 +90,12 @@ export default async function RootLayout({ children }) {
     : (await import("@/components/SeasonalThemeProvider")).default;
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {!isAdminRoute && <Script src="/storefront-theme.js" strategy="beforeInteractive" />}
       </head>
       <body
+        suppressHydrationWarning
         className={`min-h-screen bg-black text-white antialiased pb-20 md:pb-0 ${isAdminRoute ? "" : "storefront-shell"}`}
         style={{ "--primary-color": primaryColor, "--store-accent": primaryColor }}
       >
