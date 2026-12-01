@@ -88,7 +88,10 @@ export async function GET() {
     return NextResponse.json(settings);
   } catch (error) {
     console.error("Failed loading settings:", error);
-    return NextResponse.json(DEFAULT_SETTINGS);
+    return NextResponse.json(
+      { success: false, error: "Unable to load settings." },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
   }
 }
 
