@@ -18,7 +18,7 @@ export default function SeasonalThemeProvider() {
       if (!theme) {
         root.removeAttribute("data-seasonal-theme");
         ["primary","secondary","background","surface","text","muted","accent"].forEach((key) => root.style.removeProperty(`--seasonal-${key}`));
-        accentTarget.style.removeProperty("--store-accent");
+        accentTarget.style.setProperty("--store-accent", "var(--primary-color, #b59a70)");
         accentTarget.style.removeProperty("--store-accent-soft");
         accentTarget.style.removeProperty("--store-bg");
         setActive(null);
