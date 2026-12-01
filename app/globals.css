@@ -1786,7 +1786,7 @@ body.storefront-shell[data-store-theme="dark"] main > section::before {
   background-size: 320px 320px;
   mix-blend-mode: multiply;
 }
-.storefront-shell main > section > * {
+.storefront-shell main > section > *:not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]) {
   position: relative;
   z-index: 1;
 }
