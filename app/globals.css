@@ -2548,140 +2548,88 @@ body.storefront-shell[data-store-theme="light"] main > section::before {
   mix-blend-mode: multiply;
 }
 
-
-/* Mobile hamburger control: deliberately distinct from the header in both themes. */
+/* Mobile navigation: no inherited light-mode patch behind the control. */
+body.storefront-shell .verane-site-header > div > div > .lg\\:hidden {
+  background: transparent !important;
+}
 body.storefront-shell .verane-site-header .verane-menu-toggle {
-  position: relative;
-  z-index: 2;
-  width: 42px !important;
-  min-width: 42px !important;
-  height: 42px !important;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
   padding: 0 !important;
   display: inline-flex !important;
-  flex: 0 0 42px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 1px solid var(--vf-border) !important;
-  border-radius: 50% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1.5px solid var(--vf-accent) !important;
+  border-radius: 14px !important;
   color: var(--vf-text) !important;
   background: var(--vf-surface-2) !important;
-  box-shadow: 0 2px 10px rgba(55,42,29,.08) !important;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-menu-toggle {
-  color: var(--vf-text) !important;
-  background: var(--vf-surface-2) !important;
-  border-color: var(--vf-border) !important;
-  box-shadow: 0 2px 12px rgba(0,0,0,.22) !important;
-}
-body.storefront-shell .verane-site-header .verane-menu-toggle:active {
-  transform: scale(.96);
-  background: var(--vf-surface-3) !important;
-}
-body.storefront-shell .verane-site-header .verane-menu-toggle__line {
-  display: block !important;
-  position: relative;
-  width: 17px;
-  height: 1.5px;
-  min-height: 1.5px;
-  border-radius: 2px;
-  background: currentColor !important;
-  opacity: 1;
-  transform-origin: center;
-  transition: transform 180ms ease, opacity 180ms ease;
-}
-body.storefront-shell .verane-site-header .verane-menu-toggle__line--top.is-open {
-  transform: translateY(6.5px) rotate(45deg);
-}
-body.storefront-shell .verane-site-header .verane-menu-toggle__line--middle.is-open {
-  opacity: 0;
-}
-body.storefront-shell .verane-site-header .verane-menu-toggle__line--bottom.is-open {
-  transform: translateY(-6.5px) rotate(-45deg);
-}
-body.storefront-shell .verane-site-header .verane-mobile-drawer {
-  position: relative;
-  z-index: 51;
-  background: var(--vf-surface) !important;
-  color: var(--vf-text) !important;
-  border-color: var(--vf-border) !important;
-  box-shadow: 0 18px 32px rgba(55,42,29,.12);
-}
-body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-mobile-drawer {
-  background: var(--vf-surface) !important;
-  color: var(--vf-text) !important;
-  box-shadow: 0 18px 36px rgba(0,0,0,.3);
-}
-body.storefront-shell .verane-site-header .verane-mobile-drawer a,
-body.storefront-shell .verane-site-header .verane-mobile-drawer button {
-  color: var(--vf-text-soft) !important;
-}
-body.storefront-shell .verane-site-header .verane-mobile-drawer a:hover,
-body.storefront-shell .verane-site-header .verane-mobile-drawer button:hover {
-  color: var(--vf-text) !important;
-  background: var(--vf-surface-2) !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  body.storefront-shell .verane-menu-toggle__line { transition: none !important; }
-}
-
-
-/* Contrast repair: independent, semantic mobile navigation control. */
-body.storefront-shell .verane-site-header > div > div > .lg\\:hidden { background: transparent !important; }
-body.storefront-shell .verane-site-header .verane-menu-toggle {
-  appearance: none; -webkit-appearance: none;
-  width: 44px !important; min-width: 44px !important; height: 44px !important;
-  padding: 0 !important; display: inline-flex !important;
-  align-items: center !important; justify-content: center !important;
-  border: 1.5px solid var(--vf-accent) !important; border-radius: 14px !important;
-  color: var(--vf-text) !important; background: var(--vf-surface-2) !important;
   box-shadow: 0 3px 12px var(--vf-shadow) !important;
-  isolation: isolate; cursor: pointer; touch-action: manipulation;
+  isolation: isolate;
+  cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-menu-toggle {
-  color: var(--vf-text) !important; background: var(--vf-surface-2) !important;
-  border-color: var(--vf-accent) !important; box-shadow: 0 3px 14px rgba(0,0,0,.32) !important;
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
+  border-color: var(--vf-accent) !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,.32) !important;
 }
 body.storefront-shell .verane-site-header .verane-menu-toggle:hover,
 body.storefront-shell .verane-site-header .verane-menu-toggle:focus-visible {
-  color: var(--vf-accent-strong) !important; background: var(--vf-surface-3) !important;
+  color: var(--vf-accent-strong) !important;
+  background: var(--vf-surface-3) !important;
 }
 body.storefront-shell .verane-site-header .verane-menu-toggle:active { transform: scale(.96); }
 body.storefront-shell .verane-site-header .verane-menu-toggle__icon {
-  display: block !important; width: 22px !important; height: 22px !important;
-  color: inherit !important; stroke: currentColor !important;
-  background: transparent !important; pointer-events: none;
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  color: inherit !important;
+  stroke: currentColor !important;
+  background: transparent !important;
+  pointer-events: none;
 }
 body.storefront-shell .verane-site-header .verane-mobile-drawer {
-  background: var(--vf-surface) !important; color: var(--vf-text) !important;
+  background: var(--vf-surface) !important;
+  color: var(--vf-text) !important;
   border-color: var(--vf-border) !important;
 }
 body.storefront-shell .verane-site-header .verane-mobile-drawer a,
 body.storefront-shell .verane-site-header .verane-mobile-drawer button { color: var(--vf-text-soft) !important; }
 body.storefront-shell .verane-site-header .verane-mobile-drawer a:hover,
 body.storefront-shell .verane-site-header .verane-mobile-drawer button:hover {
-  color: var(--vf-text) !important; background: var(--vf-surface-2) !important;
+  color: var(--vf-text) !important;
+  background: var(--vf-surface-2) !important;
 }
 body.storefront-shell .verane-mobile-nav a.text-amber-400 { color: var(--vf-accent-strong) !important; }
 
-/* Low-opacity legacy text was designed for black-only surfaces; restore contrast. */
-body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is([class~="text-white/20"],[class~="text-white/25"],[class~="text-white/30"],[class~="text-white/35"],[class~="text-black/20"],[class~="text-black/30"],[class~="text-black/40"]) {
-  color: var(--vf-muted) !important;
-}
-body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is([class~="text-white/40"],[class~="text-white/45"],[class~="text-white/50"],[class~="text-white/55"],[class~="text-white/60"],[class~="text-black/50"],[class~="text-black/60"],[class~="text-black/70"]) {
-  color: var(--vf-text-soft) !important;
-}
-body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is([class~="text-white/70"],[class~="text-white/75"],[class~="text-white/80"],[class~="text-white/90"]) {
-  color: var(--vf-text) !important;
+/* Improve legacy low-opacity text and icon labels throughout customer-facing routes. */
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="text-white/10"],[class~="text-white/15"],[class~="text-white/20"],
+  [class~="text-white/25"],[class~="text-white/30"],[class~="text-white/35"],
+  [class~="text-black/20"],[class~="text-black/30"],[class~="text-black/40"]
+) { color: var(--vf-muted) !important; }
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="text-white/40"],[class~="text-white/45"],[class~="text-white/50"],
+  [class~="text-white/55"],[class~="text-white/60"],
+  [class~="text-black/50"],[class~="text-black/60"],[class~="text-black/70"]
+) { color: var(--vf-text-soft) !important; }
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="text-white/70"],[class~="text-white/75"],[class~="text-white/80"],[class~="text-white/90"]
+) { color: var(--vf-text) !important; }
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class*="text-amber-400/"],
+body.storefront-shell :is(main,footer,header,nav,aside,article,section) [class*="text-amber-300/"] {
+  color: var(--vf-accent-strong) !important;
 }
 body.storefront-shell :is(main,footer,header,nav,aside,article,section) :is(a,button)[disabled],
 body.storefront-shell :is(main,footer,header,nav,aside,article,section) button:disabled {
-  color: var(--vf-muted) !important; border-color: var(--vf-border) !important; opacity: .82;
+  color: var(--vf-muted) !important;
+  border-color: var(--vf-border) !important;
+  opacity: .82;
 }
 @media (prefers-reduced-motion: reduce) {
   body.storefront-shell .verane-site-header .verane-menu-toggle { transition: none !important; }
