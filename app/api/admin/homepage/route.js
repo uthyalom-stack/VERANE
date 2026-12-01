@@ -135,54 +135,34 @@ const DEFAULT_SECTIONS = [
  */
 export async function GET() {
   try {
-    let sections = await prisma.homepageSection.findMany({
-      orderBy: {
-        sortOrder: "asc",
-      },
-    });
+    const admin = await getAdminSession();
 
-    if (sections.length === 0) {
-      await prisma.homepageSection.createMany({
-        data: DEFAULT_SECTIONS,
-      });
-
-      sections = await prisma.homepageSection.findMany({
-        orderBy: {
-          sortOrder: "asc",
-        },
-      });
-    } else {
-      // Ensure any missing default section (e.g. collaborations) is present
-      const dbKeys = new Set(sections.map((s) => s.key));
-      const missingDefaults = DEFAULT_SECTIONS.filter((s) => !dbKeys.has(s.key));
-
-      if (missingDefaults.length > 0) {
-        await prisma.homepageSection.createMany({
-          data: missingDefaults,
-        });
-
-        sections = await prisma.homepageSection.findMany({
-          orderBy: {
-            sortOrder: "asc",
-          },
-        });
-      }
+    if (!admin) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized." },
+        { status: 401 }
+      );
     }
 
-    return NextResponse.json({
-      success: true,
-      sections,
+    if (!admin.isSuperAdmin) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden." },
+        { status: 403 }
+      );
+    }
+
+    // Reads must not mutate persistent state. Missing defaults are created
+    // only when an authenticated Super Admin explicitly saves the editor.
+    const sections = await prisma.homepageSection.findMany({
+      orderBy: { sortOrder: "asc" },
     });
+
+    return NextResponse.json({ success: true, sections });
   } catch (error) {
     console.error("GET HOMEPAGE ERROR:", error);
-
     return NextResponse.json(
-      {
-        error: "Failed to load homepage sections",
-      },
-      {
-        status: 500,
-      }
+      { success: false, error: "Failed to load homepage sections" },
+      { status: 500 }
     );
   }
 }
