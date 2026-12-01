@@ -34,5 +34,8 @@
     "@tailwindcss/postcss": "^4",
     "prisma": "^5.22.0",
     "tailwindcss": "^4"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
