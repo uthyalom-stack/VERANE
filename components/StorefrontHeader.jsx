@@ -299,8 +299,6 @@ function StorefrontHeaderInner() {
     );
   }
 
-  const primaryColor = settings.primaryColor && settings.primaryColor.toLowerCase() !== "#f5b942" ? settings.primaryColor : "#b59a70";
-
   return (
     <>
       {/* =====================================================
