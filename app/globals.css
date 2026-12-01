@@ -1987,3 +1987,311 @@ body.storefront-shell[data-store-theme="light"] header :is(button,a)[aria-label]
     transition: none !important;
   }
 }
+
+
+/* ============================================================
+   VÉRANE storefront theme polish — shared across all public pages
+   ============================================================ */
+.storefront-shell {
+  --store-ink: #f5f0e7;
+  --store-panel: #fffdf8;
+  --store-text: #40372f;
+  --store-muted: #75685b;
+  --store-line: rgba(83,65,49,.15);
+  --store-shadow: 0 16px 42px rgba(67,49,34,.08);
+}
+.storefront-shell[data-store-theme="light"] {
+  color: var(--store-text);
+  background-color: #f5f0e7 !important;
+}
+.storefront-shell[data-store-theme="light"] main {
+  color: var(--store-text);
+  background-color: transparent !important;
+}
+.storefront-shell[data-store-theme="light"] :is(.bg-black,.bg-neutral-950,.bg-neutral-900,.bg-neutral-800,.bg-stone-950,.bg-stone-900) {
+  background-color: #eee7dc !important;
+}
+.storefront-shell[data-store-theme="light"] :is(.text-white,.text-neutral-100,.text-neutral-200,.text-neutral-300,.text-stone-100,.text-stone-200) {
+  color: #40372f !important;
+}
+.storefront-shell[data-store-theme="light"] :is(.text-neutral-400,.text-neutral-500,.text-stone-400,.text-stone-500) {
+  color: #76695d !important;
+}
+.storefront-shell[data-store-theme="light"] :is(.border-white\/5,.border-white\/10,.border-white\/15,.border-white\/20,.border-neutral-800,.border-neutral-700) {
+  border-color: rgba(83,65,49,.16) !important;
+}
+.storefront-shell[data-store-theme="light"] input,
+.storefront-shell[data-store-theme="light"] textarea,
+.storefront-shell[data-store-theme="light"] select {
+  color: #40372f !important;
+  background-color: #fffdf8 !important;
+  border-color: rgba(83,65,49,.22) !important;
+}
+.storefront-shell[data-store-theme="light"] input::placeholder,
+.storefront-shell[data-store-theme="light"] textarea::placeholder {
+  color: #988a7c !important;
+}
+.storefront-shell[data-store-theme="light"] .verane-product-card > div:first-child > a:first-child {
+  background: linear-gradient(145deg,#fffdf8,#eee6da) !important;
+  border-color: rgba(83,65,49,.15) !important;
+  box-shadow: 0 12px 32px rgba(67,49,34,.08) !important;
+}
+.storefront-shell[data-store-theme="light"] .atelier-card,
+.storefront-shell[data-store-theme="light"] [class*="rounded-2xl"][class*="border"] {
+  border-color: rgba(83,65,49,.15);
+}
+.storefront-shell[data-store-theme="light"] footer {
+  color: #40372f !important;
+  background: linear-gradient(145deg,#e9dfd1,#f1e9df) !important;
+  border-color: rgba(83,65,49,.14) !important;
+}
+.storefront-shell[data-store-theme="light"] footer :is(a,p,span,h1,h2,h3) {
+  color: #665548 !important;
+}
+
+/* A quieter, editorial header: warm translucent surface, fine rule, no harsh black. */
+.verane-site-header {
+  color: #40372f;
+  background: rgba(249,246,239,.92) !important;
+  border-color: rgba(83,65,49,.14) !important;
+  box-shadow: 0 8px 30px rgba(67,49,34,.045);
+  transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.verane-site-header nav a {
+  color: #716253 !important;
+  font-size: 9px;
+  letter-spacing: .16em;
+  transition: color .2s ease, opacity .2s ease;
+}
+.verane-site-header nav a:hover,
+.verane-site-header nav a[aria-current="page"] {
+  color: #9b704d !important;
+}
+.verane-site-header > div > div {
+  min-height: 74px;
+}
+.verane-site-header > div > div > a[href="/"] {
+  min-width: 130px;
+}
+.verane-site-header > div > div > a[href="/"] span:first-child {
+  color: #806044 !important;
+}
+.verane-site-header > div > div > a[href="/"] span:last-child {
+  color: #897b6d !important;
+}
+.verane-site-header button:not(.verane-theme-toggle),
+.verane-site-header > div > div > a[aria-label] {
+  color: #69594a !important;
+}
+.verane-site-header button:not(.verane-theme-toggle):hover,
+.verane-site-header > div > div > a[aria-label]:hover {
+  color: #9b704d !important;
+  background: rgba(155,112,77,.08) !important;
+}
+.verane-site-header .verane-mobile-drawer,
+.verane-site-header .verane-search-panel {
+  background: rgba(249,246,239,.98);
+  border-color: rgba(83,65,49,.14) !important;
+}
+.verane-site-header .verane-mobile-drawer a,
+.verane-site-header .verane-search-panel :is(p,span,div) {
+  color: #655649;
+}
+.verane-site-header .verane-mobile-drawer a:hover {
+  background: rgba(155,112,77,.08) !important;
+}
+.verane-mobile-nav {
+  color: #665548;
+  background: rgba(249,246,239,.96) !important;
+  border-color: rgba(83,65,49,.16) !important;
+  box-shadow: 0 -8px 28px rgba(67,49,34,.06);
+  padding-bottom: max(.375rem, env(safe-area-inset-bottom));
+}
+.verane-mobile-nav a {
+  color: #817365 !important;
+}
+.verane-mobile-nav a.text-amber-400,
+.verane-mobile-nav a[class*="text-amber-400"] {
+  color: #9b704d !important;
+}
+.verane-theme-toggle {
+  display: inline-flex !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border: 1px solid rgba(133,101,72,.22) !important;
+  border-radius: 50% !important;
+  color: #8d6747 !important;
+  background: rgba(255,253,248,.72) !important;
+  box-shadow: 0 3px 12px rgba(67,49,34,.06) !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .2s ease, background-color .2s ease, color .2s ease, border-color .2s ease !important;
+}
+.verane-theme-toggle:hover {
+  transform: translateY(-1px);
+  color: #6f4d32 !important;
+  background: #fffdf8 !important;
+  border-color: rgba(133,101,72,.42) !important;
+}
+.verane-theme-toggle:active { transform: scale(.95); }
+.verane-theme-toggle .verane-theme-toggle-icon {
+  display: block !important;
+  width: 22px;
+  height: 22px;
+  font-family: "Arial Unicode MS", "Segoe UI Symbol", sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* Dark mode is a coordinated espresso/champagne palette, not a black filter. */
+html[data-store-theme="dark"] body.storefront-shell,
+body.storefront-shell[data-store-theme="dark"] {
+  --store-ink: #191612;
+  --store-panel: #252019;
+  --store-text: #f1e8dc;
+  --store-muted: #c2b3a1;
+  --store-line: rgba(226,202,174,.14);
+  color: var(--store-text) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(151,105,68,.16),transparent 36%),
+    radial-gradient(ellipse at 88% 42%,rgba(99,75,52,.12),transparent 40%),
+    linear-gradient(180deg,#1d1914 0%,#191612 56%,#211b15 100%) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main {
+  color: var(--store-text) !important;
+  background: transparent !important;
+}
+body.storefront-shell[data-store-theme="dark"] main > section {
+  color: var(--store-text);
+}
+body.storefront-shell[data-store-theme="dark"] :is(.bg-black,.bg-neutral-950,.bg-neutral-900,.bg-neutral-800,.bg-stone-950,.bg-stone-900) {
+  background-color: #211c17 !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.bg-neutral-700,.bg-stone-800) {
+  background-color: #30281f !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.text-black,.text-neutral-900,.text-neutral-800,.text-neutral-700,.text-stone-900,.text-stone-800) {
+  color: #f1e8dc !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.text-white,.text-neutral-50,.text-neutral-100,.text-neutral-200) {
+  color: #f5eee5 !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.text-neutral-300,.text-neutral-400,.text-stone-300,.text-stone-400) {
+  color: #c2b3a1 !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.text-neutral-500,.text-neutral-600,.text-stone-500,.text-stone-600) {
+  color: #a49380 !important;
+}
+body.storefront-shell[data-store-theme="dark"] :is(.border-white\/5,.border-white\/10,.border-white\/15,.border-white\/20,.border-neutral-800,.border-neutral-700,.border-neutral-600) {
+  border-color: rgba(226,202,174,.15) !important;
+}
+body.storefront-shell[data-store-theme="dark"] input,
+body.storefront-shell[data-store-theme="dark"] textarea,
+body.storefront-shell[data-store-theme="dark"] select {
+  color: #f1e8dc !important;
+  background-color: #211c17 !important;
+  border-color: rgba(226,202,174,.2) !important;
+}
+body.storefront-shell[data-store-theme="dark"] input::placeholder,
+body.storefront-shell[data-store-theme="dark"] textarea::placeholder {
+  color: #a49380 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-product-card > div:first-child > a:first-child,
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:first-child > div:first-child {
+  background: linear-gradient(145deg,#2a231c,#1d1914) !important;
+  border-color: rgba(226,202,174,.14) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .atelier-card,
+body.storefront-shell[data-store-theme="dark"] [class*="rounded-2xl"][class*="border"] {
+  border-color: rgba(226,202,174,.14);
+}
+body.storefront-shell[data-store-theme="dark"] footer {
+  color: #f1e8dc !important;
+  background: linear-gradient(145deg,#282119,#1c1813) !important;
+  border-color: rgba(226,202,174,.14) !important;
+}
+body.storefront-shell[data-store-theme="dark"] footer :is(a,p,span,h1,h2,h3) {
+  color: #d6c7b5 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header {
+  color: #f1e8dc !important;
+  background: rgba(31,26,20,.92) !important;
+  border-color: rgba(226,202,174,.14) !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,.18);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header nav a {
+  color: #c8b8a5 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header nav a:hover {
+  color: #f1dfc9 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header > div > div > a[href="/"] span:last-child {
+  color: #b6a48f !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header button:not(.verane-theme-toggle),
+body.storefront-shell[data-store-theme="dark"] .verane-site-header > div > div > a[aria-label] {
+  color: #e3d5c4 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-mobile-drawer,
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-search-panel {
+  background: rgba(34,29,23,.99) !important;
+  border-color: rgba(226,202,174,.14) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-mobile-drawer :is(a,p),
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-search-panel :is(p,span,div) {
+  color: #d0c0ad !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-mobile-nav {
+  color: #d6c7b5;
+  background: rgba(31,26,20,.97) !important;
+  border-color: rgba(226,202,174,.14) !important;
+  box-shadow: 0 -8px 28px rgba(0,0,0,.2);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-mobile-nav a {
+  color: #b9a995 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-mobile-nav a[class*="text-amber-400"] {
+  color: #d2ad82 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-theme-toggle {
+  color: #e7c69e !important;
+  background: rgba(68,52,37,.58) !important;
+  border-color: rgba(213,174,132,.28) !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,.16) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-theme-toggle:hover {
+  color: #f5dfc3 !important;
+  background: rgba(91,68,46,.72) !important;
+  border-color: rgba(213,174,132,.48) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .seasonal-announcement {
+  color: #e7d6c2 !important;
+  background: #30271e !important;
+  border-color: rgba(213,174,132,.2) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-shell,
+body.storefront-shell[data-store-theme="dark"] .storefront-home,
+body.storefront-shell[data-store-theme="dark"] .storefront-catalog,
+body.storefront-shell[data-store-theme="dark"] .storefront-product,
+body.storefront-shell[data-store-theme="dark"] .storefront-brand-page {
+  color: var(--store-text);
+}
+body.storefront-shell[data-store-theme="dark"] :is(.hover\:bg-white\/5:hover,.hover\:bg-white\/10:hover,.hover\:bg-white\/\[0\.04\]:hover,.hover\:bg-white\/\[0\.06\]:hover) {
+  background-color: rgba(226,202,174,.08) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header .verane-theme-toggle-icon {
+  color: #e7c69e;
+}
+@media (max-width: 767px) {
+  .verane-site-header > div > div { min-height: 66px; }
+  .verane-site-header > div { padding-left: 12px; padding-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verane-site-header,.verane-theme-toggle { transition: none !important; }
+}
