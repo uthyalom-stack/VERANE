@@ -58,6 +58,7 @@ export default function SeasonalThemeProvider() {
       accentTarget.style.removeProperty("--store-accent");
       accentTarget.style.removeProperty("--store-accent-soft");
       accentTarget.style.removeProperty("--store-bg");
+      accentTarget.style.removeProperty("--store-panel");
     };
   }, [brand]);
 
