@@ -26,7 +26,7 @@ const install = spawnSync(
     "--include=dev",
     "--no-save",
     "--package-lock=false",
-    "@opennextjs/cloudflare@1.20.17",
+    "@opennextjs/cloudflare@1.20.19",
     "wrangler@4.165.0",
   ],
   { stdio: "inherit", env }
