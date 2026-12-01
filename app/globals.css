@@ -1449,3 +1449,291 @@ body.storefront-shell {
     padding: 18px !important;
   }
 }
+
+
+/* VÉRANE theme switcher + designed textile/editorial background system. */
+.storefront-shell {
+  position: relative;
+  isolation: isolate;
+}
+.storefront-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .52;
+  background:
+    radial-gradient(circle at 8% 16%, rgba(182,139,101,.17) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 86% 72%, rgba(143,98,66,.13) 0 1px, transparent 1.8px),
+    repeating-linear-gradient(135deg, rgba(143,98,66,.035) 0 1px, transparent 1px 13px),
+    radial-gradient(ellipse at 90% 8%, rgba(230,215,194,.6), transparent 32%);
+  background-size: 31px 31px, 37px 37px, auto, auto;
+}
+.storefront-shell main {
+  isolation: isolate;
+}
+.storefront-shell main::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: .34;
+  background:
+    radial-gradient(ellipse at 4% 18%, transparent 0 105px, rgba(143,98,66,.10) 106px 107px, transparent 108px 135px, rgba(143,98,66,.07) 136px 137px, transparent 138px),
+    radial-gradient(ellipse at 96% 58%, transparent 0 145px, rgba(143,98,66,.09) 146px 147px, transparent 148px 180px, rgba(143,98,66,.06) 181px 182px, transparent 183px),
+    repeating-linear-gradient(90deg, rgba(143,98,66,.025) 0 1px, transparent 1px 48px);
+  background-size: 520px 620px, 620px 760px, auto;
+  background-position: left 120px, right 340px, center;
+}
+.storefront-shell main > * {
+  position: relative;
+  z-index: 1;
+}
+.storefront-shell main > section:nth-of-type(2n) {
+  background-image:
+    radial-gradient(ellipse at 92% 0%, rgba(230,215,194,.45), transparent 40%),
+    repeating-linear-gradient(135deg, rgba(143,98,66,.025) 0 1px, transparent 1px 15px);
+}
+.storefront-shell main > section:nth-of-type(2n + 1):not(:first-of-type) {
+  background-image:
+    radial-gradient(ellipse at 6% 100%, rgba(230,215,194,.34), transparent 38%),
+    repeating-linear-gradient(45deg, rgba(143,98,66,.022) 0 1px, transparent 1px 18px);
+}
+
+/* The toggle is intentionally compact enough for the mobile header. */
+.verane-theme-toggle {
+  min-width: 62px;
+  height: 38px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(143,98,66,.34);
+  border-radius: 999px;
+  color: #594535;
+  background: rgba(255,253,248,.82);
+  box-shadow: 0 4px 14px rgba(83,65,49,.08);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.verane-theme-toggle svg { width: 16px; height: 16px; flex: none; }
+.verane-theme-toggle:hover {
+  color: #38291f;
+  background: #eee3d6;
+  border-color: #9b704d;
+  transform: translateY(-1px);
+}
+.verane-theme-toggle:focus-visible {
+  outline: 3px solid rgba(143,98,66,.55);
+  outline-offset: 3px;
+}
+@media (max-width: 390px) {
+  .verane-theme-toggle { min-width: 38px; width: 38px; padding: 0; }
+  .verane-theme-toggle span { display: none; }
+}
+
+/* Dark mode is a complete alternate palette, not just a dark page background. */
+html[data-store-theme="dark"],
+body.storefront-shell[data-store-theme="dark"] {
+  color-scheme: dark;
+  --background: #171411;
+  --surface: #211c17;
+  --surface-hover: #2b241d;
+  --foreground: #f3ede4;
+  --muted: #c1b4a4;
+  --dark-muted: #958575;
+  --gold: #c39a70;
+  --gold-bright: #e0c4a2;
+  --primary: #bd8d62;
+  --store-accent: #c39a70;
+  --store-accent-soft: rgba(195,154,112,.16);
+  --store-border: rgba(236,218,195,.13);
+  --store-panel: #211c17;
+  --store-bg: #171411;
+  --store-ink: #171411;
+  --store-line: rgba(236,218,195,.13);
+  --store-action: #a8754d;
+  --store-action-hover: #875a3a;
+  color: #f3ede4 !important;
+  background: #171411 !important;
+}
+html[data-store-theme="dark"] { background: #171411 !important; }
+body.storefront-shell[data-store-theme="dark"] {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(151,105,68,.19), transparent 38%),
+    radial-gradient(ellipse at 92% 48%, rgba(89,69,49,.16), transparent 42%),
+    linear-gradient(180deg,#1c1814 0%,#171411 56%,#211a14 100%) !important;
+}
+body.storefront-shell[data-store-theme="dark"]::before {
+  opacity: .72;
+  background:
+    radial-gradient(circle at 8% 16%, rgba(221,187,148,.23) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 86% 72%, rgba(195,154,112,.2) 0 1px, transparent 1.8px),
+    repeating-linear-gradient(135deg, rgba(221,187,148,.045) 0 1px, transparent 1px 13px),
+    radial-gradient(ellipse at 90% 8%, rgba(151,105,68,.23), transparent 34%);
+  background-size: 31px 31px, 37px 37px, auto, auto;
+}
+body.storefront-shell[data-store-theme="dark"] main {
+  color: #f3ede4 !important;
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(ellipse at 8% 8%, rgba(151,105,68,.12), transparent 34%),
+    linear-gradient(180deg,rgba(28,24,20,.96),rgba(23,20,17,.98) 60%,rgba(31,25,19,.98)) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main::after {
+  opacity: .48;
+  background:
+    radial-gradient(ellipse at 4% 18%, transparent 0 105px, rgba(195,154,112,.19) 106px 107px, transparent 108px 135px, rgba(195,154,112,.12) 136px 137px, transparent 138px),
+    radial-gradient(ellipse at 96% 58%, transparent 0 145px, rgba(195,154,112,.16) 146px 147px, transparent 148px 180px, rgba(195,154,112,.10) 181px 182px, transparent 183px),
+    repeating-linear-gradient(90deg, rgba(195,154,112,.04) 0 1px, transparent 1px 48px);
+}
+body.storefront-shell[data-store-theme="dark"] main > section:nth-of-type(2n) {
+  background-color: rgba(42,34,27,.52) !important;
+  background-image:
+    radial-gradient(ellipse at 92% 0%, rgba(151,105,68,.18), transparent 42%),
+    repeating-linear-gradient(135deg, rgba(195,154,112,.035) 0 1px, transparent 1px 15px) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main > section:nth-of-type(2n + 1):not(:first-of-type) {
+  background-color: rgba(26,22,18,.68) !important;
+  background-image:
+    radial-gradient(ellipse at 6% 100%, rgba(151,105,68,.16), transparent 40%),
+    repeating-linear-gradient(45deg, rgba(195,154,112,.03) 0 1px, transparent 1px 18px) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(h1,h2,h3,h4,p,span,label,li) {
+  color: inherit;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(.text-black,.text-neutral-900,.text-neutral-800) {
+  color: #f3ede4 !important;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(.text-neutral-700,.text-neutral-600,.text-neutral-500) {
+  color: #b9aa98 !important;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(.text-neutral-400,.text-neutral-300) {
+  color: #c9bbaa !important;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(.text-white,.text-neutral-50,.text-neutral-100,.text-neutral-200) {
+  color: #f3ede4 !important;
+}
+body.storefront-shell[data-store-theme="dark"] main [class~="bg-white"],
+body.storefront-shell[data-store-theme="dark"] main [class*="bg-white/"] {
+  color: #f3ede4 !important;
+  background: #2a231c !important;
+  border-color: rgba(236,218,195,.18) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main [class*="bg-neutral-950"],
+body.storefront-shell[data-store-theme="dark"] main [class*="bg-neutral-900"],
+body.storefront-shell[data-store-theme="dark"] main [class*="bg-neutral-800"],
+body.storefront-shell[data-store-theme="dark"] main [class~="bg-black"],
+body.storefront-shell[data-store-theme="dark"] main [class*="bg-black/"] {
+  color: #f3ede4 !important;
+  background-color: #211c17 !important;
+  border-color: rgba(236,218,195,.14) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main input,
+body.storefront-shell[data-store-theme="dark"] main textarea,
+body.storefront-shell[data-store-theme="dark"] main select {
+  color: #f3ede4 !important;
+  background: #211c17 !important;
+  border-color: rgba(236,218,195,.2) !important;
+}
+body.storefront-shell[data-store-theme="dark"] main input::placeholder,
+body.storefront-shell[data-store-theme="dark"] main textarea::placeholder {
+  color: #a99885 !important;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(a,button)[class*="bg-amber-400"],
+body.storefront-shell[data-store-theme="dark"] main :is(a,button)[class*="bg-amber-500"] {
+  color: #fffaf4 !important;
+  background: linear-gradient(135deg,#b98255,#855637) !important;
+  border-color: #c3956b !important;
+}
+body.storefront-shell[data-store-theme="dark"] main :is(a,button)[class*="border-white"] {
+  color: #e9ddcf !important;
+  border-color: rgba(236,218,195,.3) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-product-card {
+  color: #f3ede4 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-product-card :is(h3,p,span) {
+  color: #f3ede4 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-product-card .text-neutral-400,
+body.storefront-shell[data-store-theme="dark"] .verane-product-card .text-neutral-500 {
+  color: #b9aa98 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-product-card > div:first-child > a:first-child {
+  background: #2a231c !important;
+  border-color: rgba(236,218,195,.15) !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.24) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:last-child {
+  color: #f3ede4;
+  background: linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.015)) !important;
+  border-color: rgba(236,218,195,.15) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:last-child :is(h1,p,span,label) {
+  color: #f3ede4;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:last-child p.text-neutral-300 {
+  color: #c9bbaa !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-brand-page > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 72% 20%, rgba(151,105,68,.25), transparent 42%),
+    linear-gradient(145deg,#30251c,#171411 72%) !important;
+}
+body.storefront-shell[data-store-theme="dark"] footer {
+  color: #f3ede4 !important;
+  background: linear-gradient(135deg,#2b231b,#1b1713) !important;
+  border-color: rgba(236,218,195,.14) !important;
+}
+body.storefront-shell[data-store-theme="dark"] footer :is(a,p,span,h1,h2,h3) {
+  color: #d2c3b1 !important;
+}
+body.storefront-shell[data-store-theme="dark"] header {
+  color: #f3ede4 !important;
+  background: rgba(28,24,20,.91) !important;
+  border-color: rgba(236,218,195,.16) !important;
+}
+body.storefront-shell[data-store-theme="dark"] header nav a {
+  color: #d2c3b1 !important;
+}
+body.storefront-shell[data-store-theme="dark"] header nav a:hover {
+  color: #fffaf4 !important;
+}
+body.storefront-shell[data-store-theme="dark"] header :is(button,a)[aria-label] {
+  color: #e9ddcf !important;
+}
+body.storefront-shell[data-store-theme="dark"] header [class*="bg-neutral-950"],
+body.storefront-shell[data-store-theme="dark"] header [class*="bg-neutral-900"] {
+  color: #f3ede4 !important;
+  background: #211c17 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-theme-toggle {
+  color: #f0dfca;
+  background: rgba(55,43,32,.92);
+  border-color: rgba(195,154,112,.48);
+  box-shadow: 0 5px 18px rgba(0,0,0,.22);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-theme-toggle:hover {
+  color: #fffaf4;
+  background: #493625;
+  border-color: #c39a70;
+}
+body.storefront-shell[data-store-theme="dark"] .seasonal-announcement {
+  color: #f0dfca;
+  background: #30251c;
+  border-color: rgba(195,154,112,.22);
+}
+body.storefront-shell[data-store-theme="dark"] :is(a,button):focus-visible {
+  outline-color: rgba(218,177,132,.8) !important;
+  box-shadow: 0 0 0 5px rgba(195,154,112,.18) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .verane-theme-toggle { transition: none !important; }
+}
