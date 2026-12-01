@@ -334,7 +334,7 @@ export default async function HomePage() {
   const newArrivals = products.slice(0, 8);
 
   return (
-    <main className="bg-[#070707] text-[#f5f5f5] overflow-hidden">
+    <main className="storefront-home bg-[#070707] text-[#f5f5f5] overflow-hidden">
 
       {/* =====================================================
           HERO
