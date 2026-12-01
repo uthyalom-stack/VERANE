@@ -62,12 +62,12 @@ export default function SiteFooter() {
             <div className="mt-4 flex items-center gap-3">
               <span className="h-px w-6 bg-amber-400" />
               <span className="text-[9px] font-bold uppercase tracking-couture text-amber-400">
-                ATELIER COUTURE DARKNESS
+                TWO BRANDS. ONE EXPRESSION.
               </span>
             </div>
 
             <p className="mt-4 max-w-sm text-xs sm:text-sm font-light text-neutral-400 leading-relaxed">
-              Two expressions. One philosophy. Luxury garments from UTHY LUXURY and handcrafted footwear from ALOMZIEE FOOTIES for individuals who refuse to look ordinary.
+              A considered world of clothing and handcrafted footwear. Discover the distinct point of view of UTHY LUXURY and ALOMZIEE FOOTIES, brought together under one house.
             </p>
 
             {socialLinks.length > 0 && (
