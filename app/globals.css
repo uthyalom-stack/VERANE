@@ -813,3 +813,346 @@ body.storefront-shell{color:#40372f;background:#f5f0e7}
 
 /* Keep native storefront controls aligned with the warm light palette. */
 .storefront-shell { color-scheme: light; }
+
+
+/* VÉRANE 2026 editorial refinement — preserve the warm palette, strengthen action contrast. */
+.storefront-shell {
+  --store-action: #8f6242;
+  --store-action-hover: #754c32;
+  --store-action-ink: #fffaf4;
+  --store-paper: #fffdf8;
+  --store-paper-raised: #f0e7da;
+  --store-copy: #40372f;
+  --store-copy-muted: #76675a;
+  --store-outline: rgba(143, 98, 66, .42);
+}
+
+/* A restrained tactile finish: warm paper, fine grain, and clearer section rhythm. */
+.storefront-shell main {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(230,215,194,.52), transparent 36%),
+    radial-gradient(ellipse at 92% 22%, rgba(236,225,210,.38), transparent 34%),
+    linear-gradient(180deg, #faf7f1 0%, #f5f0e7 58%, #f1e9dd 100%) !important;
+}
+.storefront-shell main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .13;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+}
+.storefront-shell main > section {
+  scroll-margin-top: 6rem;
+}
+.storefront-shell main > section + section {
+  border-color: rgba(83,65,49,.12);
+}
+
+/* Buttons: every purchase/navigation action must read as an action, not disappear into its surface. */
+.storefront-shell main a[class~="bg-amber-400"],
+.storefront-shell main button[class~="bg-amber-400"],
+.storefront-shell main a[class*="bg-amber-400 "],
+.storefront-shell main button[class*="bg-amber-400 "] {
+  color: var(--store-action-ink) !important;
+  background: linear-gradient(135deg, #a97852 0%, var(--store-action) 100%) !important;
+  border: 1px solid rgba(104,67,42,.56) !important;
+  box-shadow: 0 7px 18px rgba(104,67,42,.22), inset 0 1px 0 rgba(255,255,255,.22) !important;
+  text-shadow: 0 1px 1px rgba(40,24,14,.12);
+}
+.storefront-shell main a[class~="bg-amber-400"]:hover,
+.storefront-shell main button[class~="bg-amber-400"]:hover,
+.storefront-shell main a[class*="bg-amber-400 "]:hover,
+.storefront-shell main button[class*="bg-amber-400 "]:hover {
+  color: #fffdf9 !important;
+  background: linear-gradient(135deg, #986b49 0%, var(--store-action-hover) 100%) !important;
+  border-color: #754c32 !important;
+  box-shadow: 0 11px 24px rgba(104,67,42,.28), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transform: translateY(-2px);
+}
+.storefront-shell main a[class~="bg-white"],
+.storefront-shell main button[class~="bg-white"] {
+  color: #49382b !important;
+  background: linear-gradient(135deg, #fffefa, #eee3d4) !important;
+  border: 1px solid rgba(143,98,66,.38) !important;
+  box-shadow: 0 6px 18px rgba(83,65,49,.11), inset 0 1px 0 #fff !important;
+}
+.storefront-shell main a[class~="bg-white"]:hover,
+.storefront-shell main button[class~="bg-white"]:hover {
+  color: #39291e !important;
+  background: #e8d7c3 !important;
+  border-color: #b68b65 !important;
+  transform: translateY(-2px);
+}
+.storefront-shell main a[class~="border-white/20"] {
+  color: #594535 !important;
+  background: rgba(255,253,248,.72) !important;
+  border: 1px solid rgba(143,98,66,.48) !important;
+  box-shadow: 0 5px 16px rgba(83,65,49,.07), inset 0 1px 0 #fff !important;
+}
+.storefront-shell main a[class~="border-white/20"]:hover {
+  color: #39291e !important;
+  background: #eee2d3 !important;
+  border-color: #a97852 !important;
+}
+.storefront-shell main button:not([class*="bg-amber-400"]):not([class~="bg-white"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+.storefront-shell main :is(a, button):focus-visible {
+  outline: 3px solid rgba(143,98,66,.72) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(182,139,101,.18) !important;
+}
+.storefront-shell main :is(a, button):not(:disabled) {
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms cubic-bezier(.2,.7,.2,1);
+}
+.storefront-shell main :is(button, a)[disabled],
+.storefront-shell main button:disabled {
+  filter: saturate(.55);
+}
+
+/* Editorial navigation: quiet glass header with an unmistakable active/hover cue. */
+.storefront-shell header {
+  background: rgba(250,247,241,.88) !important;
+  border-bottom: 1px solid rgba(83,65,49,.14) !important;
+  box-shadow: 0 8px 28px rgba(83,65,49,.055);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+.storefront-shell header nav a {
+  position: relative;
+  color: #665548 !important;
+  transition: color 180ms ease;
+}
+.storefront-shell header nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 1px;
+  background: #9b704d;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(.2,.7,.2,1);
+}
+.storefront-shell header nav a:hover,
+.storefront-shell header nav a:focus-visible {
+  color: #38291f !important;
+}
+.storefront-shell header nav a:hover::after,
+.storefront-shell header nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+.storefront-shell header button[aria-label],
+.storefront-shell header a[aria-label] {
+  color: #594535 !important;
+}
+.storefront-shell header button[aria-label]:hover,
+.storefront-shell header a[aria-label]:hover {
+  color: #38291f !important;
+  background: #eee3d6 !important;
+  box-shadow: inset 0 0 0 1px rgba(143,98,66,.18);
+}
+.storefront-shell header button[aria-label] span {
+  background-color: #594535;
+}
+.storefront-shell header input {
+  color: #40372f !important;
+  background: #fffdf8 !important;
+  border-color: rgba(83,65,49,.2) !important;
+}
+.storefront-shell header input::placeholder {
+  color: #988879 !important;
+}
+.storefront-shell header [class*="bg-neutral-950"],
+.storefront-shell header [class*="bg-neutral-900"] {
+  color: #40372f;
+  background: #fffdf8 !important;
+  border-color: rgba(83,65,49,.14) !important;
+}
+.storefront-shell header [class*="border-white"] {
+  border-color: rgba(83,65,49,.14) !important;
+}
+.storefront-shell header .lg\:hidden {
+  background: rgba(250,247,241,.98);
+}
+
+/* Product cards feel like an editorial catalogue, with quick-add available on keyboard and touch. */
+.storefront-shell .verane-product-card {
+  gap: .25rem;
+}
+.storefront-shell .verane-product-card > div:first-child > a:first-child {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px !important;
+  background: #eee6da !important;
+  box-shadow: 0 12px 28px rgba(83,65,49,.09) !important;
+}
+.storefront-shell .verane-product-card img {
+  transition: transform 720ms cubic-bezier(.2,.7,.2,1), filter 500ms ease;
+}
+.storefront-shell .verane-product-card:hover img {
+  transform: scale(1.045);
+  filter: saturate(1.04);
+}
+.storefront-shell .verane-product-card p,
+.storefront-shell .verane-product-card h3 {
+  color: #40372f;
+}
+.storefront-shell .verane-product-card .text-neutral-500,
+.storefront-shell .verane-product-card .text-neutral-400 {
+  color: #817164 !important;
+}
+.storefront-shell .verane-product-card button[aria-label="Save to wishlist"],
+.storefront-shell .verane-product-card button[aria-label="Remove from wishlist"] {
+  color: #594535 !important;
+  background: rgba(255,253,248,.94) !important;
+  border: 1px solid rgba(143,98,66,.3) !important;
+  box-shadow: 0 5px 16px rgba(83,65,49,.15);
+}
+.storefront-shell .verane-product-card button[aria-label="Save to wishlist"]:hover,
+.storefront-shell .verane-product-card button[aria-label="Remove from wishlist"]:hover {
+  color: #8f6242 !important;
+  background: #fff !important;
+}
+.storefront-shell .verane-product-card button[class*="bg-white"] {
+  color: #49382b !important;
+  background: #fffdf8 !important;
+  border: 1px solid rgba(143,98,66,.42) !important;
+  box-shadow: 0 8px 20px rgba(83,65,49,.17) !important;
+}
+.storefront-shell .verane-product-card button[class*="bg-white"]:hover {
+  color: #fffaf4 !important;
+  background: #8f6242 !important;
+}
+.storefront-shell .verane-product-card > div:last-child {
+  padding-top: 1rem;
+}
+.storefront-shell .verane-product-card > div:last-child > a > div p:first-child {
+  color: #40372f;
+}
+.storefront-shell .verane-product-card > div:first-child > a:first-child:focus-visible {
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .storefront-shell .verane-product-card > div:first-child > div[class*="opacity-0"] {
+    transition: opacity 240ms ease, transform 240ms ease;
+  }
+  .storefront-shell .verane-product-card:hover > div:first-child > div[class*="opacity-0"],
+  .storefront-shell .verane-product-card:focus-within > div:first-child > div[class*="opacity-0"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .storefront-shell .verane-product-card > div:first-child > div[class*="opacity-0"] {
+    display: none;
+  }
+}
+
+/* More deliberate editorial hierarchy and scrollable product rails. */
+.storefront-home > section:first-of-type {
+  min-height: min(88svh, 900px);
+  background:
+    radial-gradient(ellipse at 78% 20%, rgba(230,215,194,.92), transparent 44%),
+    radial-gradient(ellipse at 8% 90%, rgba(208,190,166,.45), transparent 38%),
+    linear-gradient(125deg,#faf7f1 0%,#efe5d7 55%,#e9ddcd 100%) !important;
+}
+.storefront-home > section:first-of-type h1 {
+  max-width: 10ch;
+  font-size: clamp(3.4rem, 8.2vw, 8.4rem);
+  line-height: .88;
+  letter-spacing: -.055em;
+}
+.storefront-home > section:first-of-type p {
+  max-width: 42rem;
+  color: #665548 !important;
+}
+.storefront-home > section:first-of-type .tracking-couture {
+  color: #8f6242 !important;
+}
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(2),
+.storefront-home > section:first-of-type > div:first-child > div:nth-child(3) {
+  background: linear-gradient(90deg,rgba(245,240,231,.1),rgba(245,240,231,.015)) !important;
+}
+.storefront-home > section:not(:first-of-type) h2,
+.storefront-home > section:not(:first-of-type) h3 {
+  letter-spacing: -.04em;
+}
+.storefront-home > section:nth-of-type(3),
+.storefront-home > section:nth-of-type(5),
+.storefront-home > section:nth-of-type(8) {
+  background: linear-gradient(135deg,#eee5d8,#f8f4ed) !important;
+}
+.storefront-home > section:nth-of-type(3) h2,
+.storefront-home > section:nth-of-type(5) h2,
+.storefront-home > section:nth-of-type(8) h2 {
+  color: #40372f !important;
+}
+.storefront-home > section:nth-of-type(3) p,
+.storefront-home > section:nth-of-type(5) p,
+.storefront-home > section:nth-of-type(8) p {
+  color: #66584c !important;
+}
+.storefront-home > section:nth-of-type(3) > div.absolute,
+.storefront-home > section:nth-of-type(5) > div.absolute,
+.storefront-home > section:nth-of-type(8) > div.absolute {
+  opacity: .3;
+}
+.storefront-home .overflow-x-auto {
+  scroll-padding-inline: 1.25rem;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+}
+.storefront-home .overflow-x-auto > * {
+  scroll-snap-align: start;
+}
+.storefront-home .overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+.storefront-home .overflow-x-auto {
+  scrollbar-width: none;
+}
+
+/* Keep mobile controls comfortably tappable and never rely on hover alone. */
+@media (max-width: 767px) {
+  .storefront-shell main :is(a,button) {
+    touch-action: manipulation;
+  }
+  .storefront-shell main a[class~="bg-amber-400"],
+  .storefront-shell main button[class~="bg-amber-400"],
+  .storefront-shell main a[class~="bg-white"],
+  .storefront-shell main button[class~="bg-white"] {
+    min-height: 44px;
+  }
+  .storefront-shell header {
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+  }
+  .storefront-home > section:first-of-type {
+    min-height: 78svh;
+  }
+  .storefront-home > section:first-of-type h1 {
+    font-size: clamp(3.15rem, 13vw, 5.4rem);
+    line-height: .91;
+  }
+}
+
+/* Motion stays quiet, quick and optional. */
+@media (prefers-reduced-motion: reduce) {
+  .storefront-shell *,
+  .storefront-shell *::before,
+  .storefront-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
