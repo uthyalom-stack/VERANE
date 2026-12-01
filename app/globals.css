@@ -152,16 +152,16 @@ input:focus, textarea:focus, select:focus {
 }
 
 .storefront-shell .bg-amber-400,
-.storefront-shell .hover\\:bg-amber-400:hover {
+.storefront-shell [class~="hover:bg-amber-400"]:hover {
   background-color: var(--store-accent) !important;
 }
 
 .storefront-shell .border-amber-400,
-.storefront-shell .hover\\:border-amber-400:hover {
+.storefront-shell [class~="hover:border-amber-400"]:hover {
   border-color: color-mix(in srgb, var(--store-accent) 58%, transparent) !important;
 }
 
-.storefront-shell .shadow-amber-400\\/10 {
+.storefront-shell [class~="shadow-amber-400/10"] {
   --tw-shadow-color: color-mix(in srgb, var(--store-accent) 10%, transparent) !important;
 }
 
