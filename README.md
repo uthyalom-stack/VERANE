@@ -124,3 +124,5 @@ Cloudflare Workers Free allows 10 ms of CPU time per request. The Paid Workers p
 ## Production deployment
 
 Successful pushes to `main` run the regression suite, build the Cloudflare Worker, validate the deploy bundle, run runtime smoke tests, and then deploy the verified build to Cloudflare Workers.
+
+Regression tests mock Shipbubble-dependent checkout flows explicitly; they do not require production shipping-origin settings or live courier credentials.
