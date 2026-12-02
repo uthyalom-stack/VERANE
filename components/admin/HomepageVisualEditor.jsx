@@ -125,7 +125,6 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
   if (!section) return null;
 
   const sectionOverlay = { hero: "linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.5),#070707),linear-gradient(to right,rgba(0,0,0,.9),rgba(0,0,0,.3),transparent)", uthy: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", alomziee: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", collaborations: "linear-gradient(to right,#000,rgba(0,0,0,.85),transparent)", story: "linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75))" }[section.key] || "none";
-  const previewBackground = section.image ? `${sectionOverlay === "none" ? "" : sectionOverlay + ","}url("${section.image}")` : sectionOverlay === "none" ? "linear-gradient(135deg,#111,#070707)" : sectionOverlay;
 
   return (
     <section className={`${fullscreen ? "fixed inset-0 z-[150] flex flex-col rounded-none" : "overflow-hidden rounded-2xl"} border border-white/10 bg-[#111] text-white`}>
