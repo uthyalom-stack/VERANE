@@ -29,6 +29,13 @@ function getSharedWishlistSet() {
   return globalWishlistPromise;
 }
 
+function getProductOptionGroups(product) {
+  if (Array.isArray(product?.optionGroups)) return product.optionGroups;
+  if (typeof product?.optionGroups === "string") {
+    try { const parsed = JSON.parse(product.optionGroups); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
+  }
+  return [];
+}
 function getVariantOptionLabel(variant) {
   return variant?.size || variant?.name || variant?.value || variant?.label || "";
 }
@@ -280,7 +287,7 @@ export default function ProductCard({
       (!selectedColor || (variant.color?.name || colors.find((color) => color.id === variant.colorId)?.name) === selectedColor)
     ) || variants.find((variant) => variant.id === selectedVariantId);
     const color = colors.find((item) => item.name === selectedColor);
-    const optionGroups = Array.isArray(product.optionGroups) ? product.optionGroups : [];
+    const optionGroups = getProductOptionGroups(product);
     const missingRequiredOption = optionGroups.some((group, index) => group.required !== false && !selectedOptions[index]);
     const hasSizes = variants.some((variant) => getVariantOptionLabel(variant));
     const hasColors = colors.length > 0 || variants.some((variant) => variant.colorId || variant.color);
@@ -460,7 +467,7 @@ export default function ProductCard({
             <div className="mb-4 flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-amber-300">Choose your options</p><h3 className="mt-1 text-lg font-semibold">{product.name}</h3><p className="mt-1 text-sm text-white/55">{formatPriceNaira(product.price)}</p></div><button type="button" onClick={() => setVariationOpen(false)} aria-label="Close options" className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/70">✕</button></div>
             {(Array.isArray(product.productColors) && product.productColors.length > 0) && <div className="mb-5"><p className="mb-2 text-xs font-semibold text-white/75">Colour</p><div className="flex flex-wrap gap-2">{product.productColors.map((color) => <button type="button" key={color.id} onClick={() => { setSelectedColor(color.name); const match = (product.variants || []).find((variant) => variant.colorId === color.id && (!selectedSize || getVariantOptionLabel(variant) === selectedSize)); setSelectedVariantId(match?.id || ""); }} className={`rounded-full border px-3 py-2 text-xs ${selectedColor === color.name ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-white/65"}`}><span className="mr-2 inline-block h-3 w-3 rounded-full border border-white/30 align-middle" style={{ background: color.hex }} />{color.name}</button>)}</div></div>}
             {(Array.isArray(product.variants) && product.variants.some((variant) => getVariantOptionLabel(variant))) && <div className="mb-5"><p className="mb-2 text-xs font-semibold text-white/75">{(product.variants || []).some((variant) => variant.size) ? "Size" : "Option"}</p><div className="flex flex-wrap gap-2">{[...new Set(product.variants.filter((variant) => !selectedColor || !variant.colorId || (product.productColors || []).find((color) => color.id === variant.colorId)?.name === selectedColor).map((variant) => getVariantOptionLabel(variant)).filter(Boolean))].map((size) => <button type="button" key={size} onClick={() => { setSelectedSize(size); const match = product.variants.find((variant) => getVariantOptionLabel(variant) === size && (!selectedColor || !variant.colorId || (product.productColors || []).find((color) => color.id === variant.colorId)?.name === selectedColor)); setSelectedVariantId(match?.id || ""); }} className={`min-w-12 rounded-xl border px-4 py-2.5 text-xs font-semibold ${selectedSize === size ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-white/65"}`}>{size}</button>)}</div></div>}
-            {(Array.isArray(product.optionGroups) ? product.optionGroups : []).map((group, index) => (
+            {getProductOptionGroups(product).map((group, index) => (
               <div key={`${group.name}-${index}`} className="mb-5">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <p className="text-xs font-semibold text-white/75">{group.name}</p>
@@ -474,7 +481,7 @@ export default function ProductCard({
               </div>
             ))}
             {requiresProductPage && <p className="mb-4 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">{product.customSizingEnabled ? "This piece requires custom measurements." : "This product needs size details that are not available in the quick selector."} Open the product page to complete your selection before adding it to your bag.</p>}
-            <button type="button" onClick={() => requiresProductPage ? router.push(`/product/${product.id}`) : confirmVariationAdd()} disabled={cartBusy || (!requiresProductPage && (((product.variants || []).some((variant) => getVariantOptionLabel(variant)) && !selectedSize) || (product.productColors || []).length > 0 && !selectedColor || (product.variants || []).length > 0 && !selectedVariantId || (product.optionGroups || []).some((group, index) => group.required !== false && !selectedOptions[index])))} className="mt-2 w-full rounded-full bg-amber-300 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-black disabled:cursor-not-allowed disabled:opacity-40">{requiresProductPage ? "Choose options" : cartBusy ? "Adding…" : "Add to bag"}</button>
+            <button type="button" onClick={() => requiresProductPage ? router.push(`/product/${product.id}`) : confirmVariationAdd()} disabled={cartBusy || (!requiresProductPage && (((product.variants || []).some((variant) => getVariantOptionLabel(variant)) && !selectedSize) || (product.productColors || []).length > 0 && !selectedColor || (product.variants || []).length > 0 && !selectedVariantId || getProductOptionGroups(product).some((group, index) => group.required !== false && !selectedOptions[index])))} className="mt-2 w-full rounded-full bg-amber-300 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-black disabled:cursor-not-allowed disabled:opacity-40">{requiresProductPage ? "Choose options" : cartBusy ? "Adding…" : "Add to bag"}</button>
             <p className="mt-3 text-center text-[10px] text-white/35">Your selection will be saved with this item in your bag.</p>
           </div>
         </div>
