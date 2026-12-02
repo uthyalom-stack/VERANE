@@ -594,7 +594,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
+          <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
             <div className="flex justify-between items-center mb-8 border-b border-white/[0.06] pb-4">
               <div>
                 <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400 mb-1">
