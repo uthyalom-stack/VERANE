@@ -2648,3 +2648,121 @@ body.storefront-shell :is(main,footer,header,nav,aside,article,section) button:d
 .verane-theme-dark .verane-homepage-copy .homepage-copy-description {
   color: var(--homepage-dark-text, #ffffff) !important;
 }
+
+
+/* Homepage: keep product/content sections in normal flow and give each
+   section a distinct editorial background inscription in both themes. */
+.storefront-home {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  isolation: isolate;
+}
+.storefront-home > [data-homepage-order] {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.storefront-home [data-homepage-section] {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.storefront-home [data-homepage-section] > :not([data-homepage-overlay]):not(picture) {
+  position: relative;
+  z-index: 1;
+}
+.storefront-home [data-homepage-section]::before {
+  content: "VÉRANE";
+  position: absolute;
+  z-index: 0;
+  top: clamp(12px, 3vw, 42px);
+  right: clamp(14px, 5vw, 76px);
+  max-width: 90%;
+  color: var(--homepage-inscription, rgba(181,154,112,.10));
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: clamp(3.5rem, 13vw, 12rem);
+  font-weight: 900;
+  line-height: .78;
+  letter-spacing: -.085em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.storefront-home [data-homepage-section]::after {
+  content: "THE HOUSE  /  TWO BRANDS · ONE EXPRESSION";
+  position: absolute;
+  z-index: 0;
+  left: clamp(18px, 5vw, 72px);
+  bottom: 18px;
+  color: var(--homepage-inscription-secondary, rgba(181,154,112,.18));
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .34em;
+  pointer-events: none;
+  user-select: none;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-home {
+  --homepage-inscription: rgba(111,76,48,.105);
+  --homepage-inscription-secondary: rgba(111,76,48,.32);
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-home {
+  --homepage-inscription: rgba(210,184,143,.105);
+  --homepage-inscription-secondary: rgba(210,184,143,.28);
+}
+.storefront-home [data-homepage-section="selected-pieces"],
+.storefront-home [data-homepage-section="new-arrivals"] {
+  overflow: clip;
+}
+.storefront-home [data-homepage-section="selected-pieces"] > div:first-child,
+.storefront-home [data-homepage-section="new-arrivals"] > div:first-child {
+  position: relative;
+  z-index: 1;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.storefront-home [data-homepage-section="selected-pieces"] h2,
+.storefront-home [data-homepage-section="new-arrivals"] h2 {
+  position: static !important;
+  display: block;
+  max-width: 100%;
+  font-size: clamp(2rem, 5vw, 3.5rem) !important;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.storefront-home [data-homepage-section="selected-pieces"] .verane-product-card,
+.storefront-home [data-homepage-section="new-arrivals"] .verane-product-card {
+  position: relative;
+  z-index: 1;
+}
+.storefront-home picture:has(> img[data-homepage-section-image]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+.storefront-home picture > img[data-homepage-section-image] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 767px) {
+  .storefront-home [data-homepage-section]::before {
+    top: 16px;
+    right: 12px;
+    font-size: clamp(3.1rem, 17vw, 6rem);
+    letter-spacing: -.09em;
+  }
+  .storefront-home [data-homepage-section]::after {
+    left: 18px;
+    bottom: 12px;
+    max-width: calc(100% - 36px);
+    font-size: 7px;
+    letter-spacing: .22em;
+  }
+  .storefront-home [data-homepage-section="selected-pieces"],
+  .storefront-home [data-homepage-section="new-arrivals"] {
+    padding-top: clamp(3.5rem, 12vw, 5rem);
+    padding-bottom: clamp(3.5rem, 12vw, 5rem);
+  }
+}

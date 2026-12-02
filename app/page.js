@@ -132,7 +132,12 @@ const HOMEPAGE_LAYER_DEFAULTS = {
   secondaryButton: { x: 42, y: 78, color: "#ffffff", fontSize: 11, align: "left" },
 };
 
+const HOMEPAGE_POSITIONED_SECTIONS = new Set(["hero", "uthy", "alomziee", "collaborations", "story"]);
+
 function homepageElementStyle(section, element) {
+  // Only image-led editorial banners use free-positioned copy. Product rails,
+  // newsletter and content sections must keep headings in normal document flow.
+  if (!HOMEPAGE_POSITIONED_SECTIONS.has(section?.key)) return undefined;
   const saved = section?.copyLayout?.[element];
   const item = { ...(HOMEPAGE_LAYER_DEFAULTS[element] || {}), ...(saved && typeof saved === "object" ? saved : {}) };
   if (!Object.keys(item).length) return undefined;
@@ -241,17 +246,18 @@ async function getProducts() {
 ========================================================= */
 
 function hasSectionImage(section) {
-  return Boolean(section?.image?.trim());
+  return Boolean(section?.image?.trim() || section?.mobileImage?.trim());
 }
 
 function SectionImage({ section, className = "" }) {
-  const image = section?.image?.trim();
+  const image = section?.image?.trim() || section?.mobileImage?.trim();
   if (!image) return null;
+  const mobileImage = section?.mobileImage?.trim();
   const desktop = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, ...(section?.copyLayout?.image?.desktop || {}) };
   const mobile = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, ...(section?.copyLayout?.image?.mobile || {}) };
   const key = String(section?.key || "section").replace(/[^a-z0-9_-]/gi, "");
   const responsiveCss = `@media(max-width:767px){html:not([data-verane-editor-preview="true"]) .homepage-section-image-${key}{object-position:${mobile.x}% ${mobile.y}%!important;object-fit:${mobile.fit}!important;transform:scale(${mobile.zoom})!important;filter:brightness(${mobile.brightness}%) contrast(${mobile.contrast}%) saturate(${mobile.saturation}%) blur(${mobile.blur}px)!important;opacity:${mobile.opacity / 100}!important}html:not([data-verane-editor-preview="true"]) .homepage-overlay-${key}{opacity:${(mobile.overlayOpacity ?? 100) / 100}!important}}`;
-  return <><style>{responsiveCss}</style><img src={image} alt={section?.title || "VÉRANE"} data-homepage-image="" data-homepage-section-image={key} className={`${className} homepage-section-image-${key}`} style={{ objectPosition: `${desktop.x}% ${desktop.y}%`, objectFit: desktop.fit, transform: `scale(${desktop.zoom})`, filter: `brightness(${desktop.brightness}%) contrast(${desktop.contrast}%) saturate(${desktop.saturation}%) blur(${desktop.blur}px)`, opacity: desktop.opacity / 100 }} /></>;
+  return <><style>{responsiveCss}</style><picture className="absolute inset-0 block h-full w-full"><source media="(max-width: 767px)" srcSet={mobileImage || image} /><img src={image} alt={section?.title || "VÉRANE"} data-homepage-image="" data-homepage-section-image={key} className={`${className} homepage-section-image-${key}`} style={{ objectPosition: `${desktop.x}% ${desktop.y}%`, objectFit: desktop.fit, transform: `scale(${desktop.zoom})`, filter: `brightness(${desktop.brightness}%) contrast(${desktop.contrast}%) saturate(${desktop.saturation}%) blur(${desktop.blur}px)`, opacity: desktop.opacity / 100 }} /></picture></>;
 }
 
 /* =========================================================
