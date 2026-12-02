@@ -18,6 +18,14 @@ const DEFAULTS = {
 };
 const readLayer = (layout, key) => ({ ...DEFAULTS[key], ...(layout?.[key] || {}) });
 const getSectionId = (section) => String(section?.key || section?.id || "");
+const POSITIONED_SECTIONS = new Set(["hero", "uthy", "alomziee", "collaborations", "story"]);
+const IMAGE_GUIDES = {
+  hero: { desktop: "1920 × 1080 px", mobile: "1080 × 1440 px", ratio: "16:9 desktop · 3:4 mobile" },
+  uthy: { desktop: "1920 × 1100 px", mobile: "1080 × 1350 px", ratio: "16:9-ish desktop · 4:5 mobile" },
+  alomziee: { desktop: "1920 × 1100 px", mobile: "1080 × 1350 px", ratio: "16:9-ish desktop · 4:5 mobile" },
+  collaborations: { desktop: "1920 × 1080 px", mobile: "1080 × 1350 px", ratio: "16:9 desktop · 4:5 mobile" },
+  story: { desktop: "1920 × 1080 px", mobile: "1080 × 1350 px", ratio: "16:9 desktop · 4:5 mobile" },
+};
 
 export default function HomepageVisualEditor({ sections = [], onChange, onUploadImage, onReorder }) {
   const [sectionId, setSectionId] = useState("");
@@ -67,13 +75,18 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
 
   const section = sections.find((item) => getSectionId(item) === sectionId) || sections[0];
   const layout = section?.copyLayout || {};
-  const availableLayers = useMemo(() => LAYERS.filter(({ key }) => {
+  const canPositionCopy = POSITIONED_SECTIONS.has(sectionKey);
+  const imageGuide = IMAGE_GUIDES[sectionKey] || null;
+  const availableLayers = useMemo(() => {
+    if (!POSITIONED_SECTIONS.has(section?.key)) return [];
+    return LAYERS.filter(({ key }) => {
     if (key === "subtitle") return Boolean(section?.subtitle);
     if (key === "title") return Boolean(section?.title);
     if (key === "description") return Boolean(section?.description);
     if (key === "button") return Boolean(section?.buttonText);
     return Boolean(section?.secondaryButtonText);
-  }), [section]);
+    });
+  }, [section]);
   useEffect(() => {
     if (availableLayers.length && !availableLayers.some((item) => item.key === layerKey)) {
       setLayerKey(availableLayers[0].key);
@@ -163,7 +176,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
           <div ref={previewRef} className="relative mx-auto flex w-full items-center justify-center overflow-auto rounded-xl bg-[#080808]" style={{ height: fullscreen ? "calc(100dvh - 230px)" : "min(68vh, 680px)", minHeight: fullscreen ? 300 : 360 }}>
             <div className="relative overflow-hidden rounded-xl border border-white/15 touch-none shadow-2xl" style={{ width: design.width * previewScale, height: design.height * previewScale, flex: "0 0 auto" }}>
               <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#070707" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
-            {section.image ? <img src={section.image} alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full" style={{ objectFit: imageLayout.fit, objectPosition: `${imageLayout.x}% ${imageLayout.y}%`, transform: `scale(${imageLayout.zoom})`, filter: `brightness(${imageLayout.brightness}%) contrast(${imageLayout.contrast}%) saturate(${imageLayout.saturation}%) blur(${imageLayout.blur}px)`, opacity: imageLayout.opacity / 100 }} /> : <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(ellipse at 78% 25%,rgba(174,130,72,.38),transparent 42%),linear-gradient(125deg,#302315,#100d09)" }} />}
+            {(device === "mobile" ? (section.mobileImage || section.image) : section.image) ? <img src={device === "mobile" ? (section.mobileImage || section.image) : section.image} alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full" style={{ objectFit: imageLayout.fit, objectPosition: `${imageLayout.x}% ${imageLayout.y}%`, transform: `scale(${imageLayout.zoom})`, filter: `brightness(${imageLayout.brightness}%) contrast(${imageLayout.contrast}%) saturate(${imageLayout.saturation}%) blur(${imageLayout.blur}px)`, opacity: imageLayout.opacity / 100 }} /> : <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(ellipse at 78% 25%,rgba(174,130,72,.38),transparent 42%),linear-gradient(125deg,#302315,#100d09)" }} />}
             <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: sectionOverlay === "none" ? "none" : sectionOverlay, opacity: imageLayout.overlayOpacity / 100 }} />
             {availableLayers.map((item) => {
               const pos = readLayer(layout, item.key);
@@ -178,10 +191,18 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
             <button type="button" onClick={() => moveSection(-1)} className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-neutral-300">Move section up</button>
             <button type="button" onClick={() => moveSection(1)} className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-neutral-300">Move section down</button>
           </div>
-          <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-black/40 p-3">
-            <p className="text-xs font-semibold text-neutral-300">Background image · {device}</p>
-            <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-white/15 px-3 py-3 text-xs text-neutral-300">Replace image
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(section.id || section.key, "image", file); event.target.value = ""; }} />
+          {imageGuide ? <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-black/40 p-3">
+            <div>
+              <p className="text-xs font-semibold text-neutral-200">Background image specifications</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">Prepare a separate image for each screen size. The storefront will automatically use the matching file; it will not stretch a desktop image into the mobile layout.</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-lg bg-white/[0.04] p-2"><span className="block text-neutral-500">Desktop</span><strong className="mt-1 block text-neutral-200">{imageGuide.desktop}</strong></div>
+                <div className="rounded-lg bg-white/[0.04] p-2"><span className="block text-neutral-500">Mobile</span><strong className="mt-1 block text-neutral-200">{imageGuide.mobile}</strong></div>
+              </div>
+              <p className="mt-2 text-[10px] text-neutral-500">Recommended proportions: {imageGuide.ratio}. Current upload target: {device === "desktop" ? "Desktop image" : "Mobile image"}.</p>
+            </div>
+            <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-white/15 px-3 py-3 text-xs text-neutral-300">Upload {device} image
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(section.id || section.key, device === "mobile" ? "mobileImage" : "image", file); event.target.value = ""; }} />
             </label>
             <label className="block text-xs text-neutral-400">Image horizontal position · {imageLayout.x}%<input type="range" min="0" max="100" value={imageLayout.x} onChange={(event) => updateImage({ x: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
             <label className="block text-xs text-neutral-400">Image vertical position · {imageLayout.y}%<input type="range" min="0" max="100" value={imageLayout.y} onChange={(event) => updateImage({ y: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
@@ -195,8 +216,8 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
               ["blur", "Blur", 0, 12, "px"],
               ["overlayOpacity", "Overlay strength", 0, 100, "%"],
             ].map(([key, label, min, max, unit]) => <label key={key} className="block text-xs text-neutral-400">{label} · {imageLayout[key]}{unit}<input type="range" min={min} max={max} value={imageLayout[key]} onChange={(event) => updateImage({ [key]: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>)}
-          </div>
-          {availableLayers.length > 0 && <div className="mt-3 grid gap-3 rounded-xl border border-white/10 bg-black/40 p-3 sm:grid-cols-2">
+          </div> : <div className="mt-3 rounded-xl border border-white/10 bg-black/40 p-3 text-xs leading-relaxed text-neutral-500">This section does not use a full-width background image. Its content and product imagery stay in their normal layout, so headings cannot overlap the product cards.</div>}
+          {availableLayers.length > 0 && canPositionCopy && <div className="mt-3 grid gap-3 rounded-xl border border-white/10 bg-black/40 p-3 sm:grid-cols-2">
             <label className="text-xs text-neutral-400">Horizontal · {selected.x}%
               <input type="range" min="0" max="100" value={selected.x} onChange={(event) => updateLayer(layerKey, { x: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" />
             </label>
