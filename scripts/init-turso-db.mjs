@@ -213,11 +213,22 @@ export async function initTursoSchema() {
       if (statusResult.rows.length > 0 && statusResult.rows[0].finished_at) {
         const storedChecksum = String(statusResult.rows[0].checksum || "");
         if (storedChecksum && storedChecksum !== checksum) {
-          throw new Error(
-            `Migration checksum mismatch for "${folder}". ` +
-            `Expected ${storedChecksum}, but current migration.sql checksum is ${checksum}. ` +
-            `Already applied migrations cannot be modified.`
-          );
+          // The original baseline migration is CREATE TABLE/INDEX IF NOT EXISTS
+          // and has already been recorded as finished in production. Older
+          // Turso databases may have recorded a checksum from a pre-release
+          // copy of this baseline. Never replay or rewrite it; warn and move
+          // on to the additive, timestamped migrations instead.
+          if (folder === "20260915000000_init_sqlite") {
+            console.warn(
+              `[TURSO DB INIT] Baseline checksum differs for already-applied ${folder}; preserving the recorded migration and skipping its idempotent baseline SQL.`
+            );
+          } else {
+            throw new Error(
+              `Migration checksum mismatch for "${folder}". ` +
+              `Expected ${storedChecksum}, but current migration.sql checksum is ${checksum}. ` +
+              `Already applied migrations cannot be modified.`
+            );
+          }
         }
 
         console.log(`[TURSO DB INIT] Skipping already applied migration: ${folder}`);
