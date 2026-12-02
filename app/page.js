@@ -376,7 +376,7 @@ export default async function HomePage() {
               className="absolute inset-0 w-full h-full object-cover"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#070707] homepage-overlay-hero" style={{ opacity: (hero?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
+            <div data-homepage-overlay className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#070707] homepage-overlay-hero" style={{ opacity: (hero?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
             <div data-homepage-overlay className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent homepage-overlay-hero" style={{ opacity: (hero?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
           </div>
 
@@ -789,7 +789,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 bg-neutral-950" />
           )}
 
-          <div className="absolute inset-0 bg-black/75" />
+          <div data-homepage-overlay className="absolute inset-0 bg-black/75" />
 
           <div className="verane-homepage-copy z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
 
