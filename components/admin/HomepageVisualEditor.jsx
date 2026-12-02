@@ -148,7 +148,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onReorde
             </div>
           </div>
           <div ref={hostRef} className="min-h-0 flex-1 overflow-auto p-2 sm:p-4">
-            <div className="mx-auto origin-top-left" style={{ width: viewportWidth * scale, minHeight: 1100 * scale }}>
+            <div className="mx-auto origin-top-left" style={{ width: viewportWidth * scale, height: (device === "desktop" ? 2600 : 3200) * scale }}>
               <iframe
                 key={device}
                 ref={frameRef}
