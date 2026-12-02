@@ -1303,7 +1303,10 @@ export default function CheckoutPage() {
                   const image = images.length > 0 ? images[0] : null;
                   const quantity = Number(item.qty || 0);
                   const price = Number(item.price || 0);
-                  const variation = [item.selectedColor, item.selectedSize].filter(Boolean).join(" / ");
+                  const customOptions = item.selectedOptions && typeof item.selectedOptions === "object"
+                    ? Object.entries(item.selectedOptions).map(([name, value]) => `${name}: ${value}`).join(" / ")
+                    : "";
+                  const variation = [item.selectedColor, item.selectedSize, customOptions].filter(Boolean).join(" / ");
 
                   return (
                     <div
