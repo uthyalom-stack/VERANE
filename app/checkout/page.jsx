@@ -10,6 +10,8 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
   const [discountNotice, setDiscountNotice] = useState("");
+  const [appliedDiscount, setAppliedDiscount] = useState(null);
+  const [discountBusy, setDiscountBusy] = useState(false);
   const [cart, setCart] = useState({ items: [], total: 0 });
   const [loaded, setLoaded] = useState(false);
 
@@ -544,7 +546,22 @@ export default function CheckoutPage() {
       ? Number(selectedCourier.rate_card_amount ?? selectedCourier.total ?? 0)
       : 0;
 
-  const grandTotal = cart.total + currentShippingFee;
+  const discountAmount = Number(appliedDiscount?.amount || 0);
+  const grandTotal = Math.max(0, cart.total - discountAmount) + currentShippingFee;
+
+  async function applyDiscountCode() {
+    if (!discountCode.trim()) { setDiscountNotice("Enter a discount code first."); setAppliedDiscount(null); return; }
+    setDiscountBusy(true);
+    setDiscountNotice("");
+    try {
+      const response = await fetch("/api/checkout/discount", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart.items, discountCode: discountCode.trim().toUpperCase() }) });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "This code could not be applied.");
+      setAppliedDiscount(data.discount);
+      setDiscountNotice("Discount applied. The amount will be rechecked securely before payment.");
+    } catch (error) { setAppliedDiscount(null); setDiscountNotice(error.message || "Unable to apply discount."); }
+    finally { setDiscountBusy(false); }
+  }
 
   const placeOrder = async () => {
     if (!form.firstName || !form.email || !form.phone) {
@@ -1319,14 +1336,20 @@ export default function CheckoutPage() {
               <div className="mt-6 border-t border-white/10 pt-5">
                 <label htmlFor="checkout-discount-code" className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-neutral-400">Discount code</label>
                 <div className="flex gap-2">
-                  <input id="checkout-discount-code" value={discountCode} onChange={(event) => { setDiscountCode(event.target.value.toUpperCase()); setDiscountNotice(""); }} placeholder="Enter code" autoComplete="off" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black px-3 py-3 text-xs text-white outline-none focus:border-amber-400/50" />
-                  <button type="button" onClick={() => setDiscountNotice(discountCode.trim() ? "Code will be validated against eligible products when payment is prepared." : "Enter a discount code first.")} className="rounded-xl border border-amber-400/30 px-4 text-[10px] font-bold uppercase text-amber-300">Apply</button>
+                  <input id="checkout-discount-code" value={discountCode} onChange={(event) => { setDiscountCode(event.target.value.toUpperCase()); setDiscountNotice(""); setAppliedDiscount(null); }} placeholder="Enter code" autoComplete="off" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black px-3 py-3 text-xs text-white outline-none focus:border-amber-400/50" />
+                  <button type="button" onClick={applyDiscountCode} disabled={discountBusy} className="rounded-xl border border-amber-400/30 px-4 text-[10px] font-bold uppercase text-amber-300 disabled:opacity-50">{discountBusy ? "Checking…" : "Apply"}</button>
                 </div>
                 {discountNotice && <p className="mt-2 text-[10px] leading-5 text-neutral-400">{discountNotice}</p>}
                 <p className="mt-2 text-[10px] leading-5 text-neutral-500">Brand codes apply only to that brand. Collaboration codes apply only to collaboration products. Final eligibility and discount amount are verified securely at checkout.</p>
               </div>
               {/* FINANCIAL BREAKDOWN */}
               <div className="border-t border-white/10 mt-6 pt-5 space-y-3 text-sm font-light">
+                {appliedDiscount && (
+                  <div className="flex justify-between text-emerald-300">
+                    <span>Discount ({appliedDiscount.code})</span>
+                    <span>−₦{discountAmount.toLocaleString("en-NG")}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-neutral-300">
                   <span>Bag Subtotal</span>
                   <span className="font-semibold text-white">₦{cart.total.toLocaleString()}</span>
