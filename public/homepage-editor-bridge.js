@@ -1,6 +1,7 @@
 (function () {
   const params = new URLSearchParams(window.location.search);
   if (params.get("homepageEditorPreview") !== "1") return;
+  window.__VERANE_HOMEPAGE_EDITOR_BRIDGE__ = true;
 
     let state = { sections: [], selectedSection: "hero", selectedLayer: "title", device: "desktop" };
     let active = null;
