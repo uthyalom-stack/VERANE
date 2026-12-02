@@ -27,7 +27,7 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
   const [previewScale, setPreviewScale] = useState(1);
   const dragRef = useRef(null);
 
-  const sectionKey = getSectionId(section);
+  const sectionKey = sectionId || getSectionId(sections[0]);
   const design = useMemo(() => {
     const mobile = device === "mobile";
     const height = mobile
