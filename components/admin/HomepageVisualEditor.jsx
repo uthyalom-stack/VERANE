@@ -19,6 +19,7 @@ const DEFAULTS = {
 };
 const IMAGE_DEFAULTS = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, overlayOpacity: 100 };
 const getId = (section) => String(section?.key || section?.id || "");
+const getUpdateId = (section) => String(section?.id || section?.key || "");
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
 export default function HomepageVisualEditor({ sections = [], onChange, onSave, saving = false }) {
@@ -101,7 +102,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
         if (data.layerKey === "image") {
           const current = target.copyLayout || {};
           const images = current.image || {};
-          onChange(getId(target), "copyLayout", {
+          onChange(getUpdateId(target), "copyLayout", {
             ...current,
             image: {
               ...images,
@@ -111,7 +112,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
         } else {
           const current = target.copyLayout || {};
           const base = { ...(DEFAULTS[data.layerKey] || {}), ...(current[data.layerKey] || {}) };
-          onChange(getId(target), "copyLayout", {
+          onChange(getUpdateId(target), "copyLayout", {
             ...current,
             [data.layerKey]: { ...base, x: data.x, y: data.y },
           });
@@ -123,14 +124,14 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
   }, [sections, onChange, device, sendState]);
 
   function updateLayer(key, patch) {
-    onChange(getId(section), "copyLayout", {
+    onChange(getUpdateId(section), "copyLayout", {
       ...(section.copyLayout || {}),
       [key]: { ...(DEFAULTS[key] || {}), ...(section.copyLayout?.[key] || {}), ...patch },
     });
   }
   function updateImage(patch) {
     const current = section.copyLayout || {};
-    onChange(getId(section), "copyLayout", {
+    onChange(getUpdateId(section), "copyLayout", {
       ...current,
       image: {
         ...(current.image || {}),
