@@ -138,15 +138,15 @@ function homepageElementStyle(section, element) {
   const item = { ...(HOMEPAGE_LAYER_DEFAULTS[element] || {}), ...(saved && typeof saved === "object" ? saved : {}) };
   if (!Object.keys(item).length) return undefined;
   const style = {
-    position: "absolute",
-    left: `${Math.max(0, Math.min(100, Number(item.x) || 0))}%`,
-    top: `${Math.max(0, Math.min(100, Number(item.y) || 0))}%`,
-    transform: "translate(-8%, -20%)",
-    zIndex: 10,
     textAlign: ["left", "center", "right"].includes(item.align) ? item.align : "left",
+    fontWeight: ["300", "400", "500", "600", "700", "800"].includes(String(item.fontWeight)) ? String(item.fontWeight) : undefined,
   };
   if (/^#[0-9a-fA-F]{6}$/.test(item.color || "")) style.color = item.color;
-  if (Number.isFinite(Number(item.fontSize))) style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
+  if (Number.isFinite(Number(item.fontSize))) style.fontSize = `${Math.max(8, Math.min(144, Number(item.fontSize)))}px`;
+  if (element === "button" || element === "secondaryButton") {
+    if (item.backgroundColor === "transparent" || /^#[0-9a-fA-F]{6}$/.test(item.backgroundColor || "")) style.backgroundColor = item.backgroundColor;
+    if (Number.isFinite(Number(item.borderRadius))) style.borderRadius = `${Math.max(0, Math.min(999, Number(item.borderRadius)))}px`;
+  }
   return style;
 }
 
