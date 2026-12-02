@@ -163,10 +163,7 @@ export default function DiscountsPage() {
         throw new Error(data.error || "Unable to create discount.");
       }
 
-      setDiscounts((current) => editingId
-        ? current.map((item) => item.id === editingId ? { ...item, ...data.discount, active: Boolean(data.discount.enabled && (!data.discount.startsAt || new Date(data.discount.startsAt) <= new Date()) && (!data.discount.endsAt || new Date(data.discount.endsAt) >= new Date())) } : item)
-        : [data.discount, ...current]
-      );
+      await loadDiscounts();
 
       setEditingId(null);
       setForm(EMPTY_FORM);
