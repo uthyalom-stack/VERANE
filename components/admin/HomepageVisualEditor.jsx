@@ -11,7 +11,7 @@ const LAYERS = [
 ];
 const DEFAULTS = {
   subtitle: { x: 8, y: 18, color: "#d0bd9d", fontSize: 12, align: "left" },
-  title: { x: 8, y: 34, color: "#ffffff", fontSize: 34, align: "left" },
+  title: { x: 8, y: 34, color: "#ffffff", fontSize: 72, align: "left" },
   description: { x: 8, y: 57, color: "#dedbd5", fontSize: 14, align: "left" },
   button: { x: 8, y: 78, color: "#111111", fontSize: 11, align: "left" },
   secondaryButton: { x: 42, y: 78, color: "#ffffff", fontSize: 11, align: "left" },
@@ -132,7 +132,7 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
               const pos = readLayer(layout, item.key);
               const active = layerKey === item.key;
               const isButton = item.key === "button" || item.key === "secondaryButton";
-              return <button key={item.key} type="button" onPointerDown={(event) => { event.preventDefault(); setLayerKey(item.key); dragRef.current = item.key; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerUp={() => { dragRef.current = null; }} className={`absolute max-w-[82%] cursor-move touch-none break-words ${active ? "z-20 outline outline-1 outline-dashed outline-amber-300 outline-offset-4" : "z-10"}`} style={{ left: `${pos.x}%`, top: `${pos.y}%`, transform: "translate(-8%, -20%)", color: pos.color, fontSize: `${pos.fontSize}px`, textAlign: pos.align, fontWeight: item.key === "title" ? 500 : 400, lineHeight: item.key === "title" ? 1.05 : 1.4, background: item.key === "button" ? "#d0bd9d" : item.key === "secondaryButton" ? "rgba(0,0,0,.35)" : "transparent", border: isButton ? "1px solid rgba(255,255,255,.45)" : "none", borderRadius: isButton ? 999 : 0, padding: isButton ? "14px 32px" : 0 }}>{layerText(item.key) || item.sample}</button>;
+              return <button key={item.key} type="button" onPointerDown={(event) => { event.preventDefault(); setLayerKey(item.key); dragRef.current = item.key; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerUp={() => { dragRef.current = null; }} className={`absolute max-w-[82%] cursor-move touch-none break-words ${active ? "z-20 outline outline-1 outline-dashed outline-amber-300 outline-offset-4" : "z-10"}`} style={{ left: `${pos.x}%`, top: `${pos.y}%`, transform: "translate(-8%, -20%)", color: pos.color, fontSize: `${pos.fontSize}px`, textAlign: pos.align, fontWeight: item.key === "title" ? 500 : 400, lineHeight: item.key === "title" ? 1.05 : 1.4, background: item.key === "button" ? (["hero", "collaborations"].includes(section.key) ? "#fbbf24" : ["uthy", "alomziee"].includes(section.key) ? "#ffffff" : "rgba(255,255,255,.08)") : item.key === "secondaryButton" ? "rgba(0,0,0,.35)" : "transparent", border: isButton ? "1px solid rgba(255,255,255,.45)" : "none", borderRadius: isButton ? 999 : 0, padding: isButton ? "14px 32px" : 0 }}>{layerText(item.key) || item.sample}</button>;
             })}
               </div>
             </div>
