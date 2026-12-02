@@ -37,6 +37,10 @@ function formatDate(value) {
 }
 
 function getDiscountStatus(discount) {
+  if (!discount.enabled) {
+    return { label: "Disabled", className: "bg-white/5 text-neutral-500 border-white/10" };
+  }
+
   if (discount.expired) {
     return {
       label: "Expired",
