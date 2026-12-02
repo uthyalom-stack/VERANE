@@ -1,6 +1,18 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+function parseOptionGroups(value) {
+  try {
+    const groups = typeof value === "string" ? JSON.parse(value || "[]") : value;
+    if (!Array.isArray(groups)) return [];
+    return groups.slice(0, 12).map((group) => ({
+      name: String(group?.name || "").trim(),
+      required: group?.required !== false,
+      options: [...new Set((Array.isArray(group?.options) ? group.options : []).map((option) => String(option || "").trim()).filter(Boolean))].slice(0, 30),
+    })).filter((group) => group.name && group.options.length);
+  } catch { return []; }
+}
+
 function extractPrimaryImage(images) {
   if (!images) return "";
 
@@ -177,6 +189,7 @@ export async function GET(request) {
         collection: product.collection,
         productColors: publicColors,
         variants: publicVariants,
+        optionGroups: parseOptionGroups(product.optionGroups),
       };
     });
 
