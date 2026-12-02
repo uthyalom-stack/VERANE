@@ -153,15 +153,23 @@ export async function GET() {
 
     // Reads must not mutate persistent state. Missing defaults are created
     // only when an authenticated Super Admin explicitly saves the editor.
-    const sections = await prisma.homepageSection.findMany({
-      orderBy: { sortOrder: "asc" },
-    });
+    const [sections, layoutSetting] = await Promise.all([
+      prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } }),
+      prisma.siteSetting.findUnique({ where: { key: "homepage-copy-layout" } }),
+    ]);
+    let savedLayout = {};
+    try { savedLayout = JSON.parse(layoutSetting?.value || "{}"); } catch { savedLayout = {}; }
+    const sourceSections = sections.length
+      ? sections
+      : DEFAULT_SECTIONS.map((section) => ({ ...section, enabled: true }));
+    const hydratedSections = sourceSections.map((section) => ({
+      ...section,
+      copyLayout: savedLayout[section.key] || {},
+    }));
 
     return NextResponse.json({
       success: true,
-      sections: sections.length
-        ? sections
-        : DEFAULT_SECTIONS.map((section) => ({ ...section, enabled: true })),
+      sections: hydratedSections,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("GET HOMEPAGE ERROR:", error);
@@ -286,6 +294,34 @@ export async function PUT(request) {
 
       updatedSections.push(updated);
     }
+
+    // Keep per-element visual layout in one compact setting record. This avoids
+    // a schema migration and prevents one database write per text element.
+    const copyLayout = {};
+    for (const section of body.sections) {
+      if (!section?.key) continue;
+      const source = section.copyLayout && typeof section.copyLayout === "object" ? section.copyLayout : {};
+      const clean = {};
+      for (const element of ["subtitle", "title", "description", "button", "secondaryButton"]) {
+        const value = source[element];
+        if (!value || typeof value !== "object") continue;
+        const color = /^#[0-9a-fA-F]{6}$/.test(value.color || "") ? value.color : "#ffffff";
+        const align = ["left", "center", "right"].includes(value.align) ? value.align : "left";
+        clean[element] = {
+          x: Number.isFinite(Number(value.x)) ? Math.max(0, Math.min(100, Number(value.x))) : 8,
+          y: Number.isFinite(Number(value.y)) ? Math.max(0, Math.min(100, Number(value.y))) : 20,
+          color,
+          fontSize: Number.isFinite(Number(value.fontSize)) ? Math.max(8, Math.min(96, Number(value.fontSize))) : 16,
+          align,
+        };
+      }
+      copyLayout[section.key] = clean;
+    }
+    await prisma.siteSetting.upsert({
+      where: { key: "homepage-copy-layout" },
+      update: { value: JSON.stringify(copyLayout) },
+      create: { key: "homepage-copy-layout", value: JSON.stringify(copyLayout) },
+    });
 
     return NextResponse.json({
       success: true,
