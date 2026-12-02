@@ -198,6 +198,10 @@ async function getProducts() {
       orderBy: {
         createdAt: "desc",
       },
+      include: {
+        variants: { include: { color: true }, orderBy: { createdAt: "asc" } },
+        productColors: { orderBy: { createdAt: "asc" } },
+      },
     });
 
     return products;
