@@ -3,7 +3,6 @@ import prisma from "@/lib/prisma";
 import SiteFooter from "@/components/SiteFooter";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 import { getSeasonalPreset } from "@/lib/seasonal-themes";
-import HomepageEditorBridge from "@/components/storefront/HomepageEditorBridge";
 
 export const dynamic = "force-dynamic";
 
@@ -361,7 +360,7 @@ export default async function HomePage() {
 
   return (
     <main className="storefront-home flex flex-col bg-[#070707] text-[#f5f5f5] overflow-hidden">
-      <HomepageEditorBridge />
+      <script src="/homepage-editor-bridge.js" defer />
 
       {/* =====================================================
           HERO
