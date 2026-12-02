@@ -66,6 +66,7 @@ model Product {
   preOrderEnabled        Boolean                @default(false)
   sizeType               String?
   sizeGuideImage         String?
+  optionGroups           String?
   weight                 Float?
   packageLength          Float?                 @default(15)
   packageWidth           Float?                 @default(15)
@@ -228,6 +229,7 @@ model OrderItem {
   selectedColor      String?
   selectedColorHex   String?
   selectedSize       String?
+  selectedOptions    String?
   variantId          String?
   collaborationProductId String?
   collaborationVariantId String?
