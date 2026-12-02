@@ -2766,3 +2766,46 @@ body.storefront-shell[data-store-theme="dark"] .storefront-home {
     padding-bottom: clamp(3.5rem, 12vw, 5rem);
   }
 }
+
+
+/* VÉRANE storefront theme completion: ensure legacy dark-only catalogue
+   surfaces and header utility colours resolve through the active palette. */
+body.storefront-shell .storefront-catalog {
+  color: var(--vf-text) !important;
+  background: transparent !important;
+}
+body.storefront-shell .storefront-catalog > section:first-child {
+  color: var(--vf-text) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb,var(--vf-accent) 13%,transparent),transparent 68%),
+    linear-gradient(180deg,var(--vf-surface),var(--vf-bg-raised)) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell .storefront-catalog > section:first-child :is(h1,p,span) {
+  color: inherit;
+}
+body.storefront-shell .storefront-catalog :is(input,select) {
+  color: var(--vf-text) !important;
+  background-color: var(--vf-surface) !important;
+  border-color: var(--vf-border) !important;
+}
+body.storefront-shell .storefront-catalog button:not([class*="bg-amber-"]) {
+  border-color: var(--vf-border);
+}
+body.storefront-shell .verane-site-header nav a,
+body.storefront-shell .verane-site-header > div a[aria-label],
+body.storefront-shell .verane-site-header > div button[aria-label] {
+  color: var(--vf-text-soft) !important;
+}
+body.storefront-shell .verane-site-header nav a[aria-current="page"],
+body.storefront-shell .verane-site-header nav a:hover,
+body.storefront-shell .verane-site-header > div a[aria-label]:hover,
+body.storefront-shell .verane-site-header > div button[aria-label]:hover {
+  color: var(--vf-text) !important;
+}
+body.storefront-shell[data-store-theme="light"] .verane-site-header {
+  background: color-mix(in srgb,#fffdf8 94%,transparent) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .verane-site-header {
+  background: color-mix(in srgb,#242019 94%,transparent) !important;
+}
