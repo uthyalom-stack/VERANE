@@ -2872,3 +2872,58 @@ body.storefront-shell[data-store-theme="dark"] .storefront-home [data-homepage-s
     bottom: 4px;
   }
 }
+
+
+/* Mobile menu must sit in the viewport above page content and remain scrollable. */
+body.storefront-shell .verane-site-header .verane-mobile-drawer {
+  position: fixed !important;
+  top: 70px !important;
+  bottom: 68px !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 60 !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 24px 60px rgba(0,0,0,.28) !important;
+  pointer-events: auto !important;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  body.storefront-shell .verane-site-header .verane-mobile-drawer { top: 76px !important; }
+}
+@media (min-width: 1024px) {
+  body.storefront-shell .verane-site-header .verane-mobile-drawer { display: none !important; }
+}
+body.storefront-shell .verane-site-header .verane-menu-toggle {
+  position: relative !important;
+  z-index: 65 !important;
+  pointer-events: auto !important;
+}
+
+/* Light mode must use dark, high-contrast typography on pale content sections.
+   Image-led hero/brand banners keep their white overlay copy. */
+body.storefront-shell[data-store-theme="light"] .verane-homepage-copy .homepage-copy-title,
+body.storefront-shell[data-store-theme="light"] .verane-homepage-copy .homepage-copy-description {
+  color: #40372f !important;
+  text-shadow: none !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="selected-pieces"],
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="new-arrivals"],
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="outfit-builder"],
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="newsletter"] {
+  color: #40372f !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="selected-pieces"] :is(h1,h2,h3,p,span,small),
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="new-arrivals"] :is(h1,h2,h3,p,span,small),
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="outfit-builder"] :is(h1,h2,h3,p,span,small),
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="newsletter"] :is(h1,h2,h3,p,span,small) {
+  color: #40372f !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="selected-pieces"] :is(a,button),
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="new-arrivals"] :is(a,button),
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="outfit-builder"] :is(a,button),
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="newsletter"] :is(a,button) {
+  color: #40372f;
+}

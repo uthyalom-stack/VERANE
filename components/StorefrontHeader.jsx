@@ -334,6 +334,8 @@ function StorefrontHeaderInner() {
               <button
                 type="button"
                 onClick={() => setMenuOpen((current) => !current)}
+                data-mobile-menu-toggle
+                aria-haspopup="true"
                 className="verane-menu-toggle"
                 aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-controls="verane-mobile-menu"
@@ -628,7 +630,7 @@ function StorefrontHeaderInner() {
           ===================================================== */}
 
           {menuOpen && (
-            <div id="verane-mobile-menu" className="verane-mobile-drawer lg:hidden border-t py-6 max-h-[calc(100vh-80px)] overflow-y-auto" role="region" aria-label="Mobile navigation">
+            <div id="verane-mobile-menu" className="verane-mobile-drawer fixed left-0 right-0 top-[70px] sm:top-[76px] bottom-[68px] z-[60] lg:hidden border-t py-6 overflow-y-auto overscroll-contain shadow-2xl" role="region" aria-label="Mobile navigation">
               <div className="space-y-6 px-2">
 
                 {/* DISCOVER */}

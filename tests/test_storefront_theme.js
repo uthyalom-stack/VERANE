@@ -77,3 +77,13 @@ assert.equal(body.dataset.storeTheme, "dark");
 assert.equal(button.dataset.theme, "dark");
 
 console.log("✓ Native storefront theme toggle, accessibility state and storage sync passed.");
+
+
+const css = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const header = fs.readFileSync(new URL("../components/StorefrontHeader.jsx", import.meta.url), "utf8");
+assert.match(header, /data-mobile-menu-toggle/);
+assert.match(header, /fixed left-0 right-0 top-\[70px\] sm:top-\[76px\] bottom-\[68px\]/);
+assert.match(css, /verane-mobile-drawer[\s\S]*?pointer-events: auto !important/);
+assert.match(css, /homepage-copy-title/);
+assert.match(css, /color: #40372f !important/);
+console.log("✓ Mobile drawer viewport positioning and light-mode copy contrast passed.");
