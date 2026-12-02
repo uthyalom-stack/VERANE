@@ -368,7 +368,7 @@ export default async function HomePage() {
 
               <div className="flex items-center gap-3 mb-6">
                 <span className="h-px w-8 bg-amber-400" />
-                <p className="text-[10px] font-bold tracking-couture uppercase text-amber-400">
+                <p className="text-[10px] font-bold tracking-couture uppercase text-amber-400" style={homepageElementStyle(hero, "subtitle")}>
                   {hero?.subtitle || "VÉRANE ATELIER"}
                 </p>
               </div>
@@ -787,8 +787,8 @@ export default async function HomePage() {
             </h2>
 
             {story.description && (
-              <p className="text-neutral-300 font-light mt-6 leading-relaxed">
-                {story.description}
+              <p className="text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(story, "description")}>
+                {story.description
               </p>
             )}
 
