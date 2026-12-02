@@ -681,6 +681,11 @@ export default function EditProductPage() {
       }
     }
 
+    for (let index = 0; index < (form.optionGroups || []).length; index++) {
+      const group = form.optionGroups[index];
+      if (!String(group.name || "").trim()) return "Name option group " + (index + 1) + ".";
+      if (!Array.isArray(group.options) || !group.options.length) return "Add at least one choice to " + group.name + ".";
+    }
     if (
       form.outfitCompatible &&
       form.outfitLayer === "none"
