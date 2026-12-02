@@ -353,7 +353,7 @@ function StorefrontHeaderInner() {
               <Link
                 href="/"
                 className={`text-[10px] uppercase tracking-[0.2em] font-semibold transition ${
-                  isHomeActive() ? "text-white" : "text-neutral-400 hover:text-white"
+                  isHomeActive() ? "text-amber-300 border-b border-amber-300 pb-2" : "text-neutral-400 hover:text-amber-200"
                 }`}
               >
                 Home
@@ -362,7 +362,7 @@ function StorefrontHeaderInner() {
               <Link
                 href="/catalog"
                 className={`text-[10px] uppercase tracking-[0.2em] font-semibold transition ${
-                  isShopActive() ? "text-white" : "text-neutral-400 hover:text-white"
+                  isShopActive() ? "text-amber-300 border-b border-amber-300 pb-2" : "text-neutral-400 hover:text-amber-200"
                 }`}
               >
                 Shop
@@ -371,7 +371,7 @@ function StorefrontHeaderInner() {
               <Link
                 href="/storefront/UTHY_LUXURY"
                 className={`text-[10px] uppercase tracking-[0.2em] font-semibold transition ${
-                  isUthyActive() ? "text-white" : "text-neutral-400 hover:text-white"
+                  isUthyActive() ? "text-amber-300 border-b border-amber-300 pb-2" : "text-neutral-400 hover:text-amber-200"
                 }`}
               >
                 {settings.uthyName || "UTHY Luxury"}
@@ -380,7 +380,7 @@ function StorefrontHeaderInner() {
               <Link
                 href="/storefront/ALOMZIEE_FOOTIES"
                 className={`text-[10px] uppercase tracking-[0.2em] font-semibold transition ${
-                  isAlomzieeActive() ? "text-white" : "text-neutral-400 hover:text-white"
+                  isAlomzieeActive() ? "text-amber-300 border-b border-amber-300 pb-2" : "text-neutral-400 hover:text-amber-200"
                 }`}
               >
                 {settings.alomzieeName || "Alomziee Footies"}
@@ -389,7 +389,7 @@ function StorefrontHeaderInner() {
               <Link
                 href="/outfit-builder"
                 className={`text-[10px] uppercase tracking-[0.2em] font-semibold transition ${
-                  isOutfitActive() ? "text-white" : "text-neutral-400 hover:text-white"
+                  isOutfitActive() ? "text-amber-300 border-b border-amber-300 pb-2" : "text-neutral-400 hover:text-amber-200"
                 }`}
               >
                 Outfit Builder
@@ -628,7 +628,7 @@ function StorefrontHeaderInner() {
           ===================================================== */}
 
           {menuOpen && (
-            <div id="verane-mobile-menu" className="verane-mobile-drawer lg:hidden border-t py-6 max-h-[calc(100vh-80px)] overflow-y-auto" role="region" aria-label="Mobile navigation">
+            <div id="verane-mobile-menu" className="verane-mobile-drawer fixed inset-x-0 top-[70px] bottom-[76px] z-[70] lg:hidden overflow-y-auto overscroll-contain border-t py-6 bg-[#10100f] shadow-2xl sm:top-[76px]" role="region" aria-label="Mobile navigation">
               <div className="space-y-6 px-2">
 
                 {/* DISCOVER */}
@@ -837,7 +837,7 @@ function StorefrontHeaderInner() {
             href="/"
             onClick={closeMenu}
             className={`flex flex-col items-center justify-center py-1 px-1 w-full text-center transition ${
-              isHomeActive() ? "text-amber-400" : "text-neutral-400 hover:text-white"
+              isHomeActive() ? "text-amber-200 bg-amber-400/15 ring-1 ring-amber-300/30 rounded-xl" : "text-neutral-400 hover:text-amber-200 hover:bg-white/5 rounded-xl"
             }`}
           >
             <svg className="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -851,7 +851,7 @@ function StorefrontHeaderInner() {
             href="/catalog"
             onClick={closeMenu}
             className={`flex flex-col items-center justify-center py-1 px-1 w-full text-center transition ${
-              isShopActive() ? "text-amber-400" : "text-neutral-400 hover:text-white"
+              isShopActive() ? "text-amber-200 bg-amber-400/15 ring-1 ring-amber-300/30 rounded-xl" : "text-neutral-400 hover:text-amber-200 hover:bg-white/5 rounded-xl"
             }`}
           >
             <svg className="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -865,7 +865,7 @@ function StorefrontHeaderInner() {
             href="/outfit-builder"
             onClick={closeMenu}
             className={`flex flex-col items-center justify-center py-1 px-1 w-full text-center transition ${
-              isOutfitActive() ? "text-amber-400" : "text-neutral-400 hover:text-white"
+              isOutfitActive() ? "text-amber-200 bg-amber-400/15 ring-1 ring-amber-300/30 rounded-xl" : "text-neutral-400 hover:text-amber-200 hover:bg-white/5 rounded-xl"
             }`}
           >
             <div className="relative mb-0.5">
@@ -884,7 +884,7 @@ function StorefrontHeaderInner() {
             href="/storefront/ALOMZIEE_FOOTIES"
             onClick={closeMenu}
             className={`flex flex-col items-center justify-center py-1 px-1 w-full text-center transition ${
-              isAlomzieeActive() ? "text-amber-400" : "text-neutral-400 hover:text-white"
+              isAlomzieeActive() ? "text-amber-200 bg-amber-400/15 ring-1 ring-amber-300/30 rounded-xl" : "text-neutral-400 hover:text-amber-200 hover:bg-white/5 rounded-xl"
             }`}
           >
             {settings.alomzieeLogo ? (
@@ -906,7 +906,7 @@ function StorefrontHeaderInner() {
             href="/storefront/UTHY_LUXURY"
             onClick={closeMenu}
             className={`flex flex-col items-center justify-center py-1 px-1 w-full text-center transition ${
-              isUthyActive() ? "text-amber-400" : "text-neutral-400 hover:text-white"
+              isUthyActive() ? "text-amber-200 bg-amber-400/15 ring-1 ring-amber-300/30 rounded-xl" : "text-neutral-400 hover:text-amber-200 hover:bg-white/5 rounded-xl"
             }`}
           >
             {settings.uthyLogo ? (
@@ -928,7 +928,7 @@ function StorefrontHeaderInner() {
             href="/account"
             onClick={closeMenu}
             className={`flex flex-col items-center justify-center py-1 px-1 w-full text-center transition relative ${
-              isAccountActive() ? "text-amber-400" : "text-neutral-400 hover:text-white"
+              isAccountActive() ? "text-amber-200 bg-amber-400/15 ring-1 ring-amber-300/30 rounded-xl" : "text-neutral-400 hover:text-amber-200 hover:bg-white/5 rounded-xl"
             }`}
           >
             <div className="relative mb-0.5">
