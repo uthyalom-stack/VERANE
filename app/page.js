@@ -560,7 +560,7 @@ export default async function HomePage() {
 
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
 
-            <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
+            <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
 
                 {alomziee.subtitle && (
@@ -642,7 +642,7 @@ export default async function HomePage() {
 
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-transparent" />
 
-          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
+          <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
             <div className="verane-homepage-copy max-w-xl" data-position={collaborationsSection?.contentPosition || "left"} style={homepageCopyStyle(collaborationsSection)}>
               {collaborationsSection.subtitle && (
                 <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(collaborationsSection, "subtitle")}>
