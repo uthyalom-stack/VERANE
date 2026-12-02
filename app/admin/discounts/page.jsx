@@ -72,6 +72,7 @@ export default function DiscountsPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   const [showCreate, setShowCreate] = useState(false);
 
@@ -135,8 +136,8 @@ export default function DiscountsPage() {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/admin/discounts", {
-        method: "POST",
+      const response = await fetch(editingId ? `/api/admin/discounts/${encodeURIComponent(editingId)}` : "/api/admin/discounts", {
+        method: editingId ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
@@ -162,25 +163,52 @@ export default function DiscountsPage() {
         throw new Error(data.error || "Unable to create discount.");
       }
 
-      setDiscounts((current) => [
-        data.discount,
-        ...current,
-      ]);
+      setDiscounts((current) => editingId
+        ? current.map((item) => item.id === editingId ? { ...item, ...data.discount, active: Boolean(data.discount.enabled && (!data.discount.startsAt || new Date(data.discount.startsAt) <= new Date()) && (!data.discount.endsAt || new Date(data.discount.endsAt) >= new Date())) } : item)
+        : [data.discount, ...current]
+      );
 
+      setEditingId(null);
       setForm(EMPTY_FORM);
       setShowCreate(false);
 
-      setSuccess("Discount created successfully.");
+      setSuccess(editingId ? "Discount updated successfully." : "Discount created successfully.");
 
       setTimeout(() => {
         setSuccess("");
       }, 3000);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Unable to create discount.");
+      setError(err.message || (editingId ? "Unable to update discount." : "Unable to create discount."));
     } finally {
       setCreating(false);
     }
+  }
+
+  function startEditing(discount) {
+    const toLocalInput = (value) => {
+      if (!value) return "";
+      const date = new Date(value);
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 16);
+    };
+    setEditingId(discount.id);
+    setForm({
+      name: discount.name || "",
+      code: discount.code || "",
+      description: discount.description || "",
+      type: discount.type || "percentage",
+      value: String(discount.value ?? ""),
+      minimumOrder: discount.minOrderValue == null ? "" : String(discount.minOrderValue),
+      maxUses: discount.usageLimit == null ? "" : String(discount.usageLimit),
+      startsAt: toLocalInput(discount.startsAt),
+      expiresAt: toLocalInput(discount.endsAt),
+      enabled: Boolean(discount.enabled),
+      stackable: false,
+    });
+    setShowCreate(true);
+    setError("");
+    setSuccess("");
   }
 
   async function deleteDiscount(discount) {
@@ -337,7 +365,7 @@ export default function DiscountsPage() {
             <div className="flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-8">
               <div>
                 <p className="text-sm font-semibold">
-                  Create discount
+                  {editingId ? "Edit discount" : "Create discount"}
                 </p>
 
                 <p className="mt-1 text-xs text-neutral-600">
@@ -659,9 +687,7 @@ export default function DiscountsPage() {
                     disabled:opacity-50
                   "
                 >
-                  {creating
-                    ? "Creating..."
-                    : "Create Discount"}
+                  {creating ? (editingId ? "Saving..." : "Creating...") : (editingId ? "Save Changes" : "Create Discount")}
                 </button>
               </div>
             </form>
@@ -803,6 +829,12 @@ export default function DiscountsPage() {
                       </div>
 
                       <div className="flex items-center gap-2 lg:shrink-0">
+                        <button
+                          onClick={() => startEditing(discount)}
+                          className="rounded-full border border-white/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-300 transition hover:bg-white/5"
+                        >
+                          Edit
+                        </button>
                         <button
                           onClick={() =>
                             deleteDiscount(discount)
