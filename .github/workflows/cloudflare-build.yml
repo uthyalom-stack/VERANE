@@ -44,6 +44,12 @@ on:
       - ".gitignore"
       - ".github/workflows/cloudflare-build.yml"
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: Deploy the verified Worker to production Cloudflare
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   workers-build-and-smoke:
@@ -108,7 +114,7 @@ jobs:
       # Production deployment is deliberately opt-in: the merge commit must
       # carry the explicit marker after all build and preview checks pass.
       - name: Deploy verified Worker to Cloudflare
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[deploy-cloudflare]')
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[deploy-cloudflare]')) || (github.event_name == 'workflow_dispatch' && inputs.deploy_production)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 61aece9fb45d1e944c2368cc4b58c232
