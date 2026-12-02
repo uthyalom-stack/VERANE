@@ -142,6 +142,7 @@ export default function DiscountsPage() {
         },
         body: JSON.stringify({
           ...form,
+          brand: "COLLABORATION",
           code: form.code.trim().toUpperCase(),
           value: Number(form.value),
           minimumOrder:
