@@ -288,7 +288,7 @@ export default function ProductCard({
     ) || variants.find((variant) => variant.id === selectedVariantId);
     const color = colors.find((item) => item.name === selectedColor);
     const optionGroups = getProductOptionGroups(product);
-    const missingRequiredOption = optionGroups.some((group, index) => group.required !== false && !selectedOptions[index]);
+    const missingRequiredOption = optionGroups.some((group) => group.required !== false && !selectedOptions[group.name]);
     const hasSizes = variants.some((variant) => getVariantOptionLabel(variant));
     const hasColors = colors.length > 0 || variants.some((variant) => variant.colorId || variant.color);
     if ((hasSizes && !selectedSize) || (hasColors && !selectedColor) || (variants.length && !chosenVariant) || missingRequiredOption) return;
@@ -475,13 +475,13 @@ export default function ProductCard({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {(group.options || []).map((option) => (
-                    <button type="button" key={option} onClick={() => setSelectedOptions((current) => ({ ...current, [index]: option }))} className={`rounded-xl border px-3 py-2.5 text-xs ${selectedOptions[index] === option ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-white/65"}`}>{option}</button>
+                    <button type="button" key={option} onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} className={`rounded-xl border px-3 py-2.5 text-xs ${selectedOptions[index] === option ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-white/65"}`}>{option}</button>
                   ))}
                 </div>
               </div>
             ))}
             {requiresProductPage && <p className="mb-4 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">{product.customSizingEnabled ? "This piece requires custom measurements." : "This product needs size details that are not available in the quick selector."} Open the product page to complete your selection before adding it to your bag.</p>}
-            <button type="button" onClick={() => requiresProductPage ? router.push(`/product/${product.id}`) : confirmVariationAdd()} disabled={cartBusy || (!requiresProductPage && (((product.variants || []).some((variant) => getVariantOptionLabel(variant)) && !selectedSize) || (product.productColors || []).length > 0 && !selectedColor || (product.variants || []).length > 0 && !selectedVariantId || getProductOptionGroups(product).some((group, index) => group.required !== false && !selectedOptions[index])))} className="mt-2 w-full rounded-full bg-amber-300 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-black disabled:cursor-not-allowed disabled:opacity-40">{requiresProductPage ? "Choose options" : cartBusy ? "Adding…" : "Add to bag"}</button>
+            <button type="button" onClick={() => requiresProductPage ? router.push(`/product/${product.id}`) : confirmVariationAdd()} disabled={cartBusy || (!requiresProductPage && (((product.variants || []).some((variant) => getVariantOptionLabel(variant)) && !selectedSize) || (product.productColors || []).length > 0 && !selectedColor || (product.variants || []).length > 0 && !selectedVariantId || getProductOptionGroups(product).some((group) => group.required !== false && !selectedOptions[group.name])))} className="mt-2 w-full rounded-full bg-amber-300 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-black disabled:cursor-not-allowed disabled:opacity-40">{requiresProductPage ? "Choose options" : cartBusy ? "Adding…" : "Add to bag"}</button>
             <p className="mt-3 text-center text-[10px] text-white/35">Your selection will be saved with this item in your bag.</p>
           </div>
         </div>
