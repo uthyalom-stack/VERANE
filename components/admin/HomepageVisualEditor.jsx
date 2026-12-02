@@ -95,6 +95,9 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
   }
   if (!section) return null;
 
+  const sectionOverlay = { hero: "linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.5),#070707),linear-gradient(to right,rgba(0,0,0,.9),rgba(0,0,0,.3),transparent)", uthy: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", alomziee: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", collaborations: "linear-gradient(to right,#000,rgba(0,0,0,.85),transparent)", story: "linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75))" }[section.key] || "none";
+  const previewBackground = section.image ? `${sectionOverlay === "none" ? "" : sectionOverlay + ","}url("${section.image}")` : sectionOverlay === "none" ? "linear-gradient(135deg,#111,#070707)" : sectionOverlay;
+
   return (
     <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
       <div className="border-b border-white/10 px-4 py-4 sm:px-5">
@@ -124,7 +127,7 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
           <div className="mb-2 flex items-center justify-between text-[10px] text-neutral-500"><span>Scaled section artboard · {device} · {design.width} × {design.height}</span><span>Drag a layer to move it</span></div>
           <div ref={previewRef} className="relative mx-auto flex w-full justify-center overflow-hidden rounded-xl">
             <div className="relative overflow-hidden rounded-xl border border-white/15 touch-none shadow-2xl" style={{ width: design.width * previewScale, height: design.height * previewScale }}>
-              <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#21180f", backgroundImage: section.image ? `linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.18)),url("${section.image}")` : "radial-gradient(ellipse at 78% 25%,rgba(174,130,72,.38),transparent 42%),linear-gradient(125deg,#302315,#100d09)", backgroundSize: "cover", backgroundPosition: "center" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
+              <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#070707", backgroundImage: previewBackground, backgroundSize: "cover", backgroundPosition: "center" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
             {availableLayers.map((item) => {
               const pos = readLayer(layout, item.key);
               const active = layerKey === item.key;
