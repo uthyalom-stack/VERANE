@@ -17,7 +17,7 @@ const BASE_STYLE = {
   secondaryButton: { color: "#ffffff", fontSize: 12, align: "left", fontWeight: "700", backgroundColor: "transparent", borderRadius: 999 },
 };
 const IMAGE_BASE = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, overlayOpacity: 100 };
-const idOf = (section) => String(section?.id || section?.key || "");
+const idOf = (section) => String(section?.key || section?.id || "");
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
 export default function HomepageVisualEditor({ sections = [], onChange, onReorder, onUploadImage, onSave, saving = false }) {
