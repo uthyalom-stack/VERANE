@@ -837,7 +837,7 @@ export default async function HomePage() {
       )}
 
 </div>
-            <SiteFooter />
+            <div style={{ order: 1000 }}><SiteFooter /></div>
     </main>
   );
 }
