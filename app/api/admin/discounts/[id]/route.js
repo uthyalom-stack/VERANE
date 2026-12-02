@@ -267,7 +267,7 @@ export async function DELETE(request, { params }) {
     const existing = await prisma.discount.findFirst({
       where: {
         id,
-        brand: admin.brand,
+        brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
       },
     });
 
