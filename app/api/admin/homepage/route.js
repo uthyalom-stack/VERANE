@@ -292,7 +292,7 @@ export async function PUT(request) {
         },
       });
 
-      updatedSections.push(updated);
+      updatedSections.push({ ...updated, copyLayout: section.copyLayout || {} });
     }
 
     // Keep per-element visual layout in one compact setting record. This avoids
