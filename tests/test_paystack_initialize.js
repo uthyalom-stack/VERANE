@@ -6,6 +6,7 @@ import { createCustomerSession, getCustomerCookieName } from "../lib/auth/custom
 // Set environment variables required for test execution
 process.env.CUSTOMER_AUTH_SECRET = "test-customer-auth-secret-key-32chars!!";
 process.env.PAYSTACK_SECRET_KEY = "sk_test_fake_paystack_secret_key";
+process.env.SHIPBUBBLE_MOCK_MODE = "true";
 
 async function runTests() {
   console.log("=== RUNNING PAYSTACK INITIALIZE GUEST CHECKOUT OWNERSHIP SUITE ===");
