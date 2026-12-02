@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin-auth";
 
+function withComputedStatus(discount) {
+  const now = new Date();
+  const hasStarted = !discount.startsAt || now >= new Date(discount.startsAt);
+  const hasExpired = Boolean(discount.endsAt && now > new Date(discount.endsAt));
+  return { ...discount, active: Boolean(discount.enabled && hasStarted && !hasExpired), expired: hasExpired };
+}
+
 export async function GET() {
   try {
     const admin = await getAdminSession();
@@ -20,7 +27,7 @@ export async function GET() {
       where: admin.isSuperAdmin
         ? {}
         : {
-            brand: admin.brand,
+            brand: admin.isSuperAdmin ? null : admin.brand,
           },
       orderBy: {
         createdAt: "desc",
@@ -29,22 +36,7 @@ export async function GET() {
 
     const now = new Date();
 
-    const formattedDiscounts = discounts.map((discount) => {
-      const hasStarted =
-        !discount.startsAt || now >= discount.startsAt;
-
-      const hasExpired =
-        discount.endsAt && now > discount.endsAt;
-
-      return {
-        ...discount,
-        active:
-          discount.enabled &&
-          hasStarted &&
-          !hasExpired,
-        expired: Boolean(hasExpired),
-      };
-    });
+    const formattedDiscounts = discounts.map(withComputedStatus);
 
     return NextResponse.json({
       success: true,
@@ -78,17 +70,6 @@ export async function POST(request) {
           error: "Unauthorized.",
         },
         { status: 401 }
-      );
-    }
-
-    if (admin.isSuperAdmin) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "Super Admin does not create store discounts.",
-        },
-        { status: 403 }
       );
     }
 
@@ -291,7 +272,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: true,
-        discount,
+        discount: withComputedStatus(discount),
       },
       { status: 201 }
     );
