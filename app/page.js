@@ -247,7 +247,11 @@ function hasSectionImage(section) {
 function SectionImage({ section, className = "" }) {
   const image = section?.image?.trim();
   if (!image) return null;
-  return <img src={image} alt={section?.title || "VÉRANE"} className={className} />;
+  const desktop = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, ...(section?.copyLayout?.image?.desktop || {}) };
+  const mobile = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, ...(section?.copyLayout?.image?.mobile || {}) };
+  const key = String(section?.key || "section").replace(/[^a-z0-9_-]/gi, "");
+  const responsiveCss = `@media(max-width:767px){.homepage-section-image-${key}{object-position:${mobile.x}% ${mobile.y}%;object-fit:${mobile.fit};transform:scale(${mobile.zoom});filter:brightness(${mobile.brightness}%) contrast(${mobile.contrast}%) saturate(${mobile.saturation}%) blur(${mobile.blur}px);opacity:${mobile.opacity / 100}}}`;
+  return <><style>{responsiveCss}</style><img src={image} alt={section?.title || "VÉRANE"} data-homepage-section-image={key} className={`${className} homepage-section-image-${key}`} style={{ objectPosition: `${desktop.x}% ${desktop.y}%`, objectFit: desktop.fit, transform: `scale(${desktop.zoom})`, filter: `brightness(${desktop.brightness}%) contrast(${desktop.contrast}%) saturate(${desktop.saturation}%) blur(${desktop.blur}px)`, opacity: desktop.opacity / 100 }} /></>;
 }
 
 /* =========================================================
@@ -370,8 +374,8 @@ export default async function HomePage() {
               className="absolute inset-0 w-full h-full object-cover"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#070707]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#070707]" style={{ opacity: (hero?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent" style={{ opacity: (hero?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
           </div>
 
           <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-36">
@@ -478,7 +482,7 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-neutral-950" />
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" style={{ opacity: (uthy?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
@@ -558,7 +562,7 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-neutral-950" />
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" style={{ opacity: (alomziee?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
