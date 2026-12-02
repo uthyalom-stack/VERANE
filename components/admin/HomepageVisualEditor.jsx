@@ -20,7 +20,7 @@ const IMAGE_BASE = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contr
 const idOf = (section) => String(section?.id || section?.key || "");
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
-export default function HomepageVisualEditor({ sections = [], onChange, onSave, saving = false }) {
+export default function HomepageVisualEditor({ sections = [], onChange, onReorder, onSave, saving = false }) {
   const [selectedSection, setSelectedSection] = useState("");
   const [selectedLayer, setSelectedLayer] = useState("title");
   const [device, setDevice] = useState("desktop");
@@ -116,7 +116,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
     if (index < 0 || next < 0 || next >= sections.length) return;
     const ordered = [...sections];
     [ordered[index], ordered[next]] = [ordered[next], ordered[index]];
-    ordered.forEach((item, sortOrder) => onChange(idOf(item), "sortOrder", sortOrder));
+    onReorder?.(ordered.map((item, sortOrder) => ({ ...item, sortOrder })));
   }
   function chooseLayer(key) { setSelectedLayer(key); }
 
