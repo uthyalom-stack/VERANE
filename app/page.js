@@ -788,7 +788,7 @@ export default async function HomePage() {
 
             {story.description && (
               <p className="text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(story, "description")}>
-                {story.description
+                {story.description}
               </p>
             )}
 
