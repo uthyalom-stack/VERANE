@@ -315,6 +315,26 @@ export async function PUT(request) {
           align,
         };
       }
+      if (source.image && typeof source.image === "object") {
+        const cleanImage = {};
+        for (const device of ["desktop", "mobile"]) {
+          const value = source.image[device];
+          if (!value || typeof value !== "object") continue;
+          cleanImage[device] = {
+            x: Number.isFinite(Number(value.x)) ? Math.max(0, Math.min(100, Number(value.x))) : 50,
+            y: Number.isFinite(Number(value.y)) ? Math.max(0, Math.min(100, Number(value.y))) : 50,
+            zoom: Number.isFinite(Number(value.zoom)) ? Math.max(1, Math.min(2.5, Number(value.zoom))) : 1,
+            fit: value.fit === "contain" ? "contain" : "cover",
+            brightness: Number.isFinite(Number(value.brightness)) ? Math.max(40, Math.min(160, Number(value.brightness))) : 100,
+            contrast: Number.isFinite(Number(value.contrast)) ? Math.max(40, Math.min(160, Number(value.contrast))) : 100,
+            saturation: Number.isFinite(Number(value.saturation)) ? Math.max(0, Math.min(180, Number(value.saturation))) : 100,
+            opacity: Number.isFinite(Number(value.opacity)) ? Math.max(20, Math.min(100, Number(value.opacity))) : 100,
+            blur: Number.isFinite(Number(value.blur)) ? Math.max(0, Math.min(12, Number(value.blur))) : 0,
+            overlayOpacity: Number.isFinite(Number(value.overlayOpacity)) ? Math.max(0, Math.min(100, Number(value.overlayOpacity))) : 100,
+          };
+        }
+        clean.image = cleanImage;
+      }
       copyLayout[section.key] = clean;
     }
     await prisma.siteSetting.upsert({
