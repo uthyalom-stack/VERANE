@@ -47,7 +47,7 @@ export default function HomepageVisualEditor({ sections, onChange }) {
       ...(section.copyLayout || {}),
       [key]: { ...current, ...patch },
     };
-    onChange(section.key, "copyLayout", nextLayout);
+    onChange(section.id || section.key, "copyLayout", nextLayout);
   }
 
   function setPositionFromPointer(event) {
