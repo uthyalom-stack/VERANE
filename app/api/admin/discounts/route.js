@@ -38,10 +38,11 @@ export async function GET() {
 
       return {
         ...discount,
-        active:
-          discount.enabled &&
-          hasStarted &&
-          !hasExpired,
+        minimumOrder: discount.minOrderValue,
+        maxUses: discount.usageLimit,
+        usedCount: discount.usageCount,
+        expiresAt: discount.endsAt,
+        active: Boolean(discount.enabled && hasStarted && !hasExpired),
         expired: Boolean(hasExpired),
       };
     });
