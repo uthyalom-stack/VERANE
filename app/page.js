@@ -124,14 +124,25 @@ function homepageCopyStyle(section) {
   };
 }
 
+const HOMEPAGE_LAYER_DEFAULTS = {
+  subtitle: { x: 8, y: 18, color: "#d0bd9d", fontSize: 12, align: "left" },
+  title: { x: 8, y: 34, color: "#ffffff", fontSize: 72, align: "left" },
+  description: { x: 8, y: 57, color: "#dedbd5", fontSize: 14, align: "left" },
+  button: { x: 8, y: 78, color: "#111111", fontSize: 11, align: "left" },
+  secondaryButton: { x: 42, y: 78, color: "#ffffff", fontSize: 11, align: "left" },
+};
+
 function homepageElementStyle(section, element) {
-  const item = section?.copyLayout?.[element];
-  if (!item || typeof item !== "object") return undefined;
+  const saved = section?.copyLayout?.[element];
+  const item = { ...(HOMEPAGE_LAYER_DEFAULTS[element] || {}), ...(saved && typeof saved === "object" ? saved : {}) };
+  if (!Object.keys(item).length) return undefined;
   const style = {
-    position: "relative",
+    position: "absolute",
     left: `${Math.max(0, Math.min(100, Number(item.x) || 0))}%`,
     top: `${Math.max(0, Math.min(100, Number(item.y) || 0))}%`,
-    textAlign: ["left", "center", "right"].includes(item.align) ? item.align : undefined,
+    transform: "translate(-8%, -20%)",
+    zIndex: 10,
+    textAlign: ["left", "center", "right"].includes(item.align) ? item.align : "left",
   };
   if (/^#[0-9a-fA-F]{6}$/.test(item.color || "")) style.color = item.color;
   if (Number.isFinite(Number(item.fontSize))) style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
@@ -363,7 +374,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent" />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-36">
+          <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-36">
             <div className="verane-homepage-copy max-w-4xl" data-position={hero?.contentPosition || "left"} style={homepageCopyStyle(hero)}>
 
               <div className="flex items-center gap-3 mb-6">
@@ -414,7 +425,7 @@ export default async function HomePage() {
 
 <div style={{ order: orderOf("selected-pieces") }}>
             {selected?.enabled !== false && (
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
+        <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-5 border-b border-white/[0.06] pb-6">
             <div>
               {selected?.subtitle && (
@@ -469,7 +480,7 @@ export default async function HomePage() {
 
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
 
-            <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
+            <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
 
                 {uthy.subtitle && (
@@ -500,7 +511,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
+          <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
             <div className="flex justify-between items-center mb-8 border-b border-white/[0.06] pb-4">
               <div>
                 <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400 mb-1">
@@ -549,7 +560,7 @@ export default async function HomePage() {
 
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
 
-            <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
+            <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
 
                 {alomziee.subtitle && (
@@ -583,7 +594,7 @@ export default async function HomePage() {
             </div>
           </section>
 
-          <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
+          <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
             <div className="flex justify-between items-center mb-8 border-b border-white/[0.06] pb-4">
               <div>
                 <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400 mb-1">
@@ -631,7 +642,7 @@ export default async function HomePage() {
 
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-transparent" />
 
-          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
+          <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
             <div className="verane-homepage-copy max-w-xl" data-position={collaborationsSection?.contentPosition || "left"} style={homepageCopyStyle(collaborationsSection)}>
               {collaborationsSection.subtitle && (
                 <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(collaborationsSection, "subtitle")}>
@@ -669,7 +680,7 @@ export default async function HomePage() {
 
 <div style={{ order: orderOf("outfit-builder") }}>
             {outfit?.enabled !== false && (
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
+        <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
           <div className="rounded-3xl bg-neutral-950/80 border border-white/[0.08] overflow-hidden backdrop-blur-md">
             <div className="grid md:grid-cols-2 min-h-[500px]">
 
@@ -774,7 +785,7 @@ export default async function HomePage() {
 
           <div className="absolute inset-0 bg-black/75" />
 
-          <div className="verane-homepage-copy relative z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
+          <div className="verane-homepage-copy z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
 
             {story.subtitle && (
               <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(story, "subtitle")}>
@@ -811,7 +822,7 @@ export default async function HomePage() {
 
 <div style={{ order: orderOf("newsletter") }}>
             {newsletter?.enabled !== false && (
-        <section className="max-w-3xl mx-auto px-5 py-28 text-center">
+        <section className="relative max-w-3xl mx-auto px-5 py-28 text-center">
 
           {newsletter.subtitle && (
             <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400" style={homepageElementStyle(newsletter, "subtitle")}>

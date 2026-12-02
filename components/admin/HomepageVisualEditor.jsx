@@ -11,7 +11,7 @@ const LAYERS = [
 ];
 const DEFAULTS = {
   subtitle: { x: 8, y: 18, color: "#d0bd9d", fontSize: 12, align: "left" },
-  title: { x: 8, y: 34, color: "#ffffff", fontSize: 34, align: "left" },
+  title: { x: 8, y: 34, color: "#ffffff", fontSize: 72, align: "left" },
   description: { x: 8, y: 57, color: "#dedbd5", fontSize: 14, align: "left" },
   button: { x: 8, y: 78, color: "#111111", fontSize: 11, align: "left" },
   secondaryButton: { x: 42, y: 78, color: "#ffffff", fontSize: 11, align: "left" },
@@ -23,7 +23,32 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
   const [sectionId, setSectionId] = useState("");
   const [layerKey, setLayerKey] = useState("title");
   const [device, setDevice] = useState("desktop");
+  const previewRef = useRef(null);
+  const [previewScale, setPreviewScale] = useState(1);
   const dragRef = useRef(null);
+
+  const sectionKey = sectionId || getSectionId(sections[0]);
+  const design = useMemo(() => {
+    const mobile = device === "mobile";
+    const height = mobile
+      ? (sectionKey === "hero" ? 844 : ["uthy", "alomziee", "collaborations", "story"].includes(sectionKey) ? 585 : 520)
+      : (sectionKey === "hero" ? 900 : ["uthy", "alomziee"].includes(sectionKey) ? 675 : ["collaborations", "story"].includes(sectionKey) ? 585 : 520);
+    return { width: mobile ? 390 : 1440, height };
+  }, [device, sectionKey]);
+
+  useEffect(() => {
+    const node = previewRef.current;
+    if (!node) return;
+    const measure = () => {
+      const availableWidth = node.clientWidth;
+      const availableHeight = Math.min(window.innerHeight * 0.62, 520);
+      setPreviewScale(Math.min(availableWidth / design.width, availableHeight / design.height));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [design]);
 
   useEffect(() => {
     if (!sections.length) { setSectionId(""); return; }
@@ -70,6 +95,9 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
   }
   if (!section) return null;
 
+  const sectionOverlay = { hero: "linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.5),#070707),linear-gradient(to right,rgba(0,0,0,.9),rgba(0,0,0,.3),transparent)", uthy: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", alomziee: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", collaborations: "linear-gradient(to right,#000,rgba(0,0,0,.85),transparent)", story: "linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75))" }[section.key] || "none";
+  const previewBackground = section.image ? `${sectionOverlay === "none" ? "" : sectionOverlay + ","}url("${section.image}")` : sectionOverlay === "none" ? "linear-gradient(135deg,#111,#070707)" : sectionOverlay;
+
   return (
     <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#111]">
       <div className="border-b border-white/10 px-4 py-4 sm:px-5">
@@ -96,14 +124,18 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
           </div>
         </aside>
         <div className="min-w-0">
-          <div className="mb-2 flex items-center justify-between text-[10px] text-neutral-500"><span>Local design preview · {device}</span><span>Drag a layer to move it</span></div>
-          <div className={`relative mx-auto overflow-hidden rounded-xl border border-white/15 touch-none ${device === "mobile" ? "max-w-[340px]" : "w-full"}`} style={{ height: device === "mobile" ? 420 : 340, backgroundColor: "#21180f", backgroundImage: section.image ? `linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.18)),url("${section.image}")` : "radial-gradient(ellipse at 78% 25%,rgba(174,130,72,.38),transparent 42%),linear-gradient(125deg,#302315,#100d09)", backgroundSize: "cover", backgroundPosition: "center" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
+          <div className="mb-2 flex items-center justify-between text-[10px] text-neutral-500"><span>Scaled section artboard · {device} · {design.width} × {design.height}</span><span>Drag a layer to move it</span></div>
+          <div ref={previewRef} className="relative mx-auto flex w-full justify-center overflow-hidden rounded-xl">
+            <div className="relative overflow-hidden rounded-xl border border-white/15 touch-none shadow-2xl" style={{ width: design.width * previewScale, height: design.height * previewScale }}>
+              <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#070707", backgroundImage: previewBackground, backgroundSize: "cover", backgroundPosition: "center" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
             {availableLayers.map((item) => {
               const pos = readLayer(layout, item.key);
               const active = layerKey === item.key;
               const isButton = item.key === "button" || item.key === "secondaryButton";
-              return <button key={item.key} type="button" onPointerDown={(event) => { event.preventDefault(); setLayerKey(item.key); dragRef.current = item.key; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerUp={() => { dragRef.current = null; }} className={`absolute max-w-[82%] cursor-move touch-none break-words ${active ? "z-20 outline outline-1 outline-dashed outline-amber-300 outline-offset-4" : "z-10"}`} style={{ left: `${pos.x}%`, top: `${pos.y}%`, transform: "translate(-8%, -20%)", color: pos.color, fontSize: device === "mobile" ? `min(${Math.max(9, pos.fontSize * .78)}px, 7vw)` : `${pos.fontSize}px`, textAlign: pos.align, fontWeight: item.key === "title" ? 500 : 400, lineHeight: item.key === "title" ? 1.05 : 1.4, background: item.key === "button" ? "#d0bd9d" : item.key === "secondaryButton" ? "rgba(0,0,0,.35)" : "transparent", border: isButton ? "1px solid rgba(255,255,255,.45)" : "none", borderRadius: isButton ? 999 : 0, padding: isButton ? "10px 15px" : 0 }}>{layerText(item.key) || item.sample}</button>;
+              return <button key={item.key} type="button" onPointerDown={(event) => { event.preventDefault(); setLayerKey(item.key); dragRef.current = item.key; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerUp={() => { dragRef.current = null; }} className={`absolute max-w-[82%] cursor-move touch-none break-words ${active ? "z-20 outline outline-1 outline-dashed outline-amber-300 outline-offset-4" : "z-10"}`} style={{ left: `${pos.x}%`, top: `${pos.y}%`, transform: "translate(-8%, -20%)", color: pos.color, fontSize: `${pos.fontSize}px`, textAlign: pos.align, fontWeight: item.key === "title" ? 500 : 400, lineHeight: item.key === "title" ? 1.05 : 1.4, background: item.key === "button" ? (["hero", "collaborations"].includes(section.key) ? "#fbbf24" : ["uthy", "alomziee"].includes(section.key) ? "#ffffff" : "rgba(255,255,255,.08)") : item.key === "secondaryButton" ? "rgba(0,0,0,.35)" : "transparent", border: isButton ? "1px solid rgba(255,255,255,.45)" : "none", borderRadius: isButton ? 999 : 0, padding: isButton ? "14px 32px" : 0 }}>{layerText(item.key) || item.sample}</button>;
             })}
+              </div>
+            </div>
           </div>
           {availableLayers.length > 0 && <div className="mt-3 grid gap-3 rounded-xl border border-white/10 bg-black/40 p-3 sm:grid-cols-2">
             <label className="text-xs text-neutral-400">Horizontal · {selected.x}%
