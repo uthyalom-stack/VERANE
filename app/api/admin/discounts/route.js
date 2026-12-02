@@ -17,11 +17,9 @@ export async function GET() {
     }
 
     const discounts = await prisma.discount.findMany({
-      where: admin.isSuperAdmin
-        ? {}
-        : {
-            brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
-          },
+      where: {
+        brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
+      },
       orderBy: {
         createdAt: "desc",
       },
@@ -84,20 +82,14 @@ export async function POST(request) {
 
     const body = await request.json();
 
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false, error: "Invalid discount data." }, { status: 400 });
+    }
+
     if (admin.isSuperAdmin && body.brand !== "COLLABORATION") {
       return NextResponse.json(
         { success: false, error: "Super Admin can create collaboration-only discounts here. Brand discounts must be managed by the respective brand admin." },
         { status: 403 }
-      );
-    }
-
-    if (!body || typeof body !== "object") {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid discount data.",
-        },
-        { status: 400 }
       );
     }
 
@@ -270,7 +262,7 @@ export async function POST(request) {
 
     const discount = await prisma.discount.create({
       data: {
-        brand: admin.brand,
+        brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
         code,
         name,
         description: description || null,
