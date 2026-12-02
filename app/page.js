@@ -330,6 +330,7 @@ export default async function HomePage() {
 
   // Customer storefront uses a deliberate editorial sequence. Admin sort-order
   // values do not reshuffle the homepage into an incoherent mix of banners and rails.
+  // Keep the storefront's editorial sequence stable regardless of admin record order.
   const storefrontSectionOrder = [
     "hero",
     "selected-pieces",
