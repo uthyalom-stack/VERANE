@@ -81,7 +81,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
   }, [availableLayers, layerKey]);
 
   const selected = readLayer(layout, layerKey);
-  const imageLayout = { x: 50, y: 50, zoom: 1, fit: "cover", ...(layout?.image?.[device] || {}) };
+  const imageLayout = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, overlayOpacity: 100, ...(layout?.image?.[device] || {}) };
   function updateLayer(key, patch) {
     if (!section) return;
     const next = { ...(section.copyLayout || {}), [key]: { ...readLayer(section.copyLayout, key), ...patch } };
@@ -163,8 +163,8 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
           <div ref={previewRef} className="relative mx-auto flex w-full items-center justify-center overflow-auto rounded-xl bg-[#080808]" style={{ height: fullscreen ? "calc(100dvh - 230px)" : "min(68vh, 680px)", minHeight: fullscreen ? 300 : 360 }}>
             <div className="relative overflow-hidden rounded-xl border border-white/15 touch-none shadow-2xl" style={{ width: design.width * previewScale, height: design.height * previewScale, flex: "0 0 auto" }}>
               <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#070707" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
-            <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: section.image ? `url("${section.image}")` : "radial-gradient(ellipse at 78% 25%,rgba(174,130,72,.38),transparent 42%),linear-gradient(125deg,#302315,#100d09)", backgroundSize: imageLayout.fit === "contain" ? "contain" : "cover", backgroundPosition: `${imageLayout.x}% ${imageLayout.y}%`, backgroundRepeat: "no-repeat", transform: `scale(${imageLayout.zoom})` }} />
-            <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: sectionOverlay === "none" ? "none" : sectionOverlay }} />
+            {section.image ? <img src={section.image} alt="" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full" style={{ objectFit: imageLayout.fit, objectPosition: `${imageLayout.x}% ${imageLayout.y}%`, transform: `scale(${imageLayout.zoom})`, filter: `brightness(${imageLayout.brightness}%) contrast(${imageLayout.contrast}%) saturate(${imageLayout.saturation}%) blur(${imageLayout.blur}px)`, opacity: imageLayout.opacity / 100 }} /> : <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(ellipse at 78% 25%,rgba(174,130,72,.38),transparent 42%),linear-gradient(125deg,#302315,#100d09)" }} />}
+            <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: sectionOverlay === "none" ? "none" : sectionOverlay, opacity: imageLayout.overlayOpacity / 100 }} />
             {availableLayers.map((item) => {
               const pos = readLayer(layout, item.key);
               const active = layerKey === item.key;
@@ -187,6 +187,14 @@ export default function HomepageVisualEditor({ sections = [], onChange, onUpload
             <label className="block text-xs text-neutral-400">Image vertical position · {imageLayout.y}%<input type="range" min="0" max="100" value={imageLayout.y} onChange={(event) => updateImage({ y: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
             <label className="block text-xs text-neutral-400">Image zoom · {imageLayout.zoom.toFixed(2)}×<input type="range" min="1" max="2.5" step="0.01" value={imageLayout.zoom} onChange={(event) => updateImage({ zoom: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
             <label className="block text-xs text-neutral-400">Image fit<select value={imageLayout.fit} onChange={(event) => updateImage({ fit: event.target.value })} className="mt-1 w-full rounded-lg border border-white/10 bg-neutral-950 px-3 py-2 text-sm text-white"><option value="cover">Fill section</option><option value="contain">Show full image</option></select></label>
+            {[
+              ["brightness", "Brightness", 40, 160, "%"],
+              ["contrast", "Contrast", 40, 160, "%"],
+              ["saturation", "Saturation", 0, 180, "%"],
+              ["opacity", "Image opacity", 20, 100, "%"],
+              ["blur", "Blur", 0, 12, "px"],
+              ["overlayOpacity", "Overlay strength", 0, 100, "%"],
+            ].map(([key, label, min, max, unit]) => <label key={key} className="block text-xs text-neutral-400">{label} · {imageLayout[key]}{unit}<input type="range" min={min} max={max} value={imageLayout[key]} onChange={(event) => updateImage({ [key]: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>)}
           </div>
           {availableLayers.length > 0 && <div className="mt-3 grid gap-3 rounded-xl border border-white/10 bg-black/40 p-3 sm:grid-cols-2">
             <label className="text-xs text-neutral-400">Horizontal · {selected.x}%
