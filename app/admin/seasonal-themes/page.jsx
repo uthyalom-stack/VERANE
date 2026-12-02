@@ -194,7 +194,7 @@ export default function SeasonalThemesPage() {
         </section>
 
         {selected && selectedPreset && (
-          <section id="theme-editor" className="scroll-mt-24 rounded-3xl border border-amber-300/20 bg-[#11110F] p-4 sm:p-6">
+          <section id="theme-editor" className="fixed inset-3 z-[100] mx-auto max-w-7xl overflow-y-auto overscroll-contain scroll-mt-24 rounded-3xl border border-amber-300/30 bg-[#11110F] p-4 shadow-2xl sm:inset-6 sm:p-6">
             <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-start"><div><p className="text-[10px] uppercase tracking-[.3em] text-amber-300">Theme editor</p><h2 className="mt-2 text-2xl font-semibold">{selected.name}</h2><p className="mt-1 text-sm text-white/40">Customise the content and palette. Core shopping and checkout components remain protected.</p></div><button onClick={() => setSelected(null)} className="self-start rounded-lg border border-white/10 px-3 py-2 text-xs text-white/60">Close editor</button></div>
             <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
               <div className="space-y-5">
