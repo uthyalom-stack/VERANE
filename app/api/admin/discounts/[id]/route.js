@@ -262,23 +262,10 @@ export async function DELETE(request, { params }) {
       );
     }
 
-    if (admin.isSuperAdmin) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Super Admin does not manage store discounts.",
-        },
-        { status: 403 }
-      );
-    }
-
     const { id } = await params;
 
     const existing = await prisma.discount.findFirst({
-      where: {
-        id,
-        brand: admin.brand,
-      },
+      where: admin.isSuperAdmin ? { id } : { id, brand: admin.brand },
     });
 
     if (!existing) {
