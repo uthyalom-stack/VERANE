@@ -460,7 +460,7 @@ export default function HomepageSettings() {
           </div>
         )}
 
-        <HomepageVisualEditor sections={sections} onChange={updateSection} />
+        <HomepageVisualEditor sections={sections} onChange={updateSection} onSave={saveSections} saving={saving} />
 
         {/* HOMEPAGE SECTION ARRANGER */}
         <section className="mb-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111]">
