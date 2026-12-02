@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Script from "next/script";
 import prisma from "@/lib/prisma";
 import SiteFooter from "@/components/SiteFooter";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
@@ -360,7 +361,7 @@ export default async function HomePage() {
 
   return (
     <main className="storefront-home flex flex-col bg-[#070707] text-[#f5f5f5] overflow-hidden">
-      <script src="/homepage-editor-bridge.js" defer />
+      <Script src="/homepage-editor-bridge.js" strategy="afterInteractive" />
 
       {/* =====================================================
           HERO
