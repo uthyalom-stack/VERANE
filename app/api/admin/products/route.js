@@ -2,6 +2,17 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin-auth";
 
+function sanitizeProductOptionGroups(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 12).map((group) => ({
+    name: String(group?.name || "").trim().slice(0, 60),
+    required: group?.required !== false,
+    options: [...new Set((Array.isArray(group?.options) ? group.options : [])
+      .map((option) => String(option || "").trim().slice(0, 80))
+      .filter(Boolean))].slice(0, 30),
+  })).filter((group) => group.name && group.options.length);
+}
+
 function isTransientDatabaseError(error) {
   const details = [
     error?.message,
@@ -519,6 +530,7 @@ export async function POST(request) {
             body.sizeType.trim()
               ? body.sizeType.trim()
               : null,
+          optionGroups: JSON.stringify(sanitizeProductOptionGroups(body.optionGroups)),
         },
       });
 
