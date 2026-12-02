@@ -117,6 +117,13 @@ const FALLBACK_SECTIONS = [
   },
 ];
 
+function homepageCopyStyle(section) {
+  return {
+    "--homepage-light-text": section?.lightTextColor || "#ffffff",
+    "--homepage-dark-text": section?.darkTextColor || "#ffffff",
+  };
+}
+
 /* =========================================================
    HOMEPAGE DATA
 ========================================================= */
@@ -353,7 +360,7 @@ export default async function HomePage() {
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-36">
-            <div className="max-w-4xl">
+            <div className="verane-homepage-copy max-w-4xl" data-position={hero?.contentPosition || "left"} style={homepageCopyStyle(hero)}>
 
               <div className="flex items-center gap-3 mb-6">
                 <span className="h-px w-8 bg-amber-400" />
@@ -362,12 +369,12 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white">
+              <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white">
                 {hero?.title || "TWO BRANDS. ONE EXPRESSION."}
               </h1>
 
               {hero?.description && (
-                <p className="mt-8 max-w-xl text-neutral-300 font-light text-base md:text-lg leading-relaxed">
+                <p className="homepage-copy-description mt-8 max-w-xl text-neutral-300 font-light text-base md:text-lg leading-relaxed">
                   {hero.description}
                 </p>
               )}
@@ -455,7 +462,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
 
             <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
-              <div className="max-w-xl">
+              <div className="verane-homepage-copy max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
 
                 {uthy.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
@@ -463,12 +470,12 @@ export default async function HomePage() {
                   </p>
                 )}
 
-                <h2 className="text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white">
+                <h2 className="homepage-copy-title text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white">
                   {uthy.title}
                 </h2>
 
                 {uthy.description && (
-                  <p className="text-neutral-300 font-light mt-6 leading-relaxed">
+                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
                     {uthy.description}
                   </p>
                 )}
@@ -533,7 +540,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent" />
 
             <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
-              <div className="max-w-xl">
+              <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
 
                 {alomziee.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
@@ -546,7 +553,7 @@ export default async function HomePage() {
                 </h2>
 
                 {alomziee.description && (
-                  <p className="text-neutral-300 font-light mt-6 leading-relaxed">
+                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
                     {alomziee.description}
                   </p>
                 )}
@@ -613,14 +620,14 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-transparent" />
 
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
-            <div className="max-w-xl">
+            <div className="verane-homepage-copy max-w-xl" data-position={collaborationsSection?.contentPosition || "left"} style={homepageCopyStyle(collaborationsSection)}>
               {collaborationsSection.subtitle && (
                 <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
                   {collaborationsSection.subtitle}
                 </p>
               )}
 
-              <h2 className="text-4xl sm:text-6xl font-editorial font-light leading-[0.9] text-white">
+              <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light leading-[0.9] text-white">
                 {collaborationsSection.title}
               </h2>
 
