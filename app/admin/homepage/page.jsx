@@ -228,6 +228,9 @@ export default function HomepageSettings() {
       description: "",
       image: "",
       mobileImage: "",
+      contentPosition: "left",
+      lightTextColor: "#ffffff",
+      darkTextColor: "#ffffff",
       buttonText: "",
       buttonLink: "",
       secondaryButtonText: "",
@@ -663,6 +666,23 @@ export default function HomepageSettings() {
                       {/* One uploaded image is shared across desktop and mobile. */}
 
 
+                      {/* TEXT POSITION AND THEME COLOURS */}
+                      <div className="md:col-span-2 grid gap-4 sm:grid-cols-3 rounded-2xl border border-white/10 bg-black/40 p-4">
+                        <div>
+                          <label className="mb-2 block text-xs text-neutral-400">Text position</label>
+                          <select value={section.contentPosition || "left"} onChange={(event) => updateSection(sectionId, "contentPosition", event.target.value)} className="w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-3 text-sm text-white">
+                            <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="mb-2 block text-xs text-neutral-400">Light mode text</label>
+                          <input type="color" value={section.lightTextColor || "#ffffff"} onChange={(event) => updateSection(sectionId, "lightTextColor", event.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-neutral-950 p-1" />
+                        </div>
+                        <div>
+                          <label className="mb-2 block text-xs text-neutral-400">Dark mode text</label>
+                          <input type="color" value={section.darkTextColor || "#ffffff"} onChange={(event) => updateSection(sectionId, "darkTextColor", event.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-neutral-950 p-1" />
+                        </div>
+                      </div>
                       {/* BUTTON TEXT */}
                       <div>
                         <label className="mb-1 block text-xs text-neutral-500">
