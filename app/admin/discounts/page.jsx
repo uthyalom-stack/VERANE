@@ -72,6 +72,7 @@ export default function DiscountsPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   const [showCreate, setShowCreate] = useState(false);
 
@@ -93,7 +94,7 @@ export default function DiscountsPage() {
         throw new Error(data.error || "Unable to load discounts.");
       }
 
-      setDiscounts(data.discounts || []);
+      setDiscounts((data.discounts || []).map((discount) => ({ ...discount, expiresAt: discount.endsAt || "", minimumOrder: discount.minOrderValue ?? 0, maxUses: discount.usageLimit ?? "" })));
     } catch (err) {
       console.error(err);
       setError(err.message || "Unable to load discounts.");
@@ -127,6 +128,12 @@ export default function DiscountsPage() {
     updateField("code", generated);
   }
 
+  function editDiscount(discount) {
+    setEditingId(discount.id);
+    setForm({ name: discount.name || "", code: discount.code || "", description: discount.description || "", type: discount.type || "percentage", value: String(discount.value ?? ""), minimumOrder: String(discount.minOrderValue ?? discount.minimumOrder ?? ""), maxUses: String(discount.usageLimit ?? discount.maxUses ?? ""), startsAt: discount.startsAt ? new Date(discount.startsAt).toISOString().slice(0, 16) : "", expiresAt: (discount.endsAt || discount.expiresAt) ? new Date(discount.endsAt || discount.expiresAt).toISOString().slice(0, 16) : "", enabled: Boolean(discount.enabled), stackable: Boolean(discount.stackable) });
+    setShowCreate(true); setError(""); setSuccess(""); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function createDiscount(event) {
     event.preventDefault();
 
@@ -135,8 +142,8 @@ export default function DiscountsPage() {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/admin/discounts", {
-        method: "POST",
+      const response = await fetch(editingId ? "/api/admin/discounts/" + encodeURIComponent(editingId) : "/api/admin/discounts", {
+        method: editingId ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
@@ -161,15 +168,12 @@ export default function DiscountsPage() {
         throw new Error(data.error || "Unable to create discount.");
       }
 
-      setDiscounts((current) => [
-        data.discount,
-        ...current,
-      ]);
-
+      const normalizedDiscount = { ...data.discount, expiresAt: data.discount.endsAt || data.discount.expiresAt || "", minimumOrder: data.discount.minOrderValue ?? data.discount.minimumOrder ?? 0, maxUses: data.discount.usageLimit ?? data.discount.maxUses ?? "" };
+      setDiscounts((current) => editingId ? current.map((item) => item.id === editingId ? normalizedDiscount : item) : [normalizedDiscount, ...current]);
       setForm(EMPTY_FORM);
+      setEditingId(null);
       setShowCreate(false);
-
-      setSuccess("Discount created successfully.");
+      setSuccess(editingId ? "Discount updated successfully." : "Discount created successfully.");
 
       setTimeout(() => {
         setSuccess("");
@@ -336,11 +340,11 @@ export default function DiscountsPage() {
             <div className="flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-8">
               <div>
                 <p className="text-sm font-semibold">
-                  Create discount
+                  {editingId ? "Edit discount" : "Create discount"}
                 </p>
 
                 <p className="mt-1 text-xs text-neutral-600">
-                  Configure a new promotion for your customers.
+                  {editingId ? "Update the promotion settings and availability." : "Configure a new promotion for your customers."}
                 </p>
               </div>
 
@@ -622,6 +626,7 @@ export default function DiscountsPage() {
                   type="button"
                   onClick={() => {
                     setShowCreate(false);
+                    setEditingId(null);
                     setForm(EMPTY_FORM);
                   }}
                   className="
@@ -802,6 +807,9 @@ export default function DiscountsPage() {
                       </div>
 
                       <div className="flex items-center gap-2 lg:shrink-0">
+                        <button type="button" onClick={() => editDiscount(discount)} className="rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-200 transition hover:border-amber-400/40 hover:bg-amber-400/10 hover:text-amber-300">
+                          Edit
+                        </button>
                         <button
                           onClick={() =>
                             deleteDiscount(discount)
