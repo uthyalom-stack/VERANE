@@ -73,6 +73,8 @@ jobs:
         run: npm ci --include=dev
       - name: Initialize isolated local schema for build
         run: npm run db:init
+      - name: Run full regression suite
+        run: npm test
       - name: Build the Cloudflare Worker
         run: npm run cf:build
       # These are deliberately fake values. The smoke test exercises only
@@ -111,10 +113,10 @@ jobs:
       - name: Run Cloudflare Workers runtime smoke tests
         run: npm run cf:smoke
 
-      # Production deployment is deliberately opt-in: the merge commit must
-      # carry the explicit marker after all build and preview checks pass.
+      # Every successful push to main is deployed after regression, build,
+      # bundle validation and runtime smoke checks have passed.
       - name: Deploy verified Worker to Cloudflare
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[deploy-cloudflare]')) || (github.event_name == 'workflow_dispatch' && inputs.deploy_production)
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy_production)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 61aece9fb45d1e944c2368cc4b58c232
