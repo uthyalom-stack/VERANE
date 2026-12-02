@@ -159,7 +159,8 @@ export default function DiscountsPage() {
           maxUses:
             form.maxUses === ""
               ? null
-              : Number(form.maxUses),
+              : Number(form.maxUses),          startsAt: form.startsAt ? new Date(form.startsAt).toISOString() : null,
+          expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
         }),
       });
 
