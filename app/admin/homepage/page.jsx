@@ -637,7 +637,8 @@ export default function HomepageSettings() {
                       {/* One uploaded image is shared across desktop and mobile. */}
 
 
-                      {/* Text placement and appearance are managed in the Visual Builder. */}\n                      {/* BUTTON TEXT */}
+                      {/* Text placement and appearance are managed in the Visual Builder. */}
+                      {/* BUTTON TEXT */}
                       <div>
                         <label className="mb-1 block text-xs text-neutral-500">
                           Button Text
