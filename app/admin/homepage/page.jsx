@@ -161,10 +161,6 @@ export default function HomepageSettings() {
     }
   }
 
-  function reorderSections(nextSections) {
-    setSections(nextSections.map((section, sortOrder) => ({ ...section, sortOrder })));
-  }
-
   function moveSection(index, direction) {
     const newIndex = index + direction;
 
@@ -464,9 +460,285 @@ export default function HomepageSettings() {
           </div>
         )}
 
-        <HomepageVisualEditor sections={sections} onChange={updateSection} onReorder={reorderSections} onUploadImage={uploadSectionImage} onSave={saveSections} saving={saving} />
+        <HomepageVisualEditor sections={sections} onChange={updateSection} />
 
-        
+        {/* HOMEPAGE SECTION ARRANGER */}
+        <section className="mb-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111]">
+          <div className="border-b border-white/10 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">Homepage layout</p>
+            <h2 className="mt-1 text-xl font-semibold">Arrange your homepage sections</h2>
+            <p className="mt-1 text-xs text-neutral-500">Each card represents one complete homepage section. Drag a card to change its position, or use the arrows. This changes section order only.</p>
+          </div>
+          <div className="space-y-2 p-4 sm:p-5">
+            {sections.map((section, index) => {
+              const id = section.id || section.key;
+              return (
+                <div key={id} draggable onDragStart={(event) => { setDraggedSectionId(id); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); moveSectionToIndex(draggedSectionId, index); setDraggedSectionId(null); }} onDragEnd={() => setDraggedSectionId(null)} className={`group flex items-center gap-3 rounded-2xl border p-3 transition sm:p-4 ${draggedSectionId === id ? "border-amber-400 bg-amber-400/10 opacity-50" : "border-white/10 bg-black/40 hover:border-amber-400/40"}`}>
+                  <span className="cursor-grab select-none px-1 text-xl text-neutral-500 active:cursor-grabbing" aria-label="Drag section">⠿</span>
+                  <button type="button" onClick={() => document.getElementById(`homepage-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} className="min-w-0 flex-1 text-left">
+                    <span className="flex items-center gap-2"><span className="text-[10px] tabular-nums text-neutral-600">{String(index + 1).padStart(2, "0")}</span><span className="truncate text-sm font-semibold text-white">{section.title || section.key}</span></span>
+                    <span className="mt-1 block truncate text-[10px] uppercase tracking-wider text-neutral-600">{section.key} · {section.type || "section"}</span>
+                  </button>
+                  <span className={`hidden rounded-full px-2 py-1 text-[9px] font-bold uppercase sm:inline-block ${section.enabled === false ? "bg-white/5 text-neutral-500" : "bg-emerald-500/10 text-emerald-400"}`}>{section.enabled === false ? "Hidden" : "Visible"}</span>
+                  <div className="flex shrink-0 gap-1">
+                    <button type="button" aria-label={`Move ${section.title || section.key} up`} disabled={index === 0} onClick={() => moveSection(index, -1)} className="rounded-lg border border-white/10 px-2.5 py-2 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-20">↑</button>
+                    <button type="button" aria-label={`Move ${section.title || section.key} down`} disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)} className="rounded-lg border border-white/10 px-2.5 py-2 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-20">↓</button>
+                  </div>
+                </div>
+              );
+            })}
+            {sections.length === 0 && <p className="py-8 text-center text-sm text-neutral-500">No homepage sections to arrange yet.</p>}
+          </div>
+          <div className="border-t border-white/10 px-5 py-3 text-[10px] text-neutral-600">Your changes are saved with the main Save Changes button. No separate page preview is loaded here.</div>
+        </section>
+
+        {/* SECTIONS */}
+        {sections.length === 0 ? (
+
+          <div className="rounded-3xl border border-white/10 bg-neutral-950 py-24 text-center">
+
+            <p className="font-semibold">
+              No homepage sections found.
+            </p>
+
+            <p className="mt-2 text-sm text-neutral-600">
+              Add your first section above.
+            </p>
+
+          </div>
+
+        ) : (
+
+          <div className="space-y-6">
+
+            {sections.map(
+              (section, index) => {
+
+                const sectionId =
+                  section.id || section.key;
+
+                return (
+                  <details
+                    key={sectionId}
+                    id={`homepage-section-${sectionId}`}
+                    className="rounded-2xl border border-white/10 bg-neutral-950 p-4 sm:p-5"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-white">{section.title || section.key}</span>
+                        <span className="mt-1 block truncate text-[10px] uppercase tracking-wider text-neutral-600">{section.key} · {section.type || "section"}</span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-3 py-1.5 text-[10px] font-bold ${section.enabled ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-neutral-500"}`}>{section.enabled ? "Visible" : "Hidden"} · Edit</span>
+                    </summary>
+                    <div className="pt-5">
+                      <button type="button" onClick={() => updateSection(sectionId, "enabled", !section.enabled)} className={`mb-4 rounded-lg px-3 py-2 text-xs font-semibold ${section.enabled ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-neutral-400"}`}>{section.enabled ? "Section is visible · Hide it" : "Section is hidden · Show it"}</button>
+                    {/* FIELDS */}
+                    <div className="grid gap-4 md:grid-cols-2">
+
+                      {/* TITLE */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Title
+                        </label>
+
+                        <input
+                          value={
+                            section.title || ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "title",
+                              event.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                        />
+                      </div>
+
+                      {/* SUBTITLE */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Subtitle
+                        </label>
+
+                        <input
+                          value={
+                            section.subtitle || ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "subtitle",
+                              event.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                        />
+                      </div>
+
+                      {/* DESCRIPTION */}
+                      <div className="md:col-span-2">
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Description
+                        </label>
+
+                        <textarea
+                          value={
+                            section.description ||
+                            ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "description",
+                              event.target.value
+                            )
+                          }
+                          rows={3}
+                          className="w-full resize-y rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                        />
+                      </div>
+
+                      {/* DESKTOP IMAGE */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Section Image (desktop and mobile)
+                        </label>
+
+                        <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/10 bg-black px-4 py-6 text-sm text-neutral-400 transition hover:border-amber-400/40 hover:text-white">
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                            className="hidden"
+                            onChange={(event) =>
+                              uploadSectionImage(
+                                sectionId,
+                                "image",
+                                event.target.files?.[0]
+                              )
+                            }
+                          />
+
+                          Choose Section Image
+                        </label>
+
+                        {section.image && (
+                          <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-black">
+                            <img
+                              src={section.image}
+                              alt=""
+                              className="h-32 w-full object-cover"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* One uploaded image is shared across desktop and mobile. */}
+
+
+                      {/* Text placement and appearance are managed in the Visual Builder. */}
+                      {/* BUTTON TEXT */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Button Text
+                        </label>
+
+                        <input
+                          value={
+                            section.buttonText ||
+                            ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "buttonText",
+                              event.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                          placeholder="Shop Now"
+                        />
+                      </div>
+
+                      {/* BUTTON LINK */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Button Link
+                        </label>
+
+                        <input
+                          value={
+                            section.buttonLink ||
+                            ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "buttonLink",
+                              event.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                          placeholder="/catalog"
+                        />
+                      </div>
+
+                      {/* SECONDARY BUTTON TEXT */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Secondary Button Text
+                        </label>
+
+                        <input
+                          value={
+                            section.secondaryButtonText ||
+                            ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "secondaryButtonText",
+                              event.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                          placeholder="Explore Collection"
+                        />
+                      </div>
+
+                      {/* SECONDARY BUTTON LINK */}
+                      <div>
+                        <label className="mb-1 block text-xs text-neutral-500">
+                          Secondary Button Link
+                        </label>
+
+                        <input
+                          value={
+                            section.secondaryButtonLink ||
+                            ""
+                          }
+                          onChange={(event) =>
+                            updateSection(
+                              sectionId,
+                              "secondaryButtonLink",
+                              event.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-black px-4 py-3 text-sm outline-none transition focus:border-amber-400/40"
+                          placeholder="/catalog"
+                        />
+                      </div>
+
+                    </div>
+                    </div>
+                  </details>
+                );
+              }
+            )}
+
+          </div>
+        )}
       </div>
     </main>
   );
