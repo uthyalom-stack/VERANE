@@ -9,6 +9,7 @@ export default function HomepageEditorBridge() {
 
     let state = { sections: [], selectedSection: "hero", selectedLayer: "title", device: "desktop" };
     let active = null;
+    let lastFocusedSection = null;
 
     const defaults = {
       subtitle: { x: 8, y: 18, color: "#d0bd9d", fontSize: 12, align: "left" },
@@ -42,6 +43,10 @@ export default function HomepageEditorBridge() {
         const key = section.key || section.id;
         const root = document.querySelector(`[data-homepage-section="${CSS.escape(key)}"]`);
         if (!root) continue;
+        if (key === state.selectedSection && lastFocusedSection !== key) {
+          root.scrollIntoView({ behavior: "smooth", block: "center" });
+          lastFocusedSection = key;
+        }
         const orderNode = document.querySelector(`[data-homepage-order="${CSS.escape(key)}"]`);
         if (orderNode) {
           orderNode.style.order = String(section.sortOrder ?? orderNode.style.order ?? 0);
@@ -156,6 +161,7 @@ export default function HomepageEditorBridge() {
     document.addEventListener("pointerup", pointerUp, true);
     document.addEventListener("pointercancel", pointerUp, true);
     document.addEventListener("click", stopLinks, true);
+    post("VERANE_EDITOR_READY");
     return () => {
       window.removeEventListener("message", receive);
       document.removeEventListener("pointerdown", pointerDown, true);
