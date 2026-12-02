@@ -473,7 +473,7 @@ export default async function HomePage() {
               <div className="verane-homepage-copy max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
 
                 {uthy.subtitle && (
-                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(uthy, "subtitle")}>
                     {uthy.subtitle}
                   </p>
                 )}
@@ -483,7 +483,7 @@ export default async function HomePage() {
                 </h2>
 
                 {uthy.description && (
-                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
+                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(uthy, "description")}>
                     {uthy.description}
                   </p>
                 )}
@@ -553,17 +553,17 @@ export default async function HomePage() {
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
 
                 {alomziee.subtitle && (
-                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(alomziee, "subtitle")}>
                     {alomziee.subtitle}
                   </p>
                 )}
 
-                <h2 className="text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white">
+                <h2 className="text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white" style={homepageElementStyle(alomziee, "title")}>
                   {alomziee.title}
                 </h2>
 
                 {alomziee.description && (
-                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
+                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(alomziee, "description")}>
                     {alomziee.description}
                   </p>
                 )}
@@ -574,7 +574,7 @@ export default async function HomePage() {
                       alomziee.buttonLink ||
                       "/catalog?brand=ALOMZIEE_FOOTIES"
                     }
-                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg"
+                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg" style={homepageElementStyle(alomziee, "button")}
                   >
                     {alomziee.buttonText} →
                   </Link>
@@ -634,7 +634,7 @@ export default async function HomePage() {
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
             <div className="verane-homepage-copy max-w-xl" data-position={collaborationsSection?.contentPosition || "left"} style={homepageCopyStyle(collaborationsSection)}>
               {collaborationsSection.subtitle && (
-                <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+                <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(collaborationsSection, "subtitle")}>
                   {collaborationsSection.subtitle}
                 </p>
               )}
@@ -644,7 +644,7 @@ export default async function HomePage() {
               </h2>
 
               {collaborationsSection.description && (
-                <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
+                <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(collaborationsSection, "description")}>
                   {collaborationsSection.description}
                 </p>
               )}
@@ -777,7 +777,7 @@ export default async function HomePage() {
           <div className="verane-homepage-copy relative z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
 
             {story.subtitle && (
-              <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+              <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(story, "subtitle")}>
                 {story.subtitle}
               </p>
             )}
