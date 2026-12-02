@@ -466,7 +466,7 @@ export default function HomepageSettings() {
 
         <HomepageVisualEditor sections={sections} onChange={updateSection} onReorder={reorderSections} onUploadImage={uploadSectionImage} onSave={saveSections} saving={saving} />
 
-        <p className="mt-5 text-center text-xs text-neutral-600">Select an element in the live homepage to edit it. Use the section controls in the editor to reorder or hide sections.</p>
+        
       </div>
     </main>
   );
