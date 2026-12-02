@@ -55,6 +55,13 @@ export default function SeasonalThemesPage() {
     [selected]
   );
 
+  useEffect(() => {
+    if (!selected || !selectedPreset) return undefined;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("theme-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selected?.id, selectedPreset?.id]);
   const filteredPresets = useMemo(
     () => category === "All" ? SEASONAL_THEME_PRESETS : SEASONAL_THEME_PRESETS.filter((preset) => preset.category === category),
     [category]
