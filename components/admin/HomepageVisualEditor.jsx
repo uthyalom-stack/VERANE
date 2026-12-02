@@ -1,221 +1,211 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-const TEXT_FIELDS = {
-  subtitle: ["subtitle", "Subtitle"],
-  title: ["title", "Heading"],
-  description: ["description", "Description"],
-  button: ["buttonText", "Button label"],
-  secondaryButton: ["secondaryButtonText", "Second button label"],
+const LAYERS = [
+  { key: "subtitle", label: "Subtitle", sample: "UTHY LUXURY" },
+  { key: "title", label: "Heading", sample: "CLOTHED DIFFERENTLY." },
+  { key: "description", label: "Description", sample: "Made with intention. Designed to stand apart." },
+  { key: "button", label: "Main button", sample: "EXPLORE COLLECTION" },
+  { key: "secondaryButton", label: "Second button", sample: "DISCOVER MORE" },
+];
+const DEFAULTS = {
+  subtitle: { x: 8, y: 18, color: "#d0bd9d", fontSize: 12, align: "left" },
+  title: { x: 8, y: 34, color: "#ffffff", fontSize: 72, align: "left" },
+  description: { x: 8, y: 57, color: "#dedbd5", fontSize: 14, align: "left" },
+  button: { x: 8, y: 78, color: "#111111", fontSize: 11, align: "left" },
+  secondaryButton: { x: 42, y: 78, color: "#ffffff", fontSize: 11, align: "left" },
 };
-const BASE_STYLE = {
-  subtitle: { color: "#d0bd9d", fontSize: 12, align: "left", fontWeight: "600" },
-  title: { color: "#ffffff", fontSize: 72, align: "left", fontWeight: "400" },
-  description: { color: "#dedbd5", fontSize: 16, align: "left", fontWeight: "400" },
-  button: { color: "#111111", fontSize: 12, align: "left", fontWeight: "700", backgroundColor: "#fbbf24", borderRadius: 999 },
-  secondaryButton: { color: "#ffffff", fontSize: 12, align: "left", fontWeight: "700", backgroundColor: "transparent", borderRadius: 999 },
-};
-const IMAGE_BASE = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, overlayOpacity: 100 };
-const idOf = (section) => String(section?.key || section?.id || "");
-const updateIdOf = (section) => String(section?.id || section?.key || "");
-const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
+const readLayer = (layout, key) => ({ ...DEFAULTS[key], ...(layout?.[key] || {}) });
+const getSectionId = (section) => String(section?.key || section?.id || "");
 
-export default function HomepageVisualEditor({ sections = [], onChange, onReorder, onUploadImage, onSave, saving = false }) {
-  const [selectedSection, setSelectedSection] = useState("");
-  const [selectedLayer, setSelectedLayer] = useState("title");
+export default function HomepageVisualEditor({ sections = [], onChange, onUploadImage, onReorder }) {
+  const [sectionId, setSectionId] = useState("");
+  const [layerKey, setLayerKey] = useState("title");
   const [device, setDevice] = useState("desktop");
   const [fullscreen, setFullscreen] = useState(false);
-  const [showPanel, setShowPanel] = useState(true);
-  const [bridgeReady, setBridgeReady] = useState(false);
-  const frameRef = useRef(null);
-  const hostRef = useRef(null);
-  const [hostWidth, setHostWidth] = useState(0);
-  const section = sections.find((item) => idOf(item) === selectedSection) || sections[0];
-  const sectionKey = String(section?.key || section?.id || "");
-  const activeLayer = selectedLayer === "image" ? "image" : selectedLayer;
-  const style = { ...(BASE_STYLE[activeLayer] || {}), ...(section?.copyLayout?.[activeLayer] || {}) };
-  const image = { ...IMAGE_BASE, ...(section?.copyLayout?.image?.[device] || {}) };
-  const viewportWidth = device === "desktop" ? 1440 : 390;
-  const scale = Math.min(1, hostWidth > 0 ? hostWidth / viewportWidth : 1);
-  const availableLayers = useMemo(() => {
-    if (!section) return [];
-    return [
-      ["subtitle", "Subtitle", section.subtitle],
-      ["title", "Heading", section.title],
-      ["description", "Description", section.description],
-      ["button", "Main button", section.buttonText],
-      ["secondaryButton", "Second button", section.secondaryButtonText],
-      ["image", "Background image", section.image],
-    ].filter((item) => item[2]);
-  }, [section]);
+  const [zoomMode, setZoomMode] = useState("fit");
+  const previewRef = useRef(null);
+  const [previewScale, setPreviewScale] = useState(0.4);
+  const dragRef = useRef(null);
 
-  const sendState = useCallback(() => {
-    const frame = frameRef.current;
-    if (!frame?.contentWindow) return;
-    frame.contentWindow.postMessage({
-      type: "VERANE_EDITOR_STATE",
-      sections,
-      selectedSection: sectionKey,
-      selectedLayer,
-      device,
-    }, window.location.origin);
-  }, [sections, sectionKey, selectedLayer, device]);
+  const sectionKey = sectionId || getSectionId(sections[0]);
+  const design = useMemo(() => {
+    const mobile = device === "mobile";
+    const height = mobile
+      ? (sectionKey === "hero" ? 844 : ["uthy", "alomziee", "collaborations", "story"].includes(sectionKey) ? 585 : 520)
+      : (sectionKey === "hero" ? 900 : ["uthy", "alomziee"].includes(sectionKey) ? 675 : ["collaborations", "story"].includes(sectionKey) ? 585 : 520);
+    return { width: mobile ? 390 : 1440, height };
+  }, [device, sectionKey]);
 
   useEffect(() => {
-    if (!selectedSection && sections.length) setSelectedSection(idOf(sections[0]));
-  }, [sections, selectedSection]);
-
-  useEffect(() => {
-    const measure = () => setHostWidth(hostRef.current?.clientWidth || 0);
+    const node = previewRef.current;
+    if (!node) return;
+    const measure = () => {
+      if (zoomMode === "actual") {
+        setPreviewScale(1);
+        return;
+      }
+      const availableWidth = Math.max(1, node.clientWidth - 24);
+      const availableHeight = Math.max(1, node.clientHeight - 24);
+      // Fit the complete section artboard into the available workspace. Unlike
+      // the old fixed thumbnail, this can scale up as well as down.
+      setPreviewScale(Math.min(availableWidth / design.width, availableHeight / design.height));
+    };
     measure();
     const observer = new ResizeObserver(measure);
-    if (hostRef.current) observer.observe(hostRef.current);
-    window.addEventListener("resize", measure);
-    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
-  }, [fullscreen, showPanel]);
-
-  useEffect(() => { sendState(); }, [sendState]);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [design, zoomMode, fullscreen]);
 
   useEffect(() => {
-    const receive = (event) => {
-      if (event.origin !== window.location.origin) return;
-      const data = event.data || {};
-      if (data.type === "VERANE_EDITOR_READY") { setBridgeReady(true); sendState(); }
-      if (data.type === "VERANE_EDITOR_SELECT") {
-        if (data.sectionKey) setSelectedSection(data.sectionKey);
-        if (data.layerKey) setSelectedLayer(data.layerKey);
-      }
-    };
-    window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
-  }, [sendState]);
+    if (!sections.length) { setSectionId(""); return; }
+    if (!sections.some((item) => getSectionId(item) === sectionId)) {
+      setSectionId(getSectionId(sections[0]));
+    }
+  }, [sections, sectionId]);
 
-  function patchSection(field, value) {
-    if (section) onChange(updateIdOf(section), field, value);
-  }
-  function patchStyle(patch) {
+  const section = sections.find((item) => getSectionId(item) === sectionId) || sections[0];
+  const layout = section?.copyLayout || {};
+  const availableLayers = useMemo(() => LAYERS.filter(({ key }) => {
+    if (key === "subtitle") return Boolean(section?.subtitle);
+    if (key === "title") return Boolean(section?.title);
+    if (key === "description") return Boolean(section?.description);
+    if (key === "button") return Boolean(section?.buttonText);
+    return Boolean(section?.secondaryButtonText);
+  }), [section]);
+  useEffect(() => {
+    if (availableLayers.length && !availableLayers.some((item) => item.key === layerKey)) {
+      setLayerKey(availableLayers[0].key);
+    }
+  }, [availableLayers, layerKey]);
+
+  const selected = readLayer(layout, layerKey);
+  const imageLayout = { x: 50, y: 50, zoom: 1, fit: "cover", ...(layout?.image?.[device] || {}) };
+  function updateLayer(key, patch) {
     if (!section) return;
-    patchSection("copyLayout", {
-      ...(section.copyLayout || {}),
-      [activeLayer]: { ...(BASE_STYLE[activeLayer] || {}), ...(section.copyLayout?.[activeLayer] || {}), ...patch },
-    });
+    const next = { ...(section.copyLayout || {}), [key]: { ...readLayer(section.copyLayout, key), ...patch } };
+    onChange(section.id || section.key, "copyLayout", next);
   }
-  function patchImage(patch) {
+  function updateImage(patch) {
     if (!section) return;
-    patchSection("copyLayout", {
+    const next = {
       ...(section.copyLayout || {}),
       image: {
         ...(section.copyLayout?.image || {}),
-        [device]: { ...IMAGE_BASE, ...(section.copyLayout?.image?.[device] || {}), ...patch },
+        [device]: { ...imageLayout, ...patch },
       },
-    });
+    };
+    onChange(section.id || section.key, "copyLayout", next);
   }
   function moveSection(direction) {
-    const index = sections.findIndex((item) => idOf(item) === idOf(section));
-    const next = index + direction;
-    if (index < 0 || next < 0 || next >= sections.length) return;
+    if (!onReorder || !section) return;
+    const index = sections.findIndex((item) => getSectionId(item) === getSectionId(section));
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= sections.length) return;
     const ordered = [...sections];
-    [ordered[index], ordered[next]] = [ordered[next], ordered[index]];
-    onReorder?.(ordered.map((item, sortOrder) => ({ ...item, sortOrder })));
+    [ordered[index], ordered[nextIndex]] = [ordered[nextIndex], ordered[index]];
+    onReorder(ordered.map((item, sortOrder) => ({ ...item, sortOrder })));
   }
-  function chooseLayer(key) { setSelectedLayer(key); }
+  function updatePosition(event) {
+    if (!dragRef.current || !section) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    updateLayer(dragRef.current, {
+      x: Math.round(Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100))),
+      y: Math.round(Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100))),
+    });
+  }
+  function layerText(key) {
+    if (key === "subtitle") return section.subtitle;
+    if (key === "title") return section.title;
+    if (key === "description") return section.description;
+    if (key === "button") return section.buttonText;
+    return section.secondaryButtonText;
+  }
+  if (!section) return null;
 
-  const editor = (
-    <section className={fullscreen ? "fixed inset-0 z-[120] flex flex-col bg-[#080808] text-white" : "my-6 overflow-hidden rounded-3xl border border-white/10 bg-[#090909] text-white shadow-2xl"}>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#101010] px-4 py-3 sm:px-5">
+  const sectionOverlay = { hero: "linear-gradient(to bottom,rgba(0,0,0,.8),rgba(0,0,0,.5),#070707),linear-gradient(to right,rgba(0,0,0,.9),rgba(0,0,0,.3),transparent)", uthy: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", alomziee: "linear-gradient(to right,#000,rgba(0,0,0,.75),transparent)", collaborations: "linear-gradient(to right,#000,rgba(0,0,0,.85),transparent)", story: "linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.75))" }[section.key] || "none";
+  const previewBackground = section.image ? `${sectionOverlay === "none" ? "" : sectionOverlay + ","}url("${section.image}")` : sectionOverlay === "none" ? "linear-gradient(135deg,#111,#070707)" : sectionOverlay;
+
+  return (
+    <section className={`${fullscreen ? "fixed inset-0 z-[150] flex flex-col rounded-none" : "overflow-hidden rounded-2xl"} border border-white/10 bg-[#111] text-white`}>
+      <div className="border-b border-white/10 px-4 py-4 sm:px-5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-400">01 · Visual builder</p>
+        <h2 className="mt-1 text-lg font-semibold">Homepage section editor</h2>
+        <p className="mt-1 text-xs leading-relaxed text-neutral-500">Work on the complete section at its real desktop or mobile proportions. Fit it to the workspace or inspect it at 100% size.</p>
+      </div>
+      <div className="grid min-h-0 flex-1 gap-4 overflow-auto p-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="space-y-4">
+          <label className="block text-xs text-neutral-400">Choose a homepage section
+            <select value={getSectionId(section)} onChange={(event) => { setSectionId(event.target.value); setLayerKey("title"); }} className="mt-2 w-full rounded-xl border border-white/10 bg-black px-3 py-3 text-sm text-white">
+              {sections.map((item) => <option key={getSectionId(item)} value={getSectionId(item)}>{item.title || item.key}</option>)}
+            </select>
+          </label>
+          <div>
+            <p className="mb-2 text-xs text-neutral-400">Select an element</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
+              {availableLayers.map((item) => <button key={item.key} type="button" onClick={() => setLayerKey(item.key)} className={`rounded-lg border px-3 py-2.5 text-left text-xs ${layerKey === item.key ? "border-amber-400/60 bg-amber-400/10 text-amber-200" : "border-white/10 bg-black/40 text-neutral-400"}`}>{item.label}</button>)}
+              {!availableLayers.length && <p className="text-xs text-neutral-500">Add a heading or text in Section Content to make it editable here.</p>}
+            </div>
+          </div>
+          <div className="flex gap-2 rounded-lg border border-white/10 bg-black p-1">
+            {["desktop", "mobile"].map((mode) => <button key={mode} type="button" onClick={() => setDevice(mode)} className={`flex-1 rounded-md px-3 py-2 text-xs capitalize ${device === mode ? "bg-white text-black" : "text-neutral-400"}`}>{mode}</button>)}
+          </div>
+        </aside>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[.24em] text-amber-400">VÉRANE · Visual homepage editor</p>
-          <h2 className="mt-1 text-base font-semibold sm:text-lg">Select anything on your homepage to edit it</h2>
-          <p className="mt-1 hidden text-xs text-neutral-500 sm:block">The live storefront components are shown here. Select text, buttons or images directly in the preview.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-3 py-2 text-[10px] ${bridgeReady ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-neutral-500"}`}>{bridgeReady ? "Preview connected" : "Connecting preview…"}</span>
-          <button type="button" onClick={() => setShowPanel((v) => !v)} className="rounded-full border border-white/15 px-3 py-2 text-xs">{showPanel ? "Hide settings" : "Show settings"}</button>
-          <button type="button" onClick={() => setFullscreen((v) => !v)} className="rounded-full border border-white/15 px-3 py-2 text-xs">{fullscreen ? "Exit full screen" : "Full screen"}</button>
-          <button type="button" onClick={onSave} disabled={saving} className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{saving ? "Saving…" : "Save changes"}</button>
-        </div>
-      </header>
-      <div className={`grid min-h-0 flex-1 ${showPanel ? "lg:grid-cols-[minmax(0,1fr)_330px]" : "grid-cols-1"}`}>
-        <div className="flex min-h-[68vh] min-w-0 flex-col bg-[#050505]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
-            <div className="flex items-center gap-2 text-[11px] text-neutral-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Live homepage
-              <span className="text-neutral-700">/</span>
-              <span className="max-w-[180px] truncate">{section?.title || sectionKey || "Homepage"}</span>
-            </div>
-            <div className="flex items-center gap-1 rounded-full border border-white/10 bg-black p-1">
-              {["desktop", "mobile"].map((value) => <button key={value} type="button" onClick={() => setDevice(value)} className={`rounded-full px-3 py-1.5 text-[10px] capitalize ${device === value ? "bg-white text-black" : "text-neutral-400"}`}>{value}</button>)}
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-neutral-500">
+            <span>Full section · {device} · {design.width} × {design.height}px</span>
+            <div className="flex flex-wrap gap-1">
+              <button type="button" onClick={() => setZoomMode("fit")} className={`rounded-md px-3 py-1.5 ${zoomMode === "fit" ? "bg-white text-black" : "bg-black text-neutral-400"}`}>Fit</button>
+              <button type="button" onClick={() => setZoomMode("actual")} className={`rounded-md px-3 py-1.5 ${zoomMode === "actual" ? "bg-white text-black" : "bg-black text-neutral-400"}`}>100%</button>
+              <button type="button" onClick={() => setFullscreen((value) => !value)} className="rounded-md bg-black px-3 py-1.5 text-neutral-300">{fullscreen ? "Exit full screen" : "Expand editor"}</button>
             </div>
           </div>
-          <div ref={hostRef} className="min-h-0 flex-1 overflow-auto p-2 sm:p-4">
-            <div className="mx-auto origin-top-left" style={{ width: viewportWidth * scale, height: (device === "desktop" ? 2600 : 3200) * scale }}>
-              <iframe
-                key={device}
-                ref={frameRef}
-                title="Actual VÉRANE homepage editor"
-                src="/?homepageEditorPreview=1"
-                onLoad={() => { setBridgeReady(false); window.setTimeout(sendState, 150); }}
-                className="block border-0 bg-[#070707]"
-                style={{ width: viewportWidth, height: device === "desktop" ? 2600 : 3200, transform: `scale(${scale})`, transformOrigin: "top left" }}
-              />
+          <div ref={previewRef} className="relative mx-auto flex w-full items-center justify-center overflow-auto rounded-xl bg-[#080808]" style={{ height: fullscreen ? "calc(100dvh - 230px)" : "min(68vh, 680px)", minHeight: fullscreen ? 300 : 360 }}>
+            <div className="relative overflow-hidden rounded-xl border border-white/15 touch-none shadow-2xl" style={{ width: design.width * previewScale, height: design.height * previewScale, flex: "0 0 auto" }}>
+              <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#070707", backgroundImage: previewBackground, backgroundSize: imageLayout.fit === "contain" ? "contain" : "cover", backgroundPosition: `${imageLayout.x}% ${imageLayout.y}%`, backgroundRepeat: "no-repeat" }} onPointerMove={updatePosition} onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }}>
+            {availableLayers.map((item) => {
+              const pos = readLayer(layout, item.key);
+              const active = layerKey === item.key;
+              const isButton = item.key === "button" || item.key === "secondaryButton";
+              return <button key={item.key} type="button" onPointerDown={(event) => { event.preventDefault(); setLayerKey(item.key); dragRef.current = item.key; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerUp={() => { dragRef.current = null; }} className={`absolute max-w-[82%] cursor-move touch-none break-words ${active ? "z-20 outline outline-1 outline-dashed outline-amber-300 outline-offset-4" : "z-10"}`} style={{ left: `${pos.x}%`, top: `${pos.y}%`, transform: "translate(-8%, -20%)", color: pos.color, fontSize: `${pos.fontSize}px`, textAlign: pos.align, fontWeight: item.key === "title" ? 500 : 400, lineHeight: item.key === "title" ? 1.05 : 1.4, background: item.key === "button" ? (["hero", "collaborations"].includes(section.key) ? "#fbbf24" : ["uthy", "alomziee"].includes(section.key) ? "#ffffff" : "rgba(255,255,255,.08)") : item.key === "secondaryButton" ? "rgba(0,0,0,.35)" : "transparent", border: isButton ? "1px solid rgba(255,255,255,.45)" : "none", borderRadius: isButton ? 999 : 0, padding: isButton ? "14px 32px" : 0 }}>{layerText(item.key) || item.sample}</button>;
+            })}
+              </div>
             </div>
           </div>
-        </div>
-        {showPanel && <aside className="max-h-[48vh] space-y-4 overflow-y-auto border-t border-white/10 bg-[#101010] p-4 lg:max-h-none lg:border-l lg:border-t-0">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-neutral-500">Selected item</p>
-            <h3 className="mt-1 text-lg font-semibold">{activeLayer === "image" ? "Background image" : (BASE_STYLE[activeLayer] ? ({ subtitle: "Subtitle", title: "Heading", description: "Description", button: "Main button", secondaryButton: "Second button" }[activeLayer]) : "Homepage section")}</h3>
-            <p className="mt-1 text-xs text-neutral-500">Section: {section?.title || sectionKey || "—"}</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => moveSection(-1)} className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-neutral-300">Move section up</button>
+            <button type="button" onClick={() => moveSection(1)} className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-neutral-300">Move section down</button>
           </div>
-          <div className="space-y-2">
-            <label className="block text-xs text-neutral-400">Homepage section
-              <select value={sectionKey} onChange={(e) => setSelectedSection(e.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-black px-3 py-3 text-sm text-white">
-                {sections.map((item) => <option key={idOf(item)} value={item.key || item.id}>{item.title || item.key}</option>)}
-              </select>
+          <div className="mt-3 space-y-3 rounded-xl border border-white/10 bg-black/40 p-3">
+            <p className="text-xs font-semibold text-neutral-300">Background image · {device}</p>
+            <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-white/15 px-3 py-3 text-xs text-neutral-300">Replace image
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(section.id || section.key, "image", file); event.target.value = ""; }} />
             </label>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => moveSection(-1)} className="flex-1 rounded-xl border border-white/10 bg-black py-2.5 text-xs">↑ Move section up</button>
-              <button type="button" onClick={() => moveSection(1)} className="flex-1 rounded-xl border border-white/10 bg-black py-2.5 text-xs">↓ Move section down</button>
-            </div>
-            <button type="button" onClick={() => patchSection("enabled", section?.enabled === false)} className="w-full rounded-xl border border-white/10 bg-black py-2.5 text-xs">{section?.enabled === false ? "Show this section" : "Hide this section"}</button>
+            <label className="block text-xs text-neutral-400">Image horizontal position · {imageLayout.x}%<input type="range" min="0" max="100" value={imageLayout.x} onChange={(event) => updateImage({ x: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
+            <label className="block text-xs text-neutral-400">Image vertical position · {imageLayout.y}%<input type="range" min="0" max="100" value={imageLayout.y} onChange={(event) => updateImage({ y: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
+            <label className="block text-xs text-neutral-400">Image zoom · {imageLayout.zoom.toFixed(2)}×<input type="range" min="1" max="2.5" step="0.01" value={imageLayout.zoom} onChange={(event) => updateImage({ zoom: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
+            <label className="block text-xs text-neutral-400">Image fit<select value={imageLayout.fit} onChange={(event) => updateImage({ fit: event.target.value })} className="mt-1 w-full rounded-lg border border-white/10 bg-neutral-950 px-3 py-2 text-sm text-white"><option value="cover">Fill section</option><option value="contain">Show full image</option></select></label>
           </div>
-          <div>
-            <p className="mb-2 text-xs font-semibold text-neutral-300">Click an item on the homepage</p>
-            <div className="grid grid-cols-2 gap-2">
-              {availableLayers.map(([key, label]) => <button key={key} type="button" onClick={() => chooseLayer(key)} className={`rounded-xl border px-3 py-3 text-left text-xs ${selectedLayer === key ? "border-amber-400 bg-amber-400/10 text-amber-200" : "border-white/10 bg-black text-neutral-400"}`}>{label}</button>)}
-            </div>
-          </div>
-          {activeLayer === "image" ? <div className="space-y-3 rounded-2xl border border-white/10 bg-black/50 p-3">
-            <p className="text-xs font-semibold">Image appearance · {device}</p>
-            <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/15 bg-neutral-950 px-3 py-3 text-xs text-neutral-300 hover:border-amber-400/50">
-              Replace homepage image
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(updateIdOf(section), "image", file); event.target.value = ""; }} />
+          {availableLayers.length > 0 && <div className="mt-3 grid gap-3 rounded-xl border border-white/10 bg-black/40 p-3 sm:grid-cols-2">
+            <label className="text-xs text-neutral-400">Horizontal · {selected.x}%
+              <input type="range" min="0" max="100" value={selected.x} onChange={(event) => updateLayer(layerKey, { x: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" />
             </label>
-            {[
-              ["x","Horizontal position",0,100,"%"],["y","Vertical position",0,100,"%"],["zoom","Zoom",1,2.5,"×"],["brightness","Brightness",40,160,"%"],["contrast","Contrast",40,160,"%"],["saturation","Saturation",0,180,"%"],["opacity","Image opacity",20,100,"%"],["blur","Blur",0,12,"px"],["overlayOpacity","Overlay strength",0,100,"%"],
-            ].map(([key,label,min,max,unit]) => <label key={key} className="block text-xs text-neutral-400">{label} · {image[key]}{unit}<input type="range" min={min} max={max} step={key === "zoom" ? .01 : 1} value={image[key]} onChange={(e) => patchImage({ [key]: Number(e.target.value) })} className="mt-2 w-full accent-amber-400" /></label>)}
-            <label className="block text-xs text-neutral-400">Image fit<select value={image.fit} onChange={(e) => patchImage({ fit: e.target.value })} className="mt-1.5 w-full rounded-lg border border-white/10 bg-neutral-950 p-2 text-sm"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
-          </div> : <div className="space-y-3 rounded-2xl border border-white/10 bg-black/50 p-3">
-            <p className="text-xs font-semibold">Content and appearance</p>
-            {TEXT_FIELDS[activeLayer] && <label className="block text-xs text-neutral-400">{TEXT_FIELDS[activeLayer][1]}
-              {activeLayer === "description" ? <textarea rows={4} value={section?.[TEXT_FIELDS[activeLayer][0]] || ""} onChange={(e) => patchSection(TEXT_FIELDS[activeLayer][0], e.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-3 text-sm text-white" /> : <input value={section?.[TEXT_FIELDS[activeLayer][0]] || ""} onChange={(e) => patchSection(TEXT_FIELDS[activeLayer][0], e.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-3 text-sm text-white" />}
-            </label>}
-            {activeLayer === "button" && <label className="block text-xs text-neutral-400">Button destination<input value={section?.buttonLink || ""} onChange={(e) => patchSection("buttonLink", e.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-3 text-sm text-white" /></label>}
-            {activeLayer === "secondaryButton" && <label className="block text-xs text-neutral-400">Button destination<input value={section?.secondaryButtonLink || ""} onChange={(e) => patchSection("secondaryButtonLink", e.target.value)} className="mt-1.5 w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-3 text-sm text-white" /></label>}
-            <label className="block text-xs text-neutral-400">Text colour<input type="color" value={style.color || "#ffffff"} onChange={(e) => patchStyle({ color: e.target.value })} className="mt-1.5 h-10 w-full rounded-lg bg-neutral-950" /></label>
-            <label className="block text-xs text-neutral-400">Text size · {style.fontSize}px<input type="range" min="8" max="144" value={style.fontSize || 16} onChange={(e) => patchStyle({ fontSize: Number(e.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
-            <label className="block text-xs text-neutral-400">Alignment<select value={style.align || "left"} onChange={(e) => patchStyle({ align: e.target.value })} className="mt-1.5 w-full rounded-lg border border-white/10 bg-neutral-950 p-2.5 text-sm"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label>
-            <label className="block text-xs text-neutral-400">Font weight<select value={style.fontWeight || "400"} onChange={(e) => patchStyle({ fontWeight: e.target.value })} className="mt-1.5 w-full rounded-lg border border-white/10 bg-neutral-950 p-2.5 text-sm"><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label>
-            {(activeLayer === "button" || activeLayer === "secondaryButton") && <>
-              <label className="block text-xs text-neutral-400">Button background<input type="color" value={style.backgroundColor && style.backgroundColor !== "transparent" ? style.backgroundColor : "#111111"} onChange={(e) => patchStyle({ backgroundColor: e.target.value })} className="mt-1.5 h-10 w-full rounded-lg bg-neutral-950" /></label>
-              <label className="block text-xs text-neutral-400">Button shape · {style.borderRadius ?? 999}px<input type="range" min="0" max="999" value={style.borderRadius ?? 999} onChange={(e) => patchStyle({ borderRadius: Number(e.target.value) })} className="mt-2 w-full accent-amber-400" /></label>
-            </>}
+            <label className="text-xs text-neutral-400">Vertical · {selected.y}%
+              <input type="range" min="0" max="100" value={selected.y} onChange={(event) => updateLayer(layerKey, { y: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" />
+            </label>
+            <label className="text-xs text-neutral-400">Text colour
+              <input type="color" value={selected.color} onChange={(event) => updateLayer(layerKey, { color: event.target.value })} className="mt-2 h-9 w-full rounded-lg border border-white/10 bg-neutral-950 p-1" />
+            </label>
+            <label className="text-xs text-neutral-400">Text size · {selected.fontSize}px
+              <input type="range" min="8" max="96" value={selected.fontSize} onChange={(event) => updateLayer(layerKey, { fontSize: Number(event.target.value) })} className="mt-2 w-full accent-amber-400" />
+            </label>
+            <label className="text-xs text-neutral-400 sm:col-span-2">Text alignment
+              <select value={selected.align} onChange={(event) => updateLayer(layerKey, { align: event.target.value })} className="mt-1 w-full rounded-lg border border-white/10 bg-neutral-950 px-3 py-2 text-sm text-white"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+            </label>
           </div>}
-          <p className="text-[10px] leading-relaxed text-neutral-600">Edits are a draft in this editor until you save. The public homepage is not changed until saving succeeds.</p>
-        </aside>}
+        </div>
       </div>
     </section>
   );
-  return editor;
 }
