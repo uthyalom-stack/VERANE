@@ -59,6 +59,7 @@ export async function POST(request) {
       fulfillmentType,
       selectedCourier,
       requestedPickupDate,
+      discountCode,
     } = body;
 
     if (!Array.isArray(rawItems) || rawItems.length === 0) {
@@ -92,10 +93,13 @@ export async function POST(request) {
       selectedCourier,
       requestedPickupDate,
       receiverAddress,
+      discountCode,
     });
 
     const trustedSubtotal = calculation.subtotal;
     const trustedShippingFee = calculation.shippingFee;
+    const trustedDiscount = calculation.discount;
+    const trustedDiscountAmount = calculation.discountAmount || 0;
     const trustedGrandTotal = calculation.total;
     const validatedItems = calculation.items;
 
@@ -110,6 +114,8 @@ export async function POST(request) {
       items: validatedItems,
       subtotal: trustedSubtotal,
       shippingFee: trustedShippingFee,
+      discount: trustedDiscount,
+      discountAmount: trustedDiscountAmount,
       total: trustedGrandTotal,
       fulfillmentType: calculation.fulfillmentType,
       fulfillmentDetails: calculation.fulfillmentDetails,
