@@ -531,6 +531,7 @@ export default function HomepageSettings() {
                       <span className={`shrink-0 rounded-full px-3 py-1.5 text-[10px] font-bold ${section.enabled ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-neutral-500"}`}>{section.enabled ? "Visible" : "Hidden"} · Edit</span>
                     </summary>
                     <div className="pt-5">
+                      <button type="button" onClick={() => updateSection(sectionId, "enabled", !section.enabled)} className={`mb-4 rounded-lg px-3 py-2 text-xs font-semibold ${section.enabled ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-neutral-400"}`}>{section.enabled ? "Section is visible · Hide it" : "Section is hidden · Show it"}</button>
                     {/* FIELDS */}
                     <div className="grid gap-4 md:grid-cols-2">
 
