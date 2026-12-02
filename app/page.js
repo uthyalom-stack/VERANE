@@ -420,13 +420,13 @@ export default async function HomePage() {
               {selected?.subtitle && (
                 <div className="flex items-center gap-3 mb-2">
                   <span className="h-px w-6 bg-amber-400" />
-                  <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400">
+                  <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400" style={homepageElementStyle(selected, "subtitle")}>
                     {selected?.subtitle}
                   </p>
                 </div>
               )}
 
-              <h2 className="text-3xl sm:text-5xl font-editorial font-light tracking-tight text-white">
+              <h2 className="text-3xl sm:text-5xl font-editorial font-light tracking-tight text-white" style={homepageElementStyle(selected, "title")}>
                 {selected?.title}
               </h2>
             </div>
@@ -434,7 +434,7 @@ export default async function HomePage() {
             {selected?.buttonText && (
               <Link
                 href={selected?.buttonLink || "/catalog"}
-                className="text-xs font-bold uppercase tracking-luxury text-amber-400/90 hover:text-amber-300 transition"
+                className="text-xs font-bold uppercase tracking-luxury text-amber-400/90 hover:text-amber-300 transition" style={homepageElementStyle(selected, "button")}
               >
                 {selected?.buttonText} →
               </Link>
@@ -685,17 +685,17 @@ export default async function HomePage() {
               <div className="p-8 lg:p-14 flex flex-col justify-center">
 
                 {outfit.subtitle && (
-                  <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400">
+                  <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400" style={homepageElementStyle(outfit, "subtitle")}>
                     {outfit.subtitle}
                   </p>
                 )}
 
-                <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white leading-tight">
+                <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white leading-tight" style={homepageElementStyle(outfit, "title")}>
                   {outfit.title}
                 </h2>
 
                 {outfit.description && (
-                  <p className="text-neutral-400 font-light mt-4 leading-relaxed">
+                  <p className="text-neutral-400 font-light mt-4 leading-relaxed" style={homepageElementStyle(outfit, "description")}>
                     {outfit.description}
                   </p>
                 )}
@@ -703,7 +703,7 @@ export default async function HomePage() {
                 {outfit.buttonText && (
                   <Link
                     href={outfit.buttonLink || "/outfit-builder"}
-                    className="mt-8 inline-block px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-center bg-amber-400 text-black hover:bg-amber-300 transition shadow-xl shadow-amber-400/10"
+                    className="mt-8 inline-block px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-center bg-amber-400 text-black hover:bg-amber-300 transition shadow-xl shadow-amber-400/10" style={homepageElementStyle(outfit, "button")}
                   >
                     {outfit.buttonText} →
                   </Link>
@@ -726,12 +726,12 @@ export default async function HomePage() {
 
             <div>
               {arrivals.subtitle && (
-                <p className="text-[9px] font-bold tracking-couture uppercase mb-2 text-amber-400">
+                <p className="text-[9px] font-bold tracking-couture uppercase mb-2 text-amber-400" style={homepageElementStyle(arrivals, "subtitle")}>
                   {arrivals.subtitle}
                 </p>
               )}
 
-              <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white">
+              <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white" style={homepageElementStyle(arrivals, "title")}>
                 {arrivals.title}
               </h2>
             </div>
@@ -739,7 +739,7 @@ export default async function HomePage() {
             {arrivals.buttonText && (
               <Link
                 href={arrivals.buttonLink || "/catalog"}
-                className="mt-4 md:mt-0 text-xs font-bold uppercase tracking-luxury text-neutral-400 hover:text-white transition"
+                className="mt-4 md:mt-0 text-xs font-bold uppercase tracking-luxury text-neutral-400 hover:text-white transition" style={homepageElementStyle(arrivals, "button")}
               >
                 {arrivals.buttonText} →
               </Link>
@@ -814,17 +814,17 @@ export default async function HomePage() {
         <section className="max-w-3xl mx-auto px-5 py-28 text-center">
 
           {newsletter.subtitle && (
-            <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400">
+            <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400" style={homepageElementStyle(newsletter, "subtitle")}>
               {newsletter.subtitle}
             </p>
           )}
 
-          <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white">
+          <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white" style={homepageElementStyle(newsletter, "title")}>
             {newsletter.title}
           </h2>
 
           {newsletter.description && (
-            <p className="text-neutral-400 font-light text-sm mt-4 mb-8">
+            <p className="text-neutral-400 font-light text-sm mt-4 mb-8" style={homepageElementStyle(newsletter, "description")}>
               {newsletter.description}
             </p>
           )}
@@ -844,7 +844,7 @@ export default async function HomePage() {
 
             <button
               type="submit"
-              className="px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury bg-amber-400 text-black hover:bg-amber-300 transition shadow-lg shadow-amber-400/10"
+              className="px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury bg-amber-400 text-black hover:bg-amber-300 transition shadow-lg shadow-amber-400/10" style={homepageElementStyle(newsletter, "button")}
             >
               {newsletter.buttonText || "Subscribe"}
             </button>
