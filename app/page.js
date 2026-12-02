@@ -124,17 +124,32 @@ function homepageCopyStyle(section) {
   };
 }
 
+function homepageElementStyle(section, element) {
+  const item = section?.copyLayout?.[element];
+  if (!item || typeof item !== "object") return undefined;
+  const style = {
+    position: "relative",
+    left: `${Math.max(0, Math.min(100, Number(item.x) || 0))}%`,
+    top: `${Math.max(0, Math.min(100, Number(item.y) || 0))}%`,
+    textAlign: ["left", "center", "right"].includes(item.align) ? item.align : undefined,
+  };
+  if (/^#[0-9a-fA-F]{6}$/.test(item.color || "")) style.color = item.color;
+  if (Number.isFinite(Number(item.fontSize))) style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
+  return style;
+}
+
 /* =========================================================
    HOMEPAGE DATA
 ========================================================= */
 
 async function getHomepageSections() {
   try {
-    const dbSections = await prisma.homepageSection.findMany({
-      orderBy: {
-        sortOrder: "asc",
-      },
-    });
+    const [dbSections, layoutSetting] = await Promise.all([
+      prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } }),
+      prisma.siteSetting.findUnique({ where: { key: "homepage-copy-layout" } }),
+    ]);
+    let savedLayout = {};
+    try { savedLayout = JSON.parse(layoutSetting?.value || "{}"); } catch { savedLayout = {}; }
 
     const dbMap = new Map(dbSections.map((s) => [s.key, s]));
 
@@ -143,13 +158,14 @@ async function getHomepageSections() {
       return {
         ...fallback,
         ...(dbSec || {}),
+        copyLayout: savedLayout[fallback.key] || {},
         sortOrder: Number.isFinite(dbSec?.sortOrder) ? dbSec.sortOrder : fallbackIndex,
       };
     });
 
     dbSections.forEach((dbSec) => {
       if (!FALLBACK_SECTIONS.some((fallback) => fallback.key === dbSec.key)) {
-        mergedSections.push(dbSec);
+        mergedSections.push({ ...dbSec, copyLayout: savedLayout[dbSec.key] || {} });
       }
     });
 
@@ -357,12 +373,12 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white">
+              <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white" style={homepageElementStyle(hero, "title")}>
                 {hero?.title || "TWO BRANDS. ONE EXPRESSION."}
               </h1>
 
               {hero?.description && (
-                <p className="homepage-copy-description mt-8 max-w-xl text-neutral-300 font-light text-base md:text-lg leading-relaxed">
+                <p className="homepage-copy-description mt-8 max-w-xl text-neutral-300 font-light text-base md:text-lg leading-relaxed" style={homepageElementStyle(hero, "description")}>
                   {hero.description}
                 </p>
               )}
@@ -371,7 +387,7 @@ export default async function HomePage() {
                 {hero?.buttonText && (
                   <Link
                     href={hero.buttonLink || "/catalog"}
-                    className="px-9 py-4 rounded-full bg-amber-400 text-black font-bold text-xs uppercase tracking-luxury text-center hover:bg-amber-300 transition shadow-xl shadow-amber-400/10"
+                    className="px-9 py-4 rounded-full bg-amber-400 text-black font-bold text-xs uppercase tracking-luxury text-center hover:bg-amber-300 transition shadow-xl shadow-amber-400/10" style={homepageElementStyle(hero, "button")}
                   >
                     {hero.buttonText} →
                   </Link>
@@ -380,7 +396,7 @@ export default async function HomePage() {
                 {hero?.secondaryButtonText && (
                   <Link
                     href={hero.secondaryButtonLink || "/outfit-builder"}
-                    className="border border-white/20 backdrop-blur-md px-9 py-4 rounded-full font-bold text-xs uppercase tracking-luxury text-center text-white hover:bg-white hover:text-black transition"
+                    className="border border-white/20 backdrop-blur-md px-9 py-4 rounded-full font-bold text-xs uppercase tracking-luxury text-center text-white hover:bg-white hover:text-black transition" style={homepageElementStyle(hero, "secondaryButton")}
                   >
                     {hero.secondaryButtonText}
                   </Link>
@@ -462,7 +478,7 @@ export default async function HomePage() {
                   </p>
                 )}
 
-                <h2 className="homepage-copy-title text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white">
+                <h2 className="homepage-copy-title text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white" style={homepageElementStyle(uthy, "title")}>
                   {uthy.title}
                 </h2>
 
@@ -475,7 +491,7 @@ export default async function HomePage() {
                 {uthy.buttonText && (
                   <Link
                     href={uthy.buttonLink || "/catalog?brand=UTHY_LUXURY"}
-                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg"
+                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg" style={homepageElementStyle(alomziee, "button")} style={homepageElementStyle(uthy, "button")}
                   >
                     {uthy.buttonText} →
                   </Link>
@@ -623,7 +639,7 @@ export default async function HomePage() {
                 </p>
               )}
 
-              <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light leading-[0.9] text-white">
+              <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light leading-[0.9] text-white" style={homepageElementStyle(collaborationsSection, "title")}>
                 {collaborationsSection.title}
               </h2>
 
@@ -636,7 +652,7 @@ export default async function HomePage() {
               {collaborationsSection.buttonText && (
                 <Link
                   href={collaborationsSection.buttonLink || "/collaborations"}
-                  className="inline-block mt-8 bg-amber-400 text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-300 transition shadow-xl shadow-amber-400/10"
+                  className="inline-block mt-8 bg-amber-400 text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-300 transition shadow-xl shadow-amber-400/10" style={homepageElementStyle(collaborationsSection, "button")}
                 >
                   {collaborationsSection.buttonText} →
                 </Link>
@@ -766,7 +782,7 @@ export default async function HomePage() {
               </p>
             )}
 
-            <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light text-white leading-tight">
+            <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light text-white leading-tight" style={homepageElementStyle(story, "title")}>
               {story.title}
             </h2>
 
@@ -779,7 +795,7 @@ export default async function HomePage() {
             {story.buttonText && (
               <Link
                 href={story.buttonLink || "/about"}
-                className="inline-block mt-8 border border-white/20 px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-white hover:bg-white hover:text-black transition"
+                className="inline-block mt-8 border border-white/20 px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-white hover:bg-white hover:text-black transition" style={homepageElementStyle(story, "button")}
               >
                 {story.buttonText}
               </Link>
