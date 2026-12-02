@@ -612,7 +612,7 @@ export default async function HomePage() {
               </h2>
 
               {collaborationsSection.description && (
-                <p className="text-neutral-300 font-light mt-6 leading-relaxed">
+                <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
                   {collaborationsSection.description}
                 </p>
               )}
@@ -736,7 +736,7 @@ export default async function HomePage() {
 
           <div className="absolute inset-0 bg-black/75" />
 
-          <div className="relative z-10 max-w-2xl px-5">
+          <div className="verane-homepage-copy relative z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
 
             {story.subtitle && (
               <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
@@ -744,7 +744,7 @@ export default async function HomePage() {
               </p>
             )}
 
-            <h2 className="text-4xl sm:text-6xl font-editorial font-light text-white leading-tight">
+            <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light text-white leading-tight">
               {story.title}
             </h2>
 
