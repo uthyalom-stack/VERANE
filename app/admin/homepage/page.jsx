@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import BrandSectionsContent from "@/app/admin/brand-sections/page";
+import HomepageVisualEditor from "@/components/admin/HomepageVisualEditor";
 
 /**
  * Manage homepage sections for authenticated administrators.
@@ -457,6 +458,8 @@ export default function HomepageSettings() {
             </div>
           </div>
         )}
+
+        <HomepageVisualEditor sections={sections} onChange={updateSection} />
 
         {/* HOMEPAGE SECTION ARRANGER */}
         <section className="mb-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111]">
