@@ -103,7 +103,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [sections, onChange, device]);
+  }, [sections, onChange, device, sendState]);
 
   function updateLayer(key, patch) {
     onChange(getId(section), "copyLayout", {
