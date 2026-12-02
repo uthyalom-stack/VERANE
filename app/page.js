@@ -212,33 +212,13 @@ async function getProducts() {
 ========================================================= */
 
 function hasSectionImage(section) {
-  return Boolean(section?.image?.trim() || section?.mobileImage?.trim());
+  return Boolean(section?.image?.trim());
 }
 
 function SectionImage({ section, className = "" }) {
-  const desktopImg = section?.image?.trim();
-  const mobileImg = section?.mobileImage?.trim();
-
-  if (!desktopImg && !mobileImg) return null;
-
-  const primarySrc = desktopImg || mobileImg;
-
-  return (
-    <picture className="contents">
-      {mobileImg && (
-        <source
-          media="(max-width: 768px)"
-          srcSet={mobileImg}
-        />
-      )}
-
-      <img
-        src={primarySrc}
-        alt={section?.title || "VÉRANE"}
-        className={className}
-      />
-    </picture>
-  );
+  const image = section?.image?.trim();
+  if (!image) return null;
+  return <img src={image} alt={section?.title || "VÉRANE"} className={className} />;
 }
 
 /* =========================================================
