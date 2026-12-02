@@ -221,7 +221,7 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
               <div className="absolute left-0 top-0 overflow-hidden touch-none" style={{ width: design.width, height: design.height, transform: `scale(${previewScale})`, transformOrigin: "top left", backgroundColor: "#070707" }} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
                 {hasImage && <img src={section.image} alt="" draggable="false" onPointerDown={layerKey === "image" ? (e) => startDrag(e, "image") : undefined} className={`absolute inset-0 h-full w-full select-none ${layerKey === "image" ? "cursor-move" : "pointer-events-none"}`} style={{ objectFit: imageSettings.fit, objectPosition: `${imageSettings.x}% ${imageSettings.y}%`, transform: `scale(${imageSettings.zoom})`, filter: imageFilter, opacity: imageSettings.opacity / 100 }} />}
                 {!hasImage && <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,#34302a,transparent_45%),linear-gradient(135deg,#171717,#050505)]" />}
-                {sectionOverlay !== "none" && <div className="absolute inset-0" style={{ background: sectionOverlay, opacity: imageSettings.overlayOpacity / 100 }} />}
+                {sectionOverlay !== "none" && <div className="pointer-events-none absolute inset-0" style={{ background: sectionOverlay, opacity: imageSettings.overlayOpacity / 100 }} />}
                 <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/20 to-transparent" />
                 {availableLayers.map((item) => {
                   const pos = readLayer(layout, item.key);
