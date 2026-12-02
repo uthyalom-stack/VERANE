@@ -131,6 +131,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
           <p className="mt-1 hidden text-xs text-neutral-500 sm:block">This is the real storefront preview, including its actual sections, images, typography and product rails. Changes update as you work.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-3 py-2 text-xs text-neutral-200">View storefront</a>
           <button type="button" onClick={onSave} disabled={saving} className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{saving ? "Saving…" : "Save changes"}</button>
           <button type="button" onClick={() => setShowControls((v) => !v)} className="rounded-full border border-white/15 px-3 py-2 text-xs text-neutral-200">{showControls ? "Hide controls" : "Show controls"}</button>
           <button type="button" onClick={() => setExpanded((v) => !v)} className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white">{expanded ? "Exit expanded view" : "Expand workspace"}</button>
