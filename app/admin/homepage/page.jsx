@@ -228,6 +228,9 @@ export default function HomepageSettings() {
       description: "",
       image: "",
       mobileImage: "",
+      contentPosition: "left",
+      lightTextColor: "#ffffff",
+      darkTextColor: "#ffffff",
       buttonText: "",
       buttonLink: "",
       secondaryButtonText: "",
@@ -629,7 +632,7 @@ export default function HomepageSettings() {
                       {/* DESKTOP IMAGE */}
                       <div>
                         <label className="mb-1 block text-xs text-neutral-500">
-                          Desktop Image
+                          Section Image (desktop and mobile)
                         </label>
 
                         <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/10 bg-black px-4 py-6 text-sm text-neutral-400 transition hover:border-amber-400/40 hover:text-white">
@@ -646,7 +649,7 @@ export default function HomepageSettings() {
                             }
                           />
 
-                          Choose Desktop Image
+                          Choose Section Image
                         </label>
 
                         {section.image && (
@@ -660,40 +663,26 @@ export default function HomepageSettings() {
                         )}
                       </div>
 
-                      {/* MOBILE IMAGE */}
-                      <div>
-                        <label className="mb-1 block text-xs text-neutral-500">
-                          Mobile Image
-                        </label>
+                      {/* One uploaded image is shared across desktop and mobile. */}
 
-                        <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/10 bg-black px-4 py-6 text-sm text-neutral-400 transition hover:border-amber-400/40 hover:text-white">
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-                            className="hidden"
-                            onChange={(event) =>
-                              uploadSectionImage(
-                                sectionId,
-                                "mobileImage",
-                                event.target.files?.[0]
-                              )
-                            }
-                          />
 
-                          Choose Mobile Image
-                        </label>
-
-                        {section.mobileImage && (
-                          <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-black">
-                            <img
-                              src={section.mobileImage}
-                              alt=""
-                              className="h-32 w-full object-cover"
-                            />
-                          </div>
-                        )}
+                      {/* TEXT POSITION AND THEME COLOURS */}
+                      <div className="md:col-span-2 grid gap-4 sm:grid-cols-3 rounded-2xl border border-white/10 bg-black/40 p-4">
+                        <div>
+                          <label className="mb-2 block text-xs text-neutral-400">Text position</label>
+                          <select value={section.contentPosition || "left"} onChange={(event) => updateSection(sectionId, "contentPosition", event.target.value)} className="w-full rounded-xl border border-white/10 bg-neutral-950 px-3 py-3 text-sm text-white">
+                            <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="mb-2 block text-xs text-neutral-400">Light mode text</label>
+                          <input type="color" value={section.lightTextColor || "#ffffff"} onChange={(event) => updateSection(sectionId, "lightTextColor", event.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-neutral-950 p-1" />
+                        </div>
+                        <div>
+                          <label className="mb-2 block text-xs text-neutral-400">Dark mode text</label>
+                          <input type="color" value={section.darkTextColor || "#ffffff"} onChange={(event) => updateSection(sectionId, "darkTextColor", event.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-neutral-950 p-1" />
+                        </div>
                       </div>
-
                       {/* BUTTON TEXT */}
                       <div>
                         <label className="mb-1 block text-xs text-neutral-500">

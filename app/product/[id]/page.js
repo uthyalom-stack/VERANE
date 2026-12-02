@@ -20,6 +20,7 @@ export default function ProductDetail() {
 
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedOptions, setSelectedOptions] = useState({});
 
   const [selectedVariants, setSelectedVariants] = useState([]);
   const [customSizing, setCustomSizing] = useState("");
@@ -275,7 +276,15 @@ export default function ProductDetail() {
       return;
     }
 
-    let itemsToAdd = [...selectedVariants];
+    const optionGroups = Array.isArray(product.optionGroups) ? product.optionGroups : [];
+    for (let index = 0; index < optionGroups.length; index++) {
+      const group = optionGroups[index];
+      const selected = selectedOptions[index];
+      if (group.required !== false && !selected) { alert("Please choose " + group.name + "."); return; }
+      if (selected && !(group.options || []).includes(selected)) { alert("Please choose a valid " + group.name + " option."); return; }
+    }
+
+    let itemsToAdd = selectedVariants.map((item) => ({ ...item, selectedOptions: { ...selectedOptions } }));
 
     if (itemsToAdd.length === 0) {
       if (needsSizeSelection && !selectedSize) {
@@ -330,6 +339,7 @@ export default function ProductDetail() {
           colorHex: chosenColorObj ? getColorValue(chosenColorObj) : null,
           size: selectedSize || null,
           qty: qty || 1,
+          selectedOptions: { ...selectedOptions },
           maxStock: exactVar ? (exactVar.stock ?? exactVar.inventory ?? 0) : inventory,
         },
       ];
@@ -352,6 +362,7 @@ export default function ProductDetail() {
         variantKey,
         item.colorId || item.colorName || "",
         item.size || "",
+        JSON.stringify(item.selectedOptions || {}),
         customSizing.trim() || "",
       ].join("|");
 
@@ -370,6 +381,7 @@ export default function ProductDetail() {
           selectedColor: item.colorName || null,
           selectedColorId: item.colorId || null,
           selectedSize: item.size || null,
+          selectedOptions: item.selectedOptions || {},
           customSizing: customSizing.trim() || null,
           isPreOrder,
           fulfillmentTime: fulfillmentTime || null,
@@ -674,6 +686,20 @@ export default function ProductDetail() {
                 </div>
               )}
 
+              {/* CUSTOM PRODUCT OPTIONS */}
+              {(Array.isArray(product.optionGroups) ? product.optionGroups : []).map((group, index) => (
+                <div key={group.name + "-" + index} className="mt-8">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="text-[10px] font-bold uppercase tracking-luxury text-neutral-400">{group.name}</p>
+                    <span className="text-[9px] uppercase tracking-wider text-neutral-500">{group.required === false ? "Optional" : "Required"}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(group.options || []).map((option) => (
+                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [index]: option }))} className={"rounded-xl border px-4 py-3 text-xs font-semibold transition " + (selectedOptions[index] === option ? "border-amber-400 bg-amber-400/10 text-white" : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20")}>{option}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
               {/* SELECTED VARIANTS LIST */}
               {selectedVariants.length > 0 && (
                 <div className="mt-8 rounded-2xl border border-white/10 bg-neutral-950 p-5">

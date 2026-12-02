@@ -84,6 +84,7 @@ function toPublicProduct(product) {
     productColors: publicColors,
     customSizingEnabled: product.customSizingEnabled || false,
     sizeType: product.sizeType || "none",
+    optionGroups: (() => { try { const parsed = JSON.parse(product.optionGroups || "[]"); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })(),
   };
 }
 

@@ -66,6 +66,7 @@ model Product {
   preOrderEnabled        Boolean                @default(false)
   sizeType               String?
   sizeGuideImage         String?
+  optionGroups           String?
   weight                 Float?
   packageLength          Float?                 @default(15)
   packageWidth           Float?                 @default(15)
@@ -129,6 +130,9 @@ model HomepageSection {
   description         String   @default("")
   image               String   @default("")
   mobileImage         String   @default("")
+  contentPosition     String   @default("left")
+  lightTextColor      String   @default("#ffffff")
+  darkTextColor       String   @default("#ffffff")
   buttonText          String   @default("")
   buttonLink          String   @default("")
   secondaryButtonText String   @default("")
@@ -225,6 +229,7 @@ model OrderItem {
   selectedColor      String?
   selectedColorHex   String?
   selectedSize       String?
+  selectedOptions    String?
   variantId          String?
   collaborationProductId String?
   collaborationVariantId String?

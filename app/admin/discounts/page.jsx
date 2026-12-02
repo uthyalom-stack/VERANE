@@ -37,6 +37,10 @@ function formatDate(value) {
 }
 
 function getDiscountStatus(discount) {
+  if (!discount.enabled) {
+    return { label: "Disabled", className: "bg-white/5 text-neutral-500 border-white/10" };
+  }
+
   if (discount.expired) {
     return {
       label: "Expired",
@@ -67,11 +71,13 @@ function getDiscountStatus(discount) {
 
 export default function DiscountsPage() {
   const [discounts, setDiscounts] = useState([]);
+  const [adminSession, setAdminSession] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   const [showCreate, setShowCreate] = useState(false);
 
@@ -104,6 +110,7 @@ export default function DiscountsPage() {
 
   useEffect(() => {
     loadDiscounts();
+    fetch("/api/admin/session", { cache: "no-store" }).then((response) => response.json()).then((data) => setAdminSession(data?.admin || null)).catch(() => setAdminSession(null));
   }, []);
 
   function updateField(field, value) {
@@ -135,13 +142,14 @@ export default function DiscountsPage() {
     setSuccess("");
 
     try {
-      const response = await fetch("/api/admin/discounts", {
-        method: "POST",
+      const response = await fetch(editingId ? `/api/admin/discounts/${encodeURIComponent(editingId)}` : "/api/admin/discounts", {
+        method: editingId ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           ...form,
+          brand: "COLLABORATION",
           code: form.code.trim().toUpperCase(),
           value: Number(form.value),
           minimumOrder:
@@ -151,7 +159,8 @@ export default function DiscountsPage() {
           maxUses:
             form.maxUses === ""
               ? null
-              : Number(form.maxUses),
+              : Number(form.maxUses),          startsAt: form.startsAt ? new Date(form.startsAt).toISOString() : null,
+          expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
         }),
       });
 
@@ -161,25 +170,49 @@ export default function DiscountsPage() {
         throw new Error(data.error || "Unable to create discount.");
       }
 
-      setDiscounts((current) => [
-        data.discount,
-        ...current,
-      ]);
+      await loadDiscounts();
 
+      setEditingId(null);
       setForm(EMPTY_FORM);
       setShowCreate(false);
 
-      setSuccess("Discount created successfully.");
+      setSuccess(editingId ? "Discount updated successfully." : "Discount created successfully.");
 
       setTimeout(() => {
         setSuccess("");
       }, 3000);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Unable to create discount.");
+      setError(err.message || (editingId ? "Unable to update discount." : "Unable to create discount."));
     } finally {
       setCreating(false);
     }
+  }
+
+  function startEditing(discount) {
+    const toLocalInput = (value) => {
+      if (!value) return "";
+      const date = new Date(value);
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 16);
+    };
+    setEditingId(discount.id);
+    setForm({
+      name: discount.name || "",
+      code: discount.code || "",
+      description: discount.description || "",
+      type: discount.type || "percentage",
+      value: String(discount.value ?? ""),
+      minimumOrder: discount.minOrderValue == null ? "" : String(discount.minOrderValue),
+      maxUses: discount.usageLimit == null ? "" : String(discount.usageLimit),
+      startsAt: toLocalInput(discount.startsAt),
+      expiresAt: toLocalInput(discount.endsAt),
+      enabled: Boolean(discount.enabled),
+      stackable: false,
+    });
+    setShowCreate(true);
+    setError("");
+    setSuccess("");
   }
 
   async function deleteDiscount(discount) {
@@ -262,8 +295,9 @@ export default function DiscountsPage() {
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500">
-              Create and manage promotional codes, seasonal offers,
-              and customer incentives across VÉRANE.
+              {adminSession?.role === "SUPERADMIN"
+                ? "This area is for UTHY × ALOMZIEE collaboration discounts only. UTHY and ALOMZIEE promotions must be created by their respective brand admins."
+                : "Create and manage promotional codes for your brand, including scheduled offers and customer incentives."}
             </p>
           </div>
 
@@ -290,7 +324,7 @@ export default function DiscountsPage() {
             "
           >
             <span className="text-lg leading-none">+</span>
-            Create Discount
+            {adminSession?.role === "SUPERADMIN" ? "Create Collaboration Discount" : "Create Discount"}
           </button>
         </div>
 
@@ -336,7 +370,7 @@ export default function DiscountsPage() {
             <div className="flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-8">
               <div>
                 <p className="text-sm font-semibold">
-                  Create discount
+                  {editingId ? "Edit discount" : adminSession?.role === "SUPERADMIN" ? "Create collaboration discount" : "Create discount"}
                 </p>
 
                 <p className="mt-1 text-xs text-neutral-600">
@@ -658,9 +692,7 @@ export default function DiscountsPage() {
                     disabled:opacity-50
                   "
                 >
-                  {creating
-                    ? "Creating..."
-                    : "Create Discount"}
+                  {creating ? (editingId ? "Saving..." : "Creating...") : (editingId ? "Save Changes" : "Create Discount")}
                 </button>
               </div>
             </form>
@@ -802,6 +834,12 @@ export default function DiscountsPage() {
                       </div>
 
                       <div className="flex items-center gap-2 lg:shrink-0">
+                        <button
+                          onClick={() => startEditing(discount)}
+                          className="rounded-full border border-white/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-neutral-300 transition hover:bg-white/5"
+                        >
+                          Edit
+                        </button>
                         <button
                           onClick={() =>
                             deleteDiscount(discount)

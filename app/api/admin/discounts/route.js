@@ -17,11 +17,9 @@ export async function GET() {
     }
 
     const discounts = await prisma.discount.findMany({
-      where: admin.isSuperAdmin
-        ? {}
-        : {
-            brand: admin.brand,
-          },
+      where: {
+        brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
+      },
       orderBy: {
         createdAt: "desc",
       },
@@ -38,10 +36,11 @@ export async function GET() {
 
       return {
         ...discount,
-        active:
-          discount.enabled &&
-          hasStarted &&
-          !hasExpired,
+        minimumOrder: discount.minOrderValue,
+        maxUses: discount.usageLimit,
+        usedCount: discount.usageCount,
+        expiresAt: discount.endsAt,
+        active: Boolean(discount.enabled && hasStarted && !hasExpired),
         expired: Boolean(hasExpired),
       };
     });
@@ -81,26 +80,16 @@ export async function POST(request) {
       );
     }
 
-    if (admin.isSuperAdmin) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "Super Admin does not create store discounts.",
-        },
-        { status: 403 }
-      );
-    }
-
     const body = await request.json();
 
-    if (!body || typeof body !== "object") {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false, error: "Invalid discount data." }, { status: 400 });
+    }
+
+    if (admin.isSuperAdmin && body.brand !== "COLLABORATION") {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid discount data.",
-        },
-        { status: 400 }
+        { success: false, error: "Super Admin can create collaboration-only discounts here. Brand discounts must be managed by the respective brand admin." },
+        { status: 403 }
       );
     }
 
@@ -273,7 +262,7 @@ export async function POST(request) {
 
     const discount = await prisma.discount.create({
       data: {
-        brand: admin.brand,
+        brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
         code,
         name,
         description: description || null,

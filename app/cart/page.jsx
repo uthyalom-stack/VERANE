@@ -57,6 +57,7 @@ export default function CartPage() {
       item?.variantId || "",
       item?.selectedColor || item?.selectedColorId || "",
       item?.selectedSize || "",
+      JSON.stringify(item?.selectedOptions || {}),
       item?.customSizing || "",
     ].join("|");
   };
@@ -278,7 +279,7 @@ export default function CartPage() {
                         </div>
 
                         {/* SPECIFICATIONS BADGES */}
-                        {(item.selectedColor || item.selectedSize || item.isPreOrder) && (
+                        {(item.selectedColor || item.selectedSize || (item.selectedOptions && Object.keys(item.selectedOptions).length > 0) || item.isPreOrder) && (
                           <div className="flex flex-wrap items-center gap-2 mt-3">
                             {item.selectedColor && (
                               <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-semibold text-neutral-300">
@@ -290,6 +291,11 @@ export default function CartPage() {
                                 Size: {item.selectedSize}
                               </span>
                             )}
+                            {item.selectedOptions && Object.entries(item.selectedOptions).map(([name, value]) => (
+                              <span key={name} className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] font-semibold text-neutral-300">
+                                {name}: {value}
+                              </span>
+                            ))}
                             {item.isPreOrder && (
                               <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[9px] font-bold text-amber-400 uppercase tracking-luxury">
                                 Pre-Order

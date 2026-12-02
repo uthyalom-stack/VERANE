@@ -2634,3 +2634,17 @@ body.storefront-shell :is(main,footer,header,nav,aside,article,section) button:d
 @media (prefers-reduced-motion: reduce) {
   body.storefront-shell .verane-site-header .verane-menu-toggle { transition: none !important; }
 }
+
+
+/* Homepage image-section copy controls */
+.verane-homepage-copy[data-position="left"] { margin-right: auto; text-align: left; }
+.verane-homepage-copy[data-position="center"] { margin-left: auto; margin-right: auto; text-align: center; }
+.verane-homepage-copy[data-position="right"] { margin-left: auto; text-align: right; }
+.verane-theme-light .verane-homepage-copy .homepage-copy-title,
+.verane-theme-light .verane-homepage-copy .homepage-copy-description {
+  color: var(--homepage-light-text, #ffffff) !important;
+}
+.verane-theme-dark .verane-homepage-copy .homepage-copy-title,
+.verane-theme-dark .verane-homepage-copy .homepage-copy-description {
+  color: var(--homepage-dark-text, #ffffff) !important;
+}

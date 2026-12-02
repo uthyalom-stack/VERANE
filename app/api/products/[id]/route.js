@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin-auth";
 
+function sanitizeProductOptionGroups(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 12).map((group) => ({
+    name: String(group?.name || "").trim().slice(0, 60),
+    required: group?.required !== false,
+    options: [...new Set((Array.isArray(group?.options) ? group.options : []).map((option) => String(option || "").trim().slice(0, 80)).filter(Boolean))].slice(0, 30),
+  })).filter((group) => group.name && group.options.length);
+}
+
 /**
  * Retrieves a single active product by ID for public customer view.
  * Excludes archived products (returns HTTP 404).
@@ -85,6 +94,7 @@ export async function GET(request, { params }) {
       collection: product.collection,
       productColors: publicColors,
       variants: publicVariants,
+      optionGroups: (() => { try { const parsed = JSON.parse(product.optionGroups || "[]"); return sanitizeProductOptionGroups(parsed); } catch { return []; } })(),
     };
 
     return NextResponse.json(publicProduct);
@@ -517,6 +527,9 @@ export async function PUT(request, { params }) {
                 body.sizeType.trim()
                   ? body.sizeType.trim()
                   : null,
+              optionGroups: Array.isArray(body.optionGroups)
+                ? JSON.stringify(sanitizeProductOptionGroups(body.optionGroups))
+                : existingProduct.optionGroups,
             },
           });
 

@@ -58,7 +58,7 @@ async function testReservationReleaseAndRetry() {
   const result = await initTursoSchema();
   console.log("Initializer result after retry:", result);
 
-  assert.strictEqual(result.appliedCount, 3, "Initializer should apply all 3 migrations after lock release retry");
+  assert.strictEqual(result.appliedCount, 5, "Initializer should apply all 5 migrations after lock release retry");
   assert.strictEqual(result.tablesCount, 28, "Target database should contain 28 tables including OrderFulfillment");
 
   // Verify the reconciled schema, not just the migration count.
@@ -81,6 +81,13 @@ async function testReservationReleaseAndRetry() {
     assert.ok(collaborationColumns.rows.some((row) => row.name === column), `Collaboration.${column} exists`);
   }
 
+  const homepageColumns = await client.execute('PRAGMA table_info("HomepageSection");');
+  for (const column of ["contentPosition", "lightTextColor", "darkTextColor"]) {
+    assert.ok(homepageColumns.rows.some((row) => row.name === column), `HomepageSection.${column} exists`);
+  }
+  assert.ok(productColumnNames.has("optionGroups"), "Product.optionGroups exists");
+  const orderItemColumns = await client.execute('PRAGMA table_info("OrderItem");');
+  assert.ok(orderItemColumns.rows.some((row) => row.name === "selectedOptions"), "OrderItem.selectedOptions exists");
   const fulfillmentTable = await client.execute(
     'SELECT name FROM sqlite_master WHERE type = \'table\' AND name = \'OrderFulfillment\';'
   );

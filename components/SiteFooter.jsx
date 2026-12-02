@@ -161,7 +161,11 @@ export default function SiteFooter() {
             {settings.footerText || `© ${currentYear} ${siteName} HOUSE. All rights reserved.`}
           </p>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/returns" className="hover:text-white transition">Returns</Link>
+            <Link href="/privacy-policy" className="hover:text-white transition">Privacy</Link>
+            <Link href="/terms-and-conditions" className="hover:text-white transition">Terms</Link>
+            <span className="h-3 w-px bg-white/10" />
             <Link href="/" className="hover:text-white transition">
               VÉRANE
             </Link>

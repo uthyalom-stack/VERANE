@@ -287,6 +287,7 @@ export default function EditProductPage() {
           fulfillmentTime:
             product.fulfillmentTime || "",
           sizeType: product.sizeType || "",
+          optionGroups: (() => { try { const value = typeof product.optionGroups === "string" ? JSON.parse(product.optionGroups) : product.optionGroups; return Array.isArray(value) ? value : []; } catch { return []; } })(),
         });
       } catch (err) {
         console.error(
@@ -594,6 +595,9 @@ export default function EditProductPage() {
     });
   };
 
+  const addOptionGroup = () => setForm((prev) => ({ ...prev, optionGroups: [...(prev.optionGroups || []), { name: "", required: true, options: [] }] }));
+  const updateOptionGroup = (index, field, value) => setForm((prev) => ({ ...prev, optionGroups: (prev.optionGroups || []).map((group, i) => i === index ? { ...group, [field]: value } : group) }));
+  const removeOptionGroup = (index) => setForm((prev) => ({ ...prev, optionGroups: (prev.optionGroups || []).filter((_, i) => i !== index) }));
   const validate = () => {
     if (!form.name.trim()) {
       return "Product name is required.";
@@ -677,6 +681,11 @@ export default function EditProductPage() {
       }
     }
 
+    for (let index = 0; index < (form.optionGroups || []).length; index++) {
+      const group = form.optionGroups[index];
+      if (!String(group.name || "").trim()) return "Name option group " + (index + 1) + ".";
+      if (!Array.isArray(group.options) || !group.options.length) return "Add at least one choice to " + group.name + ".";
+    }
     if (
       form.outfitCompatible &&
       form.outfitLayer === "none"
@@ -792,6 +801,7 @@ export default function EditProductPage() {
 
             sizeType:
               form.sizeType.trim(),
+            optionGroups: form.optionGroups || [],
           }),
         }
       );
@@ -1508,6 +1518,25 @@ export default function EditProductPage() {
             )}
           </section>
 
+          {/* CUSTOM PRODUCT OPTIONS */}
+          <section className="rounded-3xl border border-white/10 bg-neutral-950 p-6 md:p-8">
+            <p className="text-amber-400 text-[10px] font-bold uppercase tracking-[0.25em]">CUSTOM OPTIONS</p>
+            <h2 className="mt-1 text-xl font-bold">Additional Product Options</h2>
+            <p className="mt-2 text-sm text-neutral-500">Add choices such as fabric, fit, finish or personalisation. Required choices appear in the quick-add selector.</p>
+            <div className="mt-5 space-y-4">
+              {(form.optionGroups || []).map((group, index) => (
+                <div key={index} className="rounded-2xl border border-white/10 bg-black p-4">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                    <input value={group.name} onChange={(event) => updateOptionGroup(index, "name", event.target.value)} placeholder="Option name (e.g. Fabric)" className="w-full rounded-xl border border-white/10 bg-neutral-950 px-4 py-3 text-sm text-white" />
+                    <label className="flex items-center gap-2 text-xs text-neutral-400"><input type="checkbox" checked={group.required !== false} onChange={(event) => updateOptionGroup(index, "required", event.target.checked)} /> Required</label>
+                  </div>
+                  <input value={(group.options || []).join(", ")} onChange={(event) => updateOptionGroup(index, "options", event.target.value.split(",").map((value) => value.trim()).filter(Boolean))} placeholder="Cotton, Linen, Silk (comma-separated)" className="mt-3 w-full rounded-xl border border-white/10 bg-neutral-950 px-4 py-3 text-sm text-white" />
+                  <button type="button" onClick={() => removeOptionGroup(index)} className="mt-3 text-xs text-red-300">Remove option group</button>
+                </div>
+              ))}
+              <button type="button" onClick={addOptionGroup} className="rounded-full border border-amber-400/30 px-5 py-3 text-xs font-bold uppercase tracking-wider text-amber-300">+ Add option group</button>
+            </div>
+          </section>
           {/* OUTFIT BUILDER */}
 
           <section className="rounded-3xl border border-white/10 bg-neutral-950 p-6 md:p-8">
