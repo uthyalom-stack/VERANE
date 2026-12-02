@@ -138,24 +138,22 @@ async function getHomepageSections() {
 
     const dbMap = new Map(dbSections.map((s) => [s.key, s]));
 
-    const mergedSections = FALLBACK_SECTIONS.map((fallback) => {
+    const mergedSections = FALLBACK_SECTIONS.map((fallback, fallbackIndex) => {
       const dbSec = dbMap.get(fallback.key);
-      if (dbSec) {
-        return {
-          ...fallback,
-          ...dbSec,
-        };
-      }
-      return fallback;
+      return {
+        ...fallback,
+        ...(dbSec || {}),
+        sortOrder: Number.isFinite(dbSec?.sortOrder) ? dbSec.sortOrder : fallbackIndex,
+      };
     });
 
     dbSections.forEach((dbSec) => {
-      if (!FALLBACK_SECTIONS.some((f) => f.key === dbSec.key)) {
+      if (!FALLBACK_SECTIONS.some((fallback) => fallback.key === dbSec.key)) {
         mergedSections.push(dbSec);
       }
     });
 
-    return mergedSections;
+    return mergedSections.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
   } catch (error) {
     console.error("Homepage sections error:", error);
     return FALLBACK_SECTIONS;
@@ -299,6 +297,11 @@ export default async function HomePage() {
     return FALLBACK_SECTIONS.find((s) => s.key === key) || null;
   };
 
+  const orderOf = (key) => {
+    const index = sections.findIndex((section) => section.key === key);
+    return index < 0 ? 999 : index;
+  };
+
   const baseHero = getSection("hero");
   const hero = seasonalTheme
     ? { ...baseHero, title: seasonalTheme.headline, subtitle: seasonalTheme.name, description: seasonalTheme.subheadline, buttonText: "Shop the seasonal edit", buttonLink: "/catalog" }
@@ -325,13 +328,14 @@ export default async function HomePage() {
   const newArrivals = products.slice(0, 8);
 
   return (
-    <main className="storefront-home bg-[#070707] text-[#f5f5f5] overflow-hidden">
+    <main className="storefront-home flex flex-col bg-[#070707] text-[#f5f5f5] overflow-hidden">
 
       {/* =====================================================
           HERO
       ===================================================== */}
 
-      {hero?.enabled !== false && (
+<div style={{ order: orderOf("hero") }}>
+            {hero?.enabled !== false && (
         <section className="relative min-h-screen flex items-center overflow-hidden border-b border-white/[0.08]">
           <div className="absolute inset-0">
             <SectionImage
@@ -387,11 +391,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           SELECTED PIECES
       ===================================================== */}
 
-      {selected?.enabled !== false && (
+<div style={{ order: orderOf("selected-pieces") }}>
+            {selected?.enabled !== false && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-5 border-b border-white/[0.06] pb-6">
             <div>
@@ -427,11 +433,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           UTHY LUXURY
       ===================================================== */}
 
-      {uthy?.enabled !== false && (
+<div style={{ order: orderOf("uthy") }}>
+            {uthy?.enabled !== false && (
         <>
           <section className="relative min-h-[75vh] flex items-center overflow-hidden border-y border-white/[0.08]">
             <SectionImage
@@ -505,11 +513,13 @@ export default async function HomePage() {
         </>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           ALOMZIEE FOOTIES
       ===================================================== */}
 
-      {alomziee?.enabled !== false && (
+<div style={{ order: orderOf("alomziee") }}>
+            {alomziee?.enabled !== false && (
         <>
           <section className="relative min-h-[75vh] flex items-center overflow-hidden border-y border-white/[0.08]">
             <SectionImage
@@ -586,11 +596,13 @@ export default async function HomePage() {
         </>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           COLLABORATIONS
       ===================================================== */}
 
-      {collaborationsSection?.enabled !== false && (
+<div style={{ order: orderOf("collaborations") }}>
+            {collaborationsSection?.enabled !== false && (
         <section className="relative min-h-[65vh] flex items-center overflow-hidden border-y border-white/[0.08] my-12">
           <SectionImage
             section={collaborationsSection}
@@ -634,11 +646,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           OUTFIT BUILDER
       ===================================================== */}
 
-      {outfit?.enabled !== false && (
+<div style={{ order: orderOf("outfit-builder") }}>
+            {outfit?.enabled !== false && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
           <div className="rounded-3xl bg-neutral-950/80 border border-white/[0.08] overflow-hidden backdrop-blur-md">
             <div className="grid md:grid-cols-2 min-h-[500px]">
@@ -684,11 +698,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           NEW ARRIVALS
       ===================================================== */}
 
-      {arrivals?.enabled !== false && (
+<div style={{ order: orderOf("new-arrivals") }}>
+            {arrivals?.enabled !== false && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-white/[0.06] pb-4">
 
@@ -722,11 +738,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           STORY
       ===================================================== */}
 
-      {story?.enabled !== false && (
+<div style={{ order: orderOf("story") }}>
+            {story?.enabled !== false && (
         <section className="relative min-h-[65vh] flex items-center justify-center text-center mt-16 border-y border-white/[0.08]">
 
           <SectionImage
@@ -770,11 +788,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* =====================================================
+</div>
+            {/* =====================================================
           NEWSLETTER
       ===================================================== */}
 
-      {newsletter?.enabled !== false && (
+<div style={{ order: orderOf("newsletter") }}>
+            {newsletter?.enabled !== false && (
         <section className="max-w-3xl mx-auto px-5 py-28 text-center">
 
           {newsletter.subtitle && (
@@ -816,7 +836,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      <SiteFooter />
+</div>
+            <SiteFooter />
     </main>
   );
 }
