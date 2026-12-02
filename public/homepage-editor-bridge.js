@@ -74,7 +74,7 @@
     const sectionKey = root.dataset.homepageSection;
     const layerNode = event.target.closest?.("[data-homepage-layer]");
     const imageNode = event.target.closest?.("[data-homepage-image]");
-    const layerKey = imageNode ? "image" : (layerNode?.dataset.homepageLayer || "section");
+    const layerKey = imageNode ? "image" : (layerNode?.dataset.homepageLayer || (root.querySelector("[data-homepage-image]") ? "image" : "title"));
     event.preventDefault();
     event.stopPropagation();
     post("VERANE_EDITOR_SELECT", { sectionKey, layerKey });
