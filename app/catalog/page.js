@@ -41,6 +41,7 @@ function CatalogContent({ defaultBrand = "all" }) {
   const [products, setProducts] = useState([]);
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [activeBrand, setActiveBrand] = useState(defaultBrand);
   const [activeCat, setActiveCat] = useState("all");
@@ -78,6 +79,7 @@ function CatalogContent({ defaultBrand = "all" }) {
     async function loadData() {
       try {
         setLoading(true);
+        setLoadError("");
         const [prodRes, colRes] = await Promise.all([
           fetch("/api/products", { cache: "no-store" }),
           fetch("/api/collections", { cache: "no-store" }),
@@ -96,6 +98,7 @@ function CatalogContent({ defaultBrand = "all" }) {
         );
       } catch (error) {
         console.error("Failed to load catalog data:", error);
+        setLoadError("We could not load the catalogue right now. Please try again.");
         setProducts([]);
         setCollections([]);
       } finally {
@@ -181,7 +184,7 @@ function CatalogContent({ defaultBrand = "all" }) {
             </div>
 
             <div className="flex items-center gap-4 text-xs tracking-luxury text-neutral-500 uppercase border-t lg:border-t-0 border-white/10 pt-4 lg:pt-0">
-              <span>{filtered.length} {filtered.length === 1 ? "Piece" : "Pieces"}</span>
+              <span aria-live="polite">{loading ? "Loading collection…" : `${filtered.length} ${filtered.length === 1 ? "Piece" : "Pieces"}`}</span>
               <span className="h-3 w-px bg-white/20" />
               <span>{activeBrand === "all" ? "All Houses" : activeBrand.replace("_", " ")}</span>
             </div>
@@ -314,6 +317,13 @@ function CatalogContent({ defaultBrand = "all" }) {
                 className="aspect-[4/5] rounded-2xl bg-neutral-900/60 animate-pulse border border-white/5"
               />
             ))}
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="py-24 text-center rounded-2xl border border-dashed border-white/10 bg-neutral-950/50 p-8">
+            <p className="text-xl font-editorial text-neutral-300">{loadError}</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-6 inline-block rounded-full bg-white px-6 py-2.5 text-xs font-bold uppercase tracking-luxury text-black hover:bg-amber-400 transition">
+              Retry catalogue
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-24 text-center rounded-2xl border border-dashed border-white/10 bg-neutral-950/50 p-8">
