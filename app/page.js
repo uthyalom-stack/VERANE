@@ -491,7 +491,7 @@ export default async function HomePage() {
                 {uthy.buttonText && (
                   <Link
                     href={uthy.buttonLink || "/catalog?brand=UTHY_LUXURY"}
-                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg" style={homepageElementStyle(alomziee, "button")} style={homepageElementStyle(uthy, "button")}
+                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg" style={homepageElementStyle(uthy, "button")}
                   >
                     {uthy.buttonText} →
                   </Link>
