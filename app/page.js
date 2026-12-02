@@ -135,17 +135,16 @@ const HOMEPAGE_LAYER_DEFAULTS = {
 const HOMEPAGE_POSITIONED_SECTIONS = new Set(["hero", "uthy", "alomziee", "collaborations", "story"]);
 
 function homepageElementStyle(section, element) {
-  // Keep all customer-facing copy in normal document flow. The visual editor's
-  // saved canvas coordinates must never pull headings or CTAs over product rails.
+  // Keep all customer-facing copy in normal document flow. Only apply explicit
+  // saved colour/type choices; never apply editor canvas coordinates or banner defaults.
   const saved = section?.copyLayout?.[element];
-  const item = { ...(HOMEPAGE_LAYER_DEFAULTS[element] || {}), ...(saved && typeof saved === "object" ? saved : {}) };
-  if (!Object.keys(item).length) return undefined;
+  if (!saved || typeof saved !== "object") return undefined;
   const style = {};
-  if (/^#[0-9a-fA-F]{6}$/.test(item.color || "")) style.color = item.color;
-  if (Number.isFinite(Number(item.fontSize))) {
-    style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
+  if (/^#[0-9a-fA-F]{6}$/.test(saved.color || "")) style.color = saved.color;
+  if (Number.isFinite(Number(saved.fontSize))) {
+    style.fontSize = `${Math.max(8, Math.min(96, Number(saved.fontSize)))}px`;
   }
-  return style;
+  return Object.keys(style).length ? style : undefined;
 }
 
 /* =========================================================
