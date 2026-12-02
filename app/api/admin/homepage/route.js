@@ -246,7 +246,7 @@ export async function PUT(request) {
           description: section.description ?? "",
 
           image: section.image ?? "",
-          mobileImage: section.image ?? "",
+          mobileImage: section.mobileImage ?? section.image ?? "",
           contentPosition: ["left", "center", "right"].includes(section.contentPosition) ? section.contentPosition : "left",
           lightTextColor: /^#[0-9a-fA-F]{6}$/.test(section.lightTextColor || "") ? section.lightTextColor : "#ffffff",
           darkTextColor: /^#[0-9a-fA-F]{6}$/.test(section.darkTextColor || "") ? section.darkTextColor : "#ffffff",
@@ -276,7 +276,7 @@ export async function PUT(request) {
           description: section.description ?? "",
 
           image: section.image ?? "",
-          mobileImage: section.image ?? "",
+          mobileImage: section.mobileImage ?? section.image ?? "",
           contentPosition: ["left", "center", "right"].includes(section.contentPosition) ? section.contentPosition : "left",
           lightTextColor: /^#[0-9a-fA-F]{6}$/.test(section.lightTextColor || "") ? section.lightTextColor : "#ffffff",
           darkTextColor: /^#[0-9a-fA-F]{6}$/.test(section.darkTextColor || "") ? section.darkTextColor : "#ffffff",
