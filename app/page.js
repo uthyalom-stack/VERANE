@@ -135,22 +135,16 @@ const HOMEPAGE_LAYER_DEFAULTS = {
 const HOMEPAGE_POSITIONED_SECTIONS = new Set(["hero", "uthy", "alomziee", "collaborations", "story"]);
 
 function homepageElementStyle(section, element) {
-  // Only image-led editorial banners use free-positioned copy. Product rails,
-  // newsletter and content sections must keep headings in normal document flow.
-  if (!HOMEPAGE_POSITIONED_SECTIONS.has(section?.key)) return undefined;
+  // Keep all customer-facing copy in normal document flow. The visual editor's
+  // saved canvas coordinates must never pull headings or CTAs over product rails.
   const saved = section?.copyLayout?.[element];
   const item = { ...(HOMEPAGE_LAYER_DEFAULTS[element] || {}), ...(saved && typeof saved === "object" ? saved : {}) };
   if (!Object.keys(item).length) return undefined;
-  const style = {
-    position: "absolute",
-    left: `${Math.max(0, Math.min(100, Number(item.x) || 0))}%`,
-    top: `${Math.max(0, Math.min(100, Number(item.y) || 0))}%`,
-    transform: "translate(-8%, -20%)",
-    zIndex: 10,
-    textAlign: ["left", "center", "right"].includes(item.align) ? item.align : "left",
-  };
+  const style = {};
   if (/^#[0-9a-fA-F]{6}$/.test(item.color || "")) style.color = item.color;
-  if (Number.isFinite(Number(item.fontSize))) style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
+  if (Number.isFinite(Number(item.fontSize))) {
+    style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
+  }
   return style;
 }
 
@@ -334,8 +328,21 @@ export default async function HomePage() {
     return FALLBACK_SECTIONS.find((s) => s.key === key) || null;
   };
 
+  // Customer storefront uses a deliberate editorial sequence. Admin sort-order
+  // values do not reshuffle the homepage into an incoherent mix of banners and rails.
+  const storefrontSectionOrder = [
+    "hero",
+    "selected-pieces",
+    "uthy",
+    "alomziee",
+    "new-arrivals",
+    "collaborations",
+    "outfit-builder",
+    "story",
+    "newsletter",
+  ];
   const orderOf = (key) => {
-    const index = sections.findIndex((section) => section.key === key);
+    const index = storefrontSectionOrder.indexOf(key);
     return index < 0 ? 999 : index;
   };
 
@@ -385,7 +392,7 @@ export default async function HomePage() {
           </div>
 
           <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-36">
-            <div className="verane-homepage-copy max-w-4xl" data-position={hero?.contentPosition || "left"} style={homepageCopyStyle(hero)}>
+            <div className="verane-homepage-copy relative max-w-4xl" data-position={hero?.contentPosition || "left"} style={homepageCopyStyle(hero)}>
 
               <div className="flex items-center gap-3 mb-6">
                 <span className="h-px w-8 bg-amber-400" />
@@ -491,7 +498,7 @@ export default async function HomePage() {
             <div data-homepage-overlay className="absolute inset-0 bg-gradient-to-r from-black via-black/75 to-transparent homepage-overlay-uthy" style={{ opacity: (uthy?.copyLayout?.image?.desktop?.overlayOpacity ?? 100) / 100 }} />
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
-              <div className="verane-homepage-copy max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
+              <div className="verane-homepage-copy relative max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
 
                 {uthy.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(uthy, "subtitle")}>
@@ -795,7 +802,7 @@ export default async function HomePage() {
 
           <div data-homepage-overlay className="absolute inset-0 bg-black/75" />
 
-          <div className="verane-homepage-copy z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
+          <div className="verane-homepage-copy relative z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
 
             {story.subtitle && (
               <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(story, "subtitle")}>

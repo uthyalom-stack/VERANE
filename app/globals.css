@@ -2308,20 +2308,20 @@ body.storefront-shell[data-store-theme="dark"] .text-black[style*="background"] 
 /* Canonical storefront theme contract.
    All public storefront surfaces consume one palette; admin styling is untouched. */
 body.storefront-shell {
-  --vf-bg: #f5f0e7;
-  --vf-bg-raised: #faf7f1;
-  --vf-surface: #fffdf8;
-  --vf-surface-2: #eee6da;
-  --vf-surface-3: #e6d7c2;
-  --vf-text: #40372f;
-  --vf-text-soft: #665548;
-  --vf-muted: #817164;
-  --vf-border: rgba(83,65,49,.16);
-  --vf-accent: #916747;
-  --vf-accent-strong: #754d32;
-  --vf-accent-contrast: #fffaf4;
-  --vf-shadow: 0 12px 32px rgba(67,49,34,.08);
-  color-scheme: light !important;
+  --vf-bg: #171512;
+  --vf-bg-raised: #1d1a16;
+  --vf-surface: #242019;
+  --vf-surface-2: #2c261f;
+  --vf-surface-3: #393025;
+  --vf-text: #f1e9df;
+  --vf-text-soft: #d2c3b1;
+  --vf-muted: #aa9986;
+  --vf-border: rgba(226,202,174,.15);
+  --vf-accent: #c49a70;
+  --vf-accent-strong: #dfbd96;
+  --vf-accent-contrast: #21180f;
+  --vf-shadow: 0 14px 36px rgba(0,0,0,.24);
+  color-scheme: dark !important;
   color: var(--vf-text) !important;
   background: var(--vf-bg) !important;
 }
@@ -2808,4 +2808,67 @@ body.storefront-shell[data-store-theme="light"] .verane-site-header {
 }
 body.storefront-shell[data-store-theme="dark"] .verane-site-header {
   background: color-mix(in srgb,#242019 94%,transparent) !important;
+}
+
+
+/* VÉRANE botanical identity: quiet engraved florals, never oversized lettering. */
+.storefront-home [data-homepage-section]::before {
+  content: "" !important;
+  position: absolute;
+  z-index: 0;
+  top: clamp(12px, 2.5vw, 34px);
+  right: clamp(12px, 4vw, 60px);
+  width: clamp(150px, 25vw, 330px);
+  height: clamp(150px, 25vw, 330px);
+  max-width: none;
+  color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: .19;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-8deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23c6a77d' stroke-width='1.35'%3E%3Cpath d='M120 120 C95 95 95 65 120 42 C145 65 145 95 120 120Z M120 120 C145 95 175 95 198 120 C175 145 145 145 120 120Z M120 120 C145 145 145 175 120 198 C95 175 95 145 120 120Z M120 120 C95 145 65 145 42 120 C65 95 95 95 120 120Z'/%3E%3Ccircle cx='120' cy='120' r='17'/%3E%3Ccircle cx='120' cy='120' r='5'/%3E%3Cpath d='M120 42 C105 24 107 12 120 4 C133 12 135 24 120 42Z M198 120 C216 105 228 107 236 120 C228 133 216 135 198 120Z M120 198 C135 216 133 228 120 236 C107 228 105 216 120 198Z M42 120 C24 135 12 133 4 120 C12 107 24 105 42 120Z'/%3E%3Cpath d='M120 137 C105 158 93 178 88 207 M120 150 C140 165 151 182 155 204 M89 181 C66 168 57 151 62 135 C82 140 94 154 89 181Z M151 181 C174 168 183 151 178 135 C158 140 146 154 151 181Z'/%3E%3C/svg%3E");
+}
+.storefront-home [data-homepage-section]::after {
+  content: "" !important;
+  position: absolute;
+  z-index: 0;
+  left: clamp(10px, 3vw, 46px);
+  bottom: clamp(8px, 2vw, 26px);
+  width: clamp(110px, 18vw, 220px);
+  height: clamp(110px, 18vw, 220px);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: .12;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(18deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' fill='none' stroke='%23c6a77d' stroke-width='1.4'%3E%3Cpath d='M24 194 C72 160 96 120 112 26 M72 157 C44 151 29 132 31 109 C56 111 73 128 72 157Z M91 119 C118 118 137 103 141 80 C116 77 96 92 91 119Z M105 78 C83 70 74 52 82 32 C103 39 113 56 105 78Z M112 26 C95 14 97 5 112 1 C127 5 129 14 112 26Z'/%3E%3Cpath d='M151 193 C133 163 129 143 137 121 M137 145 C157 144 170 132 172 115 C153 113 139 124 137 145Z'/%3E%3C/svg%3E");
+}
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section]::before,
+body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section]::after {
+  opacity: .14;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-home [data-homepage-section]::before {
+  opacity: .2;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-home [data-homepage-section]::after {
+  opacity: .13;
+}
+@media (max-width: 767px) {
+  .storefront-home [data-homepage-section]::before {
+    width: clamp(120px, 38vw, 190px);
+    height: clamp(120px, 38vw, 190px);
+    top: 12px;
+    right: 8px;
+  }
+  .storefront-home [data-homepage-section]::after {
+    width: 108px;
+    height: 108px;
+    left: 4px;
+    bottom: 4px;
+  }
 }
