@@ -126,7 +126,7 @@ function homepageCopyStyle(section) {
 
 const HOMEPAGE_LAYER_DEFAULTS = {
   subtitle: { x: 8, y: 18, color: "#d0bd9d", fontSize: 12, align: "left" },
-  title: { x: 8, y: 34, color: "#ffffff", fontSize: 34, align: "left" },
+  title: { x: 8, y: 34, color: "#ffffff", fontSize: 72, align: "left" },
   description: { x: 8, y: 57, color: "#dedbd5", fontSize: 14, align: "left" },
   button: { x: 8, y: 78, color: "#111111", fontSize: 11, align: "left" },
   secondaryButton: { x: 42, y: 78, color: "#ffffff", fontSize: 11, align: "left" },
