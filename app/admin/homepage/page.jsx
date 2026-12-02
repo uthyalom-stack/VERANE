@@ -629,7 +629,7 @@ export default function HomepageSettings() {
                       {/* DESKTOP IMAGE */}
                       <div>
                         <label className="mb-1 block text-xs text-neutral-500">
-                          Desktop Image
+                          Section Image (desktop and mobile)
                         </label>
 
                         <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/10 bg-black px-4 py-6 text-sm text-neutral-400 transition hover:border-amber-400/40 hover:text-white">
@@ -646,7 +646,7 @@ export default function HomepageSettings() {
                             }
                           />
 
-                          Choose Desktop Image
+                          Choose Section Image
                         </label>
 
                         {section.image && (
@@ -660,39 +660,8 @@ export default function HomepageSettings() {
                         )}
                       </div>
 
-                      {/* MOBILE IMAGE */}
-                      <div>
-                        <label className="mb-1 block text-xs text-neutral-500">
-                          Mobile Image
-                        </label>
+                      {/* One uploaded image is shared across desktop and mobile. */}
 
-                        <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/10 bg-black px-4 py-6 text-sm text-neutral-400 transition hover:border-amber-400/40 hover:text-white">
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-                            className="hidden"
-                            onChange={(event) =>
-                              uploadSectionImage(
-                                sectionId,
-                                "mobileImage",
-                                event.target.files?.[0]
-                              )
-                            }
-                          />
-
-                          Choose Mobile Image
-                        </label>
-
-                        {section.mobileImage && (
-                          <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-black">
-                            <img
-                              src={section.mobileImage}
-                              alt=""
-                              className="h-32 w-full object-cover"
-                            />
-                          </div>
-                        )}
-                      </div>
 
                       {/* BUTTON TEXT */}
                       <div>
