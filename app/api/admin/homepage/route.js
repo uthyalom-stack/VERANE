@@ -307,12 +307,17 @@ export async function PUT(request) {
         if (!value || typeof value !== "object") continue;
         const color = /^#[0-9a-fA-F]{6}$/.test(value.color || "") ? value.color : "#ffffff";
         const align = ["left", "center", "right"].includes(value.align) ? value.align : "left";
+        const backgroundColor = value.backgroundColor === "transparent" ? "transparent" : (/^#[0-9a-fA-F]{6}$/.test(value.backgroundColor || "") ? value.backgroundColor : undefined);
+        const fontWeight = ["300", "400", "500", "600", "700", "800"].includes(String(value.fontWeight)) ? String(value.fontWeight) : "400";
         clean[element] = {
           x: Number.isFinite(Number(value.x)) ? Math.max(0, Math.min(100, Number(value.x))) : 8,
           y: Number.isFinite(Number(value.y)) ? Math.max(0, Math.min(100, Number(value.y))) : 20,
           color,
-          fontSize: Number.isFinite(Number(value.fontSize)) ? Math.max(8, Math.min(96, Number(value.fontSize))) : 16,
+          fontSize: Number.isFinite(Number(value.fontSize)) ? Math.max(8, Math.min(144, Number(value.fontSize))) : 16,
           align,
+          fontWeight,
+          ...(backgroundColor ? { backgroundColor } : {}),
+          ...(Number.isFinite(Number(value.borderRadius)) ? { borderRadius: Math.max(0, Math.min(999, Number(value.borderRadius))) } : {}),
         };
       }
       if (source.image && typeof source.image === "object") {
