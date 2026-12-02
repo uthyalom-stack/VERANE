@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import BrandSectionsContent from "@/app/admin/brand-sections/page";
+import HomepageVisualEditor from "@/components/admin/HomepageVisualEditor";
 
 /**
  * Manage homepage sections for authenticated administrators.
@@ -18,8 +19,6 @@ export default function HomepageSettings() {
   const [message, setMessage] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const [draggedSectionId, setDraggedSectionId] = useState(null);
-  const [previewDevice, setPreviewDevice] = useState("desktop");
-  const [previewVersion, setPreviewVersion] = useState(0);
 
   const [newSection, setNewSection] = useState({
     key: "",
@@ -298,7 +297,6 @@ export default function HomepageSettings() {
       );
 
       setMessage("Saved successfully.");
-      setPreviewVersion((version) => version + 1);
     } catch (error) {
       console.error(
         "Failed to save homepage settings:",
@@ -461,42 +459,36 @@ export default function HomepageSettings() {
           </div>
         )}
 
-        {/* VISUAL BUILDER */}
+        <HomepageVisualEditor sections={sections} onChange={updateSection} />
+
+        {/* HOMEPAGE SECTION ARRANGER */}
         <section className="mb-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111]">
-          <div className="flex flex-col gap-3 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">Visual builder</p>
-              <h2 className="mt-1 text-xl font-semibold">Arrange your storefront</h2>
-              <p className="mt-1 text-xs text-neutral-500">Drag sections to reorder them. On touch screens, use the up/down controls. Save to publish your changes.</p>
-            </div>
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black p-1">
-              <button type="button" onClick={() => setPreviewDevice("desktop")} className={`rounded-full px-3 py-2 text-xs ${previewDevice === "desktop" ? "bg-white text-black" : "text-neutral-400"}`}>Desktop</button>
-              <button type="button" onClick={() => setPreviewDevice("mobile")} className={`rounded-full px-3 py-2 text-xs ${previewDevice === "mobile" ? "bg-white text-black" : "text-neutral-400"}`}>Mobile</button>
-              <button type="button" onClick={() => setPreviewVersion((version) => version + 1)} className="rounded-full px-3 py-2 text-xs text-neutral-400 hover:text-white">Refresh preview</button>
-            </div>
+          <div className="border-b border-white/10 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">Homepage layout</p>
+            <h2 className="mt-1 text-xl font-semibold">Arrange your homepage sections</h2>
+            <p className="mt-1 text-xs text-neutral-500">Each card represents one complete homepage section. Drag a card to change its position, or use the arrows. This changes section order only.</p>
           </div>
-          <div className="grid gap-5 p-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:p-5">
-            <div>
-              <div className="mb-3 flex items-center justify-between"><span className="text-xs font-semibold text-neutral-300">Page structure</span><span className="text-[10px] text-neutral-600">{sections.length} sections</span></div>
-              <div className="space-y-2">
-                {sections.map((section, index) => {
-                  const id = section.id || section.key;
-                  return <div key={id} draggable onDragStart={() => setDraggedSectionId(id)} onDragOver={(event) => event.preventDefault()} onDrop={() => { moveSectionToIndex(draggedSectionId, index); setDraggedSectionId(null); }} onDragEnd={() => setDraggedSectionId(null)} className={`flex items-center gap-2 rounded-xl border px-3 py-3 transition ${draggedSectionId === id ? "border-amber-400 bg-amber-400/10 opacity-60" : "border-white/10 bg-black/50 hover:border-white/25"}`}>
-                    <span className="cursor-grab select-none text-neutral-500" aria-label="Drag to reorder">⠿</span>
-                    <button type="button" onClick={() => { const node = document.getElementById(`homepage-section-${id}`); node?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className="min-w-0 flex-1 text-left"><span className="block truncate text-xs font-medium text-white">{section.title || section.key}</span><span className="mt-1 block truncate text-[10px] text-neutral-600">{section.key}</span></button>
-                    <div className="flex flex-col gap-1"><button type="button" aria-label={`Move ${section.title || section.key} up`} disabled={index === 0} onClick={() => moveSection(index, -1)} className="text-xs text-neutral-400 disabled:opacity-20">▲</button><button type="button" aria-label={`Move ${section.title || section.key} down`} disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)} className="text-xs text-neutral-400 disabled:opacity-20">▼</button></div>
-                  </div>;
-                })}
-              </div>
-              <p className="mt-3 text-[10px] leading-relaxed text-neutral-600">Select a section to edit its content below. Reordering is saved when you press Save Changes.</p>
-            </div>
-            <div className="min-w-0 rounded-2xl border border-white/10 bg-[#080808] p-2 sm:p-3">
-              <div className="mb-2 flex items-center justify-between px-2"><span className="text-[10px] uppercase tracking-wider text-neutral-500">Live storefront preview</span><span className="text-[10px] text-neutral-600">{previewDevice === "mobile" ? "Mobile width" : "Desktop width"}</span></div>
-              <div className={`mx-auto overflow-hidden rounded-xl border border-white/10 bg-white transition-all ${previewDevice === "mobile" ? "max-w-[390px]" : "w-full"}`}>
-                <iframe key={previewVersion} title="Storefront homepage preview" src="/" className="block h-[620px] w-full bg-white" style={{ width: previewDevice === "mobile" ? "390px" : "100%", maxWidth: "100%" }} />
-              </div>
-            </div>
+          <div className="space-y-2 p-4 sm:p-5">
+            {sections.map((section, index) => {
+              const id = section.id || section.key;
+              return (
+                <div key={id} draggable onDragStart={(event) => { setDraggedSectionId(id); event.dataTransfer.effectAllowed = "move"; }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); moveSectionToIndex(draggedSectionId, index); setDraggedSectionId(null); }} onDragEnd={() => setDraggedSectionId(null)} className={`group flex items-center gap-3 rounded-2xl border p-3 transition sm:p-4 ${draggedSectionId === id ? "border-amber-400 bg-amber-400/10 opacity-50" : "border-white/10 bg-black/40 hover:border-amber-400/40"}`}>
+                  <span className="cursor-grab select-none px-1 text-xl text-neutral-500 active:cursor-grabbing" aria-label="Drag section">⠿</span>
+                  <button type="button" onClick={() => document.getElementById(`homepage-section-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} className="min-w-0 flex-1 text-left">
+                    <span className="flex items-center gap-2"><span className="text-[10px] tabular-nums text-neutral-600">{String(index + 1).padStart(2, "0")}</span><span className="truncate text-sm font-semibold text-white">{section.title || section.key}</span></span>
+                    <span className="mt-1 block truncate text-[10px] uppercase tracking-wider text-neutral-600">{section.key} · {section.type || "section"}</span>
+                  </button>
+                  <span className={`hidden rounded-full px-2 py-1 text-[9px] font-bold uppercase sm:inline-block ${section.enabled === false ? "bg-white/5 text-neutral-500" : "bg-emerald-500/10 text-emerald-400"}`}>{section.enabled === false ? "Hidden" : "Visible"}</span>
+                  <div className="flex shrink-0 gap-1">
+                    <button type="button" aria-label={`Move ${section.title || section.key} up`} disabled={index === 0} onClick={() => moveSection(index, -1)} className="rounded-lg border border-white/10 px-2.5 py-2 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-20">↑</button>
+                    <button type="button" aria-label={`Move ${section.title || section.key} down`} disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)} className="rounded-lg border border-white/10 px-2.5 py-2 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-20">↓</button>
+                  </div>
+                </div>
+              );
+            })}
+            {sections.length === 0 && <p className="py-8 text-center text-sm text-neutral-500">No homepage sections to arrange yet.</p>}
           </div>
+          <div className="border-t border-white/10 px-5 py-3 text-[10px] text-neutral-600">Your changes are saved with the main Save Changes button. No separate page preview is loaded here.</div>
         </section>
 
         {/* SECTIONS */}
@@ -527,6 +519,7 @@ export default function HomepageSettings() {
                 return (
                   <div
                     key={sectionId}
+                    id={`homepage-section-${sectionId}`}
                     className="rounded-3xl border border-white/10 bg-neutral-950 p-6"
                   >
 

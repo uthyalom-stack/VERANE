@@ -124,17 +124,32 @@ function homepageCopyStyle(section) {
   };
 }
 
+function homepageElementStyle(section, element) {
+  const item = section?.copyLayout?.[element];
+  if (!item || typeof item !== "object") return undefined;
+  const style = {
+    position: "relative",
+    left: `${Math.max(0, Math.min(100, Number(item.x) || 0))}%`,
+    top: `${Math.max(0, Math.min(100, Number(item.y) || 0))}%`,
+    textAlign: ["left", "center", "right"].includes(item.align) ? item.align : undefined,
+  };
+  if (/^#[0-9a-fA-F]{6}$/.test(item.color || "")) style.color = item.color;
+  if (Number.isFinite(Number(item.fontSize))) style.fontSize = `${Math.max(8, Math.min(96, Number(item.fontSize)))}px`;
+  return style;
+}
+
 /* =========================================================
    HOMEPAGE DATA
 ========================================================= */
 
 async function getHomepageSections() {
   try {
-    const dbSections = await prisma.homepageSection.findMany({
-      orderBy: {
-        sortOrder: "asc",
-      },
-    });
+    const [dbSections, layoutSetting] = await Promise.all([
+      prisma.homepageSection.findMany({ orderBy: { sortOrder: "asc" } }),
+      prisma.siteSetting.findUnique({ where: { key: "homepage-copy-layout" } }),
+    ]);
+    let savedLayout = {};
+    try { savedLayout = JSON.parse(layoutSetting?.value || "{}"); } catch { savedLayout = {}; }
 
     const dbMap = new Map(dbSections.map((s) => [s.key, s]));
 
@@ -143,13 +158,14 @@ async function getHomepageSections() {
       return {
         ...fallback,
         ...(dbSec || {}),
+        copyLayout: savedLayout[fallback.key] || {},
         sortOrder: Number.isFinite(dbSec?.sortOrder) ? dbSec.sortOrder : fallbackIndex,
       };
     });
 
     dbSections.forEach((dbSec) => {
       if (!FALLBACK_SECTIONS.some((fallback) => fallback.key === dbSec.key)) {
-        mergedSections.push(dbSec);
+        mergedSections.push({ ...dbSec, copyLayout: savedLayout[dbSec.key] || {} });
       }
     });
 
@@ -352,17 +368,17 @@ export default async function HomePage() {
 
               <div className="flex items-center gap-3 mb-6">
                 <span className="h-px w-8 bg-amber-400" />
-                <p className="text-[10px] font-bold tracking-couture uppercase text-amber-400">
+                <p className="text-[10px] font-bold tracking-couture uppercase text-amber-400" style={homepageElementStyle(hero, "subtitle")}>
                   {hero?.subtitle || "VÉRANE ATELIER"}
                 </p>
               </div>
 
-              <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white">
+              <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white" style={homepageElementStyle(hero, "title")}>
                 {hero?.title || "TWO BRANDS. ONE EXPRESSION."}
               </h1>
 
               {hero?.description && (
-                <p className="homepage-copy-description mt-8 max-w-xl text-neutral-300 font-light text-base md:text-lg leading-relaxed">
+                <p className="homepage-copy-description mt-8 max-w-xl text-neutral-300 font-light text-base md:text-lg leading-relaxed" style={homepageElementStyle(hero, "description")}>
                   {hero.description}
                 </p>
               )}
@@ -371,7 +387,7 @@ export default async function HomePage() {
                 {hero?.buttonText && (
                   <Link
                     href={hero.buttonLink || "/catalog"}
-                    className="px-9 py-4 rounded-full bg-amber-400 text-black font-bold text-xs uppercase tracking-luxury text-center hover:bg-amber-300 transition shadow-xl shadow-amber-400/10"
+                    className="px-9 py-4 rounded-full bg-amber-400 text-black font-bold text-xs uppercase tracking-luxury text-center hover:bg-amber-300 transition shadow-xl shadow-amber-400/10" style={homepageElementStyle(hero, "button")}
                   >
                     {hero.buttonText} →
                   </Link>
@@ -380,7 +396,7 @@ export default async function HomePage() {
                 {hero?.secondaryButtonText && (
                   <Link
                     href={hero.secondaryButtonLink || "/outfit-builder"}
-                    className="border border-white/20 backdrop-blur-md px-9 py-4 rounded-full font-bold text-xs uppercase tracking-luxury text-center text-white hover:bg-white hover:text-black transition"
+                    className="border border-white/20 backdrop-blur-md px-9 py-4 rounded-full font-bold text-xs uppercase tracking-luxury text-center text-white hover:bg-white hover:text-black transition" style={homepageElementStyle(hero, "secondaryButton")}
                   >
                     {hero.secondaryButtonText}
                   </Link>
@@ -404,13 +420,13 @@ export default async function HomePage() {
               {selected?.subtitle && (
                 <div className="flex items-center gap-3 mb-2">
                   <span className="h-px w-6 bg-amber-400" />
-                  <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400">
+                  <p className="text-[9px] font-bold tracking-couture uppercase text-amber-400" style={homepageElementStyle(selected, "subtitle")}>
                     {selected?.subtitle}
                   </p>
                 </div>
               )}
 
-              <h2 className="text-3xl sm:text-5xl font-editorial font-light tracking-tight text-white">
+              <h2 className="text-3xl sm:text-5xl font-editorial font-light tracking-tight text-white" style={homepageElementStyle(selected, "title")}>
                 {selected?.title}
               </h2>
             </div>
@@ -418,7 +434,7 @@ export default async function HomePage() {
             {selected?.buttonText && (
               <Link
                 href={selected?.buttonLink || "/catalog"}
-                className="text-xs font-bold uppercase tracking-luxury text-amber-400/90 hover:text-amber-300 transition"
+                className="text-xs font-bold uppercase tracking-luxury text-amber-400/90 hover:text-amber-300 transition" style={homepageElementStyle(selected, "button")}
               >
                 {selected?.buttonText} →
               </Link>
@@ -457,17 +473,17 @@ export default async function HomePage() {
               <div className="verane-homepage-copy max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
 
                 {uthy.subtitle && (
-                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(uthy, "subtitle")}>
                     {uthy.subtitle}
                   </p>
                 )}
 
-                <h2 className="homepage-copy-title text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white">
+                <h2 className="homepage-copy-title text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white" style={homepageElementStyle(uthy, "title")}>
                   {uthy.title}
                 </h2>
 
                 {uthy.description && (
-                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
+                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(uthy, "description")}>
                     {uthy.description}
                   </p>
                 )}
@@ -475,7 +491,7 @@ export default async function HomePage() {
                 {uthy.buttonText && (
                   <Link
                     href={uthy.buttonLink || "/catalog?brand=UTHY_LUXURY"}
-                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg"
+                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg" style={homepageElementStyle(uthy, "button")}
                   >
                     {uthy.buttonText} →
                   </Link>
@@ -537,17 +553,17 @@ export default async function HomePage() {
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
 
                 {alomziee.subtitle && (
-                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+                  <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(alomziee, "subtitle")}>
                     {alomziee.subtitle}
                   </p>
                 )}
 
-                <h2 className="text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white">
+                <h2 className="text-4xl sm:text-6xl lg:text-7xl font-editorial font-light leading-[0.9] text-white" style={homepageElementStyle(alomziee, "title")}>
                   {alomziee.title}
                 </h2>
 
                 {alomziee.description && (
-                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
+                  <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(alomziee, "description")}>
                     {alomziee.description}
                   </p>
                 )}
@@ -558,7 +574,7 @@ export default async function HomePage() {
                       alomziee.buttonLink ||
                       "/catalog?brand=ALOMZIEE_FOOTIES"
                     }
-                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg"
+                    className="inline-block mt-8 bg-white text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-400 transition shadow-lg" style={homepageElementStyle(alomziee, "button")}
                   >
                     {alomziee.buttonText} →
                   </Link>
@@ -618,17 +634,17 @@ export default async function HomePage() {
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
             <div className="verane-homepage-copy max-w-xl" data-position={collaborationsSection?.contentPosition || "left"} style={homepageCopyStyle(collaborationsSection)}>
               {collaborationsSection.subtitle && (
-                <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+                <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(collaborationsSection, "subtitle")}>
                   {collaborationsSection.subtitle}
                 </p>
               )}
 
-              <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light leading-[0.9] text-white">
+              <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light leading-[0.9] text-white" style={homepageElementStyle(collaborationsSection, "title")}>
                 {collaborationsSection.title}
               </h2>
 
               {collaborationsSection.description && (
-                <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed">
+                <p className="homepage-copy-description text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(collaborationsSection, "description")}>
                   {collaborationsSection.description}
                 </p>
               )}
@@ -636,7 +652,7 @@ export default async function HomePage() {
               {collaborationsSection.buttonText && (
                 <Link
                   href={collaborationsSection.buttonLink || "/collaborations"}
-                  className="inline-block mt-8 bg-amber-400 text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-300 transition shadow-xl shadow-amber-400/10"
+                  className="inline-block mt-8 bg-amber-400 text-black px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury hover:bg-amber-300 transition shadow-xl shadow-amber-400/10" style={homepageElementStyle(collaborationsSection, "button")}
                 >
                   {collaborationsSection.buttonText} →
                 </Link>
@@ -669,17 +685,17 @@ export default async function HomePage() {
               <div className="p-8 lg:p-14 flex flex-col justify-center">
 
                 {outfit.subtitle && (
-                  <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400">
+                  <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400" style={homepageElementStyle(outfit, "subtitle")}>
                     {outfit.subtitle}
                   </p>
                 )}
 
-                <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white leading-tight">
+                <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white leading-tight" style={homepageElementStyle(outfit, "title")}>
                   {outfit.title}
                 </h2>
 
                 {outfit.description && (
-                  <p className="text-neutral-400 font-light mt-4 leading-relaxed">
+                  <p className="text-neutral-400 font-light mt-4 leading-relaxed" style={homepageElementStyle(outfit, "description")}>
                     {outfit.description}
                   </p>
                 )}
@@ -687,7 +703,7 @@ export default async function HomePage() {
                 {outfit.buttonText && (
                   <Link
                     href={outfit.buttonLink || "/outfit-builder"}
-                    className="mt-8 inline-block px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-center bg-amber-400 text-black hover:bg-amber-300 transition shadow-xl shadow-amber-400/10"
+                    className="mt-8 inline-block px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-center bg-amber-400 text-black hover:bg-amber-300 transition shadow-xl shadow-amber-400/10" style={homepageElementStyle(outfit, "button")}
                   >
                     {outfit.buttonText} →
                   </Link>
@@ -710,12 +726,12 @@ export default async function HomePage() {
 
             <div>
               {arrivals.subtitle && (
-                <p className="text-[9px] font-bold tracking-couture uppercase mb-2 text-amber-400">
+                <p className="text-[9px] font-bold tracking-couture uppercase mb-2 text-amber-400" style={homepageElementStyle(arrivals, "subtitle")}>
                   {arrivals.subtitle}
                 </p>
               )}
 
-              <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white">
+              <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white" style={homepageElementStyle(arrivals, "title")}>
                 {arrivals.title}
               </h2>
             </div>
@@ -723,7 +739,7 @@ export default async function HomePage() {
             {arrivals.buttonText && (
               <Link
                 href={arrivals.buttonLink || "/catalog"}
-                className="mt-4 md:mt-0 text-xs font-bold uppercase tracking-luxury text-neutral-400 hover:text-white transition"
+                className="mt-4 md:mt-0 text-xs font-bold uppercase tracking-luxury text-neutral-400 hover:text-white transition" style={homepageElementStyle(arrivals, "button")}
               >
                 {arrivals.buttonText} →
               </Link>
@@ -761,17 +777,17 @@ export default async function HomePage() {
           <div className="verane-homepage-copy relative z-10 max-w-2xl px-5" data-position={story?.contentPosition || "center"} style={homepageCopyStyle(story)}>
 
             {story.subtitle && (
-              <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400">
+              <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" style={homepageElementStyle(story, "subtitle")}>
                 {story.subtitle}
               </p>
             )}
 
-            <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light text-white leading-tight">
+            <h2 className="homepage-copy-title text-4xl sm:text-6xl font-editorial font-light text-white leading-tight" style={homepageElementStyle(story, "title")}>
               {story.title}
             </h2>
 
             {story.description && (
-              <p className="text-neutral-300 font-light mt-6 leading-relaxed">
+              <p className="text-neutral-300 font-light mt-6 leading-relaxed" style={homepageElementStyle(story, "description")}>
                 {story.description}
               </p>
             )}
@@ -779,7 +795,7 @@ export default async function HomePage() {
             {story.buttonText && (
               <Link
                 href={story.buttonLink || "/about"}
-                className="inline-block mt-8 border border-white/20 px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-white hover:bg-white hover:text-black transition"
+                className="inline-block mt-8 border border-white/20 px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury text-white hover:bg-white hover:text-black transition" style={homepageElementStyle(story, "button")}
               >
                 {story.buttonText}
               </Link>
@@ -798,17 +814,17 @@ export default async function HomePage() {
         <section className="max-w-3xl mx-auto px-5 py-28 text-center">
 
           {newsletter.subtitle && (
-            <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400">
+            <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400" style={homepageElementStyle(newsletter, "subtitle")}>
               {newsletter.subtitle}
             </p>
           )}
 
-          <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white">
+          <h2 className="text-3xl sm:text-5xl font-editorial font-light text-white" style={homepageElementStyle(newsletter, "title")}>
             {newsletter.title}
           </h2>
 
           {newsletter.description && (
-            <p className="text-neutral-400 font-light text-sm mt-4 mb-8">
+            <p className="text-neutral-400 font-light text-sm mt-4 mb-8" style={homepageElementStyle(newsletter, "description")}>
               {newsletter.description}
             </p>
           )}
@@ -828,7 +844,7 @@ export default async function HomePage() {
 
             <button
               type="submit"
-              className="px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury bg-amber-400 text-black hover:bg-amber-300 transition shadow-lg shadow-amber-400/10"
+              className="px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-luxury bg-amber-400 text-black hover:bg-amber-300 transition shadow-lg shadow-amber-400/10" style={homepageElementStyle(newsletter, "button")}
             >
               {newsletter.buttonText || "Subscribe"}
             </button>
