@@ -367,9 +367,9 @@ export default async function HomePage() {
           HERO
       ===================================================== */}
 
-<div data-homepage-section="hero" style={{ order: orderOf("hero") }}>
+<div data-homepage-order="hero" style={{ order: orderOf("hero") }}>
             {hero?.enabled !== false && (
-        <section className="relative min-h-screen flex items-center overflow-hidden border-b border-white/[0.08]">
+        <section data-homepage-section="hero" className="relative min-h-screen flex items-center overflow-hidden border-b border-white/[0.08]">
           <div className="absolute inset-0">
             <SectionImage
               section={hero}
@@ -429,9 +429,9 @@ export default async function HomePage() {
           SELECTED PIECES
       ===================================================== */}
 
-<div data-homepage-section="selected-pieces" style={{ order: orderOf("selected-pieces") }}>
+<div data-homepage-order="selected-pieces" style={{ order: orderOf("selected-pieces") }}>
             {selected?.enabled !== false && (
-        <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
+        <section data-homepage-section="selected-pieces" className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-5 border-b border-white/[0.06] pb-6">
             <div>
               {selected?.subtitle && (
@@ -471,10 +471,10 @@ export default async function HomePage() {
           UTHY LUXURY
       ===================================================== */}
 
-<div data-homepage-section="uthy" style={{ order: orderOf("uthy") }}>
+<div data-homepage-order="uthy" style={{ order: orderOf("uthy") }}>
             {uthy?.enabled !== false && (
         <>
-          <section className="relative min-h-[75vh] flex items-center overflow-hidden border-y border-white/[0.08]">
+          <section data-homepage-section="uthy" className="relative min-h-[75vh] flex items-center overflow-hidden border-y border-white/[0.08]">
             <SectionImage
               section={uthy}
               className="absolute inset-0 w-full h-full object-cover"
@@ -551,10 +551,10 @@ export default async function HomePage() {
           ALOMZIEE FOOTIES
       ===================================================== */}
 
-<div data-homepage-section="alomziee" style={{ order: orderOf("alomziee") }}>
+<div data-homepage-order="alomziee" style={{ order: orderOf("alomziee") }}>
             {alomziee?.enabled !== false && (
         <>
-          <section className="relative min-h-[75vh] flex items-center overflow-hidden border-y border-white/[0.08]">
+          <section data-homepage-section="alomziee" className="relative min-h-[75vh] flex items-center overflow-hidden border-y border-white/[0.08]">
             <SectionImage
               section={alomziee}
               className="absolute inset-0 w-full h-full object-cover"
@@ -634,9 +634,9 @@ export default async function HomePage() {
           COLLABORATIONS
       ===================================================== */}
 
-<div data-homepage-section="collaborations" style={{ order: orderOf("collaborations") }}>
+<div data-homepage-order="collaborations" style={{ order: orderOf("collaborations") }}>
             {collaborationsSection?.enabled !== false && (
-        <section className="relative min-h-[65vh] flex items-center overflow-hidden border-y border-white/[0.08] my-12">
+        <section data-homepage-section="collaborations" className="relative min-h-[65vh] flex items-center overflow-hidden border-y border-white/[0.08] my-12">
           <SectionImage
             section={collaborationsSection}
             className="absolute inset-0 w-full h-full object-cover"
@@ -684,9 +684,9 @@ export default async function HomePage() {
           OUTFIT BUILDER
       ===================================================== */}
 
-<div data-homepage-section="outfit-builder" style={{ order: orderOf("outfit-builder") }}>
+<div data-homepage-order="outfit-builder" style={{ order: orderOf("outfit-builder") }}>
             {outfit?.enabled !== false && (
-        <section className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
+        <section data-homepage-section="outfit-builder" className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24">
           <div className="rounded-3xl bg-neutral-950/80 border border-white/[0.08] overflow-hidden backdrop-blur-md">
             <div className="grid md:grid-cols-2 min-h-[500px]">
 
@@ -736,9 +736,9 @@ export default async function HomePage() {
           NEW ARRIVALS
       ===================================================== */}
 
-<div data-homepage-section="new-arrivals" style={{ order: orderOf("new-arrivals") }}>
+<div data-homepage-order="new-arrivals" style={{ order: orderOf("new-arrivals") }}>
             {arrivals?.enabled !== false && (
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
+        <section data-homepage-section="new-arrivals" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-white/[0.06] pb-4">
 
             <div>
@@ -776,9 +776,9 @@ export default async function HomePage() {
           STORY
       ===================================================== */}
 
-<div data-homepage-section="story" style={{ order: orderOf("story") }}>
+<div data-homepage-order="story" style={{ order: orderOf("story") }}>
             {story?.enabled !== false && (
-        <section className="relative min-h-[65vh] flex items-center justify-center text-center mt-16 border-y border-white/[0.08]">
+        <section data-homepage-section="story" className="relative min-h-[65vh] flex items-center justify-center text-center mt-16 border-y border-white/[0.08]">
 
           <SectionImage
             section={story}
@@ -826,9 +826,9 @@ export default async function HomePage() {
           NEWSLETTER
       ===================================================== */}
 
-<div data-homepage-section="newsletter" style={{ order: orderOf("newsletter") }}>
+<div data-homepage-order="newsletter" style={{ order: orderOf("newsletter") }}>
             {newsletter?.enabled !== false && (
-        <section className="relative max-w-3xl mx-auto px-5 py-28 text-center">
+        <section data-homepage-section="newsletter" className="relative max-w-3xl mx-auto px-5 py-28 text-center">
 
           {newsletter.subtitle && (
             <p className="text-[10px] font-bold tracking-couture uppercase mb-3 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(newsletter, "subtitle")}>
