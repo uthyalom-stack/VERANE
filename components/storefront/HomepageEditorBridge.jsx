@@ -53,6 +53,7 @@ export default function HomepageEditorBridge() {
           orderNode.style.display = section.enabled === false ? "none" : "";
         }
         root.style.display = section.enabled === false ? "none" : "";
+        root.style.touchAction = key === state.selectedSection && state.selectedLayer === "image" ? "none" : "";
         const values = {
           subtitle: section.subtitle,
           title: section.title,
