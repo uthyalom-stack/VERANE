@@ -20,7 +20,7 @@ export async function GET() {
       where: admin.isSuperAdmin
         ? {}
         : {
-            brand: admin.brand,
+            brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
           },
       orderBy: {
         createdAt: "desc",
@@ -81,18 +81,14 @@ export async function POST(request) {
       );
     }
 
-    if (admin.isSuperAdmin) {
+    const body = await request.json();
+
+    if (admin.isSuperAdmin && body.brand !== "COLLABORATION") {
       return NextResponse.json(
-        {
-          success: false,
-          error:
-            "Super Admin does not create store discounts.",
-        },
+        { success: false, error: "Super Admin can create collaboration-only discounts here. Brand discounts must be managed by the respective brand admin." },
         { status: 403 }
       );
     }
-
-    const body = await request.json();
 
     if (!body || typeof body !== "object") {
       return NextResponse.json(
