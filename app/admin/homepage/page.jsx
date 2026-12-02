@@ -161,6 +161,10 @@ export default function HomepageSettings() {
     }
   }
 
+  function reorderSections(nextSections) {
+    setSections(nextSections.map((section, sortOrder) => ({ ...section, sortOrder })));
+  }
+
   function moveSection(index, direction) {
     const newIndex = index + direction;
 
@@ -460,7 +464,7 @@ export default function HomepageSettings() {
           </div>
         )}
 
-        <HomepageVisualEditor sections={sections} onChange={updateSection} onSave={saveSections} saving={saving} />
+        <HomepageVisualEditor sections={sections} onChange={updateSection} onReorder={reorderSections} onSave={saveSections} saving={saving} />
 
         {/* HOMEPAGE SECTION ARRANGER */}
         <section className="mb-8 overflow-hidden rounded-3xl border border-white/10 bg-[#111]">
