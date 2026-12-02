@@ -24,6 +24,27 @@ const DEFAULT_PAGES = [
     description: "Answer common questions about your products and services.",
     content: "",
   },
+  {
+    key: "returns",
+    name: "Returns Policy",
+    label: "RETURNS",
+    description: "Explain return eligibility, timelines and how customers request a return.",
+    content: "",
+  },
+  {
+    key: "privacy-policy",
+    name: "Privacy Policy",
+    label: "PRIVACY",
+    description: "Explain what customer information is collected and how it is used.",
+    content: "",
+  },
+  {
+    key: "terms-and-conditions",
+    name: "Terms & Conditions",
+    label: "TERMS",
+    description: "Set out the terms governing purchases and use of the VÉRANE storefront.",
+    content: "",
+  },
 ];
 
 export default function PagesManagement() {
@@ -137,7 +158,7 @@ export default function PagesManagement() {
   function resetPages() {
     if (
       !confirm(
-        "Reset all page content? This will clear the saved About, Contact and FAQ content."
+        "Reset all page content? This will clear the saved About, Contact, FAQ and policy content."
       )
     ) {
       return;
@@ -315,7 +336,7 @@ export default function PagesManagement() {
           </p>
 
           <p className="mt-3 text-sm leading-6 text-white/35">
-            This admin panel stores the About, Contact and FAQ
+            This admin panel stores About, Contact, FAQ, Returns, Privacy Policy and Terms
             content in your existing SiteSetting database. The
             actual storefront pages still need to read these
             settings for your changes to appear publicly.
