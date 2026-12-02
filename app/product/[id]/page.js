@@ -279,7 +279,7 @@ export default function ProductDetail() {
     const optionGroups = Array.isArray(product.optionGroups) ? product.optionGroups : [];
     for (let index = 0; index < optionGroups.length; index++) {
       const group = optionGroups[index];
-      const selected = selectedOptions[index];
+      const selected = selectedOptions[group.name];
       if (group.required !== false && !selected) { alert("Please choose " + group.name + "."); return; }
       if (selected && !(group.options || []).includes(selected)) { alert("Please choose a valid " + group.name + " option."); return; }
     }
@@ -695,7 +695,7 @@ export default function ProductDetail() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {(group.options || []).map((option) => (
-                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [index]: option }))} className={"rounded-xl border px-4 py-3 text-xs font-semibold transition " + (selectedOptions[index] === option ? "border-amber-400 bg-amber-400/10 text-white" : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20")}>{option}</button>
+                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} className={"rounded-xl border px-4 py-3 text-xs font-semibold transition " + (selectedOptions[index] === option ? "border-amber-400 bg-amber-400/10 text-white" : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20")}>{option}</button>
                     ))}
                   </div>
                 </div>
