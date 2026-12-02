@@ -518,94 +518,19 @@ export default function HomepageSettings() {
                   section.id || section.key;
 
                 return (
-                  <div
+                  <details
                     key={sectionId}
                     id={`homepage-section-${sectionId}`}
-                    className="rounded-3xl border border-white/10 bg-neutral-950 p-6"
+                    className="rounded-2xl border border-white/10 bg-neutral-950 p-4 sm:p-5"
                   >
-
-                    {/* SECTION HEADER */}
-                    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-                      <div className="flex items-center gap-3">
-
-                        <div className="flex gap-2">
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              moveSection(
-                                index,
-                                -1
-                              )
-                            }
-                            disabled={
-                              index === 0
-                            }
-                            aria-label="Move section up"
-                            className="rounded-lg border border-white/10 px-3 py-1 text-neutral-400 transition hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-30"
-                          >
-                            ↑
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              moveSection(
-                                index,
-                                1
-                              )
-                            }
-                            disabled={
-                              index ===
-                              sections.length - 1
-                            }
-                            aria-label="Move section down"
-                            className="rounded-lg border border-white/10 px-3 py-1 text-neutral-400 transition hover:bg-white/[0.04] disabled:cursor-not-allowed disabled:opacity-30"
-                          >
-                            ↓
-                          </button>
-
-                        </div>
-
-                        <div>
-                          <h2 className="font-bold">
-                            {section.title ||
-                              section.key}
-                          </h2>
-
-                          <p className="mt-1 text-[10px] uppercase tracking-wider text-neutral-600">
-                            {section.key}
-                            {" • "}
-                            {section.type ||
-                              "text"}
-                          </p>
-                        </div>
-
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateSection(
-                            sectionId,
-                            "enabled",
-                            !section.enabled
-                          )
-                        }
-                        className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
-                          section.enabled
-                            ? "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/15"
-                            : "bg-white/5 text-neutral-500 hover:bg-white/10"
-                        }`}
-                      >
-                        {section.enabled
-                          ? "Enabled"
-                          : "Disabled"}
-                      </button>
-
-                    </div>
-
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-white">{section.title || section.key}</span>
+                        <span className="mt-1 block truncate text-[10px] uppercase tracking-wider text-neutral-600">{section.key} · {section.type || "section"}</span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-3 py-1.5 text-[10px] font-bold ${section.enabled ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-neutral-500"}`}>{section.enabled ? "Visible" : "Hidden"} · Edit</span>
+                    </summary>
+                    <div className="pt-5">
                     {/* FIELDS */}
                     <div className="grid gap-4 md:grid-cols-2">
 
@@ -804,7 +729,8 @@ export default function HomepageSettings() {
                       </div>
 
                     </div>
-                  </div>
+                    </div>
+                  </details>
                 );
               }
             )}
