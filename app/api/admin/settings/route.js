@@ -119,14 +119,20 @@ export async function PUT(request) {
     }
 
     const body = await request.json();
-
-    for (const key of Object.keys(body)) {
-      await prisma.siteSetting.upsert({
-        where: { key },
-        update: { value: String(body[key]) },
-        create: { key, value: String(body[key]) },
-      });
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid settings payload." }, { status: 400 });
     }
+    const entries = Object.entries(body).filter(([key, value]) =>
+      /^[a-zA-Z0-9:_-]{1,120}$/.test(key) && value !== undefined
+    );
+    if (!entries.length) {
+      return NextResponse.json({ error: "No valid settings were provided." }, { status: 400 });
+    }
+    await prisma.$transaction(entries.map(([key, value]) => prisma.siteSetting.upsert({
+      where: { key },
+      update: { value: typeof value === "string" ? value : JSON.stringify(value) },
+      create: { key, value: typeof value === "string" ? value : JSON.stringify(value) },
+    })));
 
     return NextResponse.json({
       success: true,
@@ -137,7 +143,7 @@ export async function PUT(request) {
     return NextResponse.json(
       {
         success: false,
-        error: "Unable to save settings",
+        error: error?.message ? `Unable to save settings: ${error.message}` : "Unable to save settings",
       },
       {
         status: 500,
