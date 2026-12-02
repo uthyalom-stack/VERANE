@@ -73,6 +73,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
     function receive(event) {
       if (event.origin !== window.location.origin) return;
       const data = event.data || {};
+      if (data.type === "VERANE_EDITOR_READY") { sendState(); return; }
       if (data.type === "VERANE_EDITOR_SELECT") {
         if (data.sectionKey) setSectionId(data.sectionKey);
         if (data.layerKey) setLayerKey(data.layerKey);
