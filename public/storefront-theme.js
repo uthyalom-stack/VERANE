@@ -6,9 +6,9 @@
 
   function readStoredTheme() {
     try {
-      return window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
+      return window.localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
     } catch (_) {
-      return "light";
+      return "dark";
     }
   }
 
