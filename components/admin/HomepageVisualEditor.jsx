@@ -24,13 +24,18 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 
 export default function HomepageVisualEditor({ sections = [], onChange, onSave, saving = false }) {
   const [sectionId, setSectionId] = useState("");
   const [layerKey, setLayerKey] = useState("title");
-  const [device, setDevice] = useState("desktop");
+  const [device, setDevice] = useState("mobile");
   const [expanded, setExpanded] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [previewZoom, setPreviewZoom] = useState(100);
+  const [hostWidth, setHostWidth] = useState(0);
+  const [frameHeight, setFrameHeight] = useState(650);
   const frameRef = useRef(null);
+  const previewHostRef = useRef(null);
   const section = sections.find((item) => getId(item) === sectionId) || sections[0];
   const sectionKey = getId(section);
+  const viewportWidth = device === "desktop" ? 1440 : 390;
+  const previewScale = Math.min(1, hostWidth > 0 ? hostWidth / viewportWidth : 1) * (previewZoom / 100);
   const layout = section?.copyLayout || {};
   const selected = { ...(DEFAULTS[layerKey] || {}), ...(layout[layerKey] || {}) };
   const image = { ...IMAGE_DEFAULTS, ...(layout.image?.[device] || {}) };
@@ -54,6 +59,18 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
       device,
     }, window.location.origin);
   }, [sections, sectionKey, layerKey, device]);
+
+  useEffect(() => {
+    const measure = () => {
+      setHostWidth(previewHostRef.current?.clientWidth || 0);
+      setFrameHeight(expanded ? Math.max(420, window.innerHeight - 145) : Math.max(420, Math.round(window.innerHeight * 0.76)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (previewHostRef.current) observer.observe(previewHostRef.current);
+    window.addEventListener("resize", measure);
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
+  }, [expanded]);
 
   useEffect(() => {
     if (!sectionId && sections.length) setSectionId(getId(sections[0]));
@@ -176,21 +193,20 @@ export default function HomepageVisualEditor({ sections = [], onChange, onSave, 
             <div className="text-[10px] text-neutral-400">Live storefront · {device} · {section?.title || sectionKey}</div>
             <div className="flex items-center gap-2">
               <label className="text-[10px] text-neutral-500">Preview zoom</label>
-              <input aria-label="Preview zoom" type="range" min="50" max="140" step="5" value={previewZoom} onChange={(e) => setPreviewZoom(Number(e.target.value))} className="w-24 accent-amber-400" />
+              <input aria-label="Preview zoom" type="range" min="50" max="350" step="5" value={previewZoom} onChange={(e) => setPreviewZoom(Number(e.target.value))} className="w-24 accent-amber-400" />
               <span className="w-9 text-right text-[10px] tabular-nums text-neutral-400">{previewZoom}%</span>
               <button type="button" onClick={sendState} className="rounded-full border border-white/15 px-3 py-1.5 text-[10px] text-neutral-300">Refresh preview</button>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-auto p-2 sm:p-3">
-            <div className="mx-auto origin-top" style={{ width: `${previewZoom}%`, minHeight: expanded ? "calc(100vh - 110px)" : "70vh" }}>
+          <div ref={previewHostRef} className="min-h-0 flex-1 overflow-auto p-2 sm:p-3">
+            <div className="mx-auto origin-top-left" style={{ position: "relative", width: `${viewportWidth * previewScale}px`, height: `${frameHeight * previewScale}px` }}>
               <iframe
                 ref={frameRef}
                 title="Live VÉRANE homepage editing preview"
                 src="/?homepageEditorPreview=1"
                 onLoad={sendState}
-                className="h-[75vh] min-h-[520px] w-full border-0 bg-[#070707]"
-                style={{ height: expanded ? "calc(100vh - 145px)" : "76vh" }}
-                allow="same-origin"
+                className="absolute left-0 top-0 border-0 bg-[#070707]"
+                style={{ width: `${viewportWidth}px`, height: `${frameHeight}px`, transform: `scale(${previewScale})`, transformOrigin: "top left" }}
               />
             </div>
           </div>
