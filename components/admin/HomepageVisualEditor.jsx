@@ -20,7 +20,7 @@ const IMAGE_BASE = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contr
 const idOf = (section) => String(section?.id || section?.key || "");
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
-export default function HomepageVisualEditor({ sections = [], onChange, onReorder, onSave, saving = false }) {
+export default function HomepageVisualEditor({ sections = [], onChange, onReorder, onUploadImage, onSave, saving = false }) {
   const [selectedSection, setSelectedSection] = useState("");
   const [selectedLayer, setSelectedLayer] = useState("title");
   const [device, setDevice] = useState("desktop");
@@ -187,6 +187,10 @@ export default function HomepageVisualEditor({ sections = [], onChange, onReorde
           </div>
           {activeLayer === "image" ? <div className="space-y-3 rounded-2xl border border-white/10 bg-black/50 p-3">
             <p className="text-xs font-semibold">Image appearance · {device}</p>
+            <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/15 bg-neutral-950 px-3 py-3 text-xs text-neutral-300 hover:border-amber-400/50">
+              Replace homepage image
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(idOf(section), "image", file); event.target.value = ""; }} />
+            </label>
             {[
               ["x","Horizontal position",0,100,"%"],["y","Vertical position",0,100,"%"],["zoom","Zoom",1,2.5,"×"],["brightness","Brightness",40,160,"%"],["contrast","Contrast",40,160,"%"],["saturation","Saturation",0,180,"%"],["opacity","Image opacity",20,100,"%"],["blur","Blur",0,12,"px"],["overlayOpacity","Overlay strength",0,100,"%"],
             ].map(([key,label,min,max,unit]) => <label key={key} className="block text-xs text-neutral-400">{label} · {image[key]}{unit}<input type="range" min={min} max={max} step={key === "zoom" ? .01 : 1} value={image[key]} onChange={(e) => patchImage({ [key]: Number(e.target.value) })} className="mt-2 w-full accent-amber-400" /></label>)}
