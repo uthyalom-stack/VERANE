@@ -8,6 +8,8 @@ import { NIGERIA_LOCATIONS, NIGERIAN_STATES } from "@/lib/nigeria-locations";
 export default function CheckoutPage() {
   const router = useRouter();
   const [processing, setProcessing] = useState(false);
+  const [discountCode, setDiscountCode] = useState("");
+  const [discountNotice, setDiscountNotice] = useState("");
   const [cart, setCart] = useState({ items: [], total: 0 });
   const [loaded, setLoaded] = useState(false);
 
@@ -615,6 +617,7 @@ export default function CheckoutPage() {
           fulfillmentType,
           selectedCourier: fulfillmentType === "delivery" ? selectedCourier : null,
           requestedPickupDate: fulfillmentType === "pickup" ? selectedPickupDate : null,
+          discountCode: discountCode.trim().toUpperCase(),
         }),
       });
 
@@ -1312,6 +1315,16 @@ export default function CheckoutPage() {
                 })}
               </div>
 
+              {/* DISCOUNT CODE */}
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <label htmlFor="checkout-discount-code" className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-neutral-400">Discount code</label>
+                <div className="flex gap-2">
+                  <input id="checkout-discount-code" value={discountCode} onChange={(event) => { setDiscountCode(event.target.value.toUpperCase()); setDiscountNotice(""); }} placeholder="Enter code" autoComplete="off" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black px-3 py-3 text-xs text-white outline-none focus:border-amber-400/50" />
+                  <button type="button" onClick={() => setDiscountNotice(discountCode.trim() ? "Code will be validated against eligible products when payment is prepared." : "Enter a discount code first.")} className="rounded-xl border border-amber-400/30 px-4 text-[10px] font-bold uppercase text-amber-300">Apply</button>
+                </div>
+                {discountNotice && <p className="mt-2 text-[10px] leading-5 text-neutral-400">{discountNotice}</p>}
+                <p className="mt-2 text-[10px] leading-5 text-neutral-500">Brand codes apply only to that brand. Collaboration codes apply only to collaboration products. Final eligibility and discount amount are verified securely at checkout.</p>
+              </div>
               {/* FINANCIAL BREAKDOWN */}
               <div className="border-t border-white/10 mt-6 pt-5 space-y-3 text-sm font-light">
                 <div className="flex justify-between text-neutral-300">
