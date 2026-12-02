@@ -2549,7 +2549,7 @@ body.storefront-shell[data-store-theme="light"] main > section::before {
 }
 
 /* Mobile navigation: no inherited light-mode patch behind the control. */
-body.storefront-shell .verane-site-header > div > div > .[class~="lg:hidden"] {
+body.storefront-shell .verane-site-header > div > div > [class~="lg:hidden"] {
   background: transparent !important;
 }
 body.storefront-shell .verane-site-header .verane-menu-toggle {
