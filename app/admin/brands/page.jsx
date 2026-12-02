@@ -128,7 +128,6 @@ export default function BrandsPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          ...settings,
           brandData: JSON.stringify(brands),
         }),
       });
