@@ -21,7 +21,7 @@ const IMAGE_DEFAULTS = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, c
 const getId = (section) => String(section?.key || section?.id || "");
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
-export default function HomepageVisualEditor({ sections = [], onChange }) {
+export default function HomepageVisualEditor({ sections = [], onChange, onSave, saving = false }) {
   const [sectionId, setSectionId] = useState("");
   const [layerKey, setLayerKey] = useState("title");
   const [device, setDevice] = useState("desktop");
@@ -130,8 +130,9 @@ export default function HomepageVisualEditor({ sections = [], onChange }) {
           <p className="mt-1 hidden text-xs text-neutral-500 sm:block">This is the real storefront preview, including its actual sections, images, typography and product rails. Changes update as you work.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={onSave} disabled={saving} className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black disabled:opacity-50">{saving ? "Saving…" : "Save changes"}</button>
           <button type="button" onClick={() => setShowControls((v) => !v)} className="rounded-full border border-white/15 px-3 py-2 text-xs text-neutral-200">{showControls ? "Hide controls" : "Show controls"}</button>
-          <button type="button" onClick={() => setExpanded((v) => !v)} className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-black">{expanded ? "Exit expanded view" : "Expand workspace"}</button>
+          <button type="button" onClick={() => setExpanded((v) => !v)} className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white">{expanded ? "Exit expanded view" : "Expand workspace"}</button>
         </div>
       </header>
       <div className={`grid min-h-0 flex-1 ${showControls ? "lg:grid-cols-[280px_minmax(0,1fr)]" : "grid-cols-1"}`}>
