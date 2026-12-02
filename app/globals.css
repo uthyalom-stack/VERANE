@@ -2669,13 +2669,14 @@ body.storefront-shell :is(main,footer,header,nav,aside,article,section) button:d
   isolation: isolate;
   min-width: 0;
 }
-.storefront-home [data-homepage-section] > :not([data-homepage-image]):not(picture) {
+.storefront-home [data-homepage-section] > :not([data-homepage-overlay]):not(picture) {
   position: relative;
+  z-index: 1;
 }
 .storefront-home [data-homepage-section]::before {
   content: "VÉRANE";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   top: clamp(12px, 3vw, 42px);
   right: clamp(14px, 5vw, 76px);
   max-width: 90%;
@@ -2692,7 +2693,7 @@ body.storefront-shell :is(main,footer,header,nav,aside,article,section) button:d
 .storefront-home [data-homepage-section]::after {
   content: "THE HOUSE  /  TWO BRANDS · ONE EXPRESSION";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   left: clamp(18px, 5vw, 72px);
   bottom: 18px;
   color: var(--homepage-inscription-secondary, rgba(181,154,112,.18));
