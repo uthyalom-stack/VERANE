@@ -120,3 +120,7 @@ Cloudflare Workers Free allows 10 ms of CPU time per request. The Paid Workers p
 4. Configure the custom domain and Paystack webhook URL for the Cloudflare hostname only after the deployed Worker passes the end-to-end checks.
 
 **Important:** a successful Next.js/Vercel build is not proof of Workers runtime compatibility. The S3-compatible upload client, Prisma/libSQL adapter, and PDF generation path still require runtime validation under Workers. Do not switch production traffic or disable the Vercel deployment until those checks pass.
+
+## Production deployment
+
+Successful pushes to `main` run the regression suite, build the Cloudflare Worker, validate the deploy bundle, run runtime smoke tests, and then deploy the verified build to Cloudflare Workers.
