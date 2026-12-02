@@ -85,8 +85,7 @@ async function testReservationReleaseAndRetry() {
   for (const column of ["contentPosition", "lightTextColor", "darkTextColor"]) {
     assert.ok(homepageColumns.rows.some((row) => row.name === column), `HomepageSection.${column} exists`);
   }
-  const productColumns = await client.execute('PRAGMA table_info("Product");');
-  assert.ok(productColumns.rows.some((row) => row.name === "optionGroups"), "Product.optionGroups exists");
+  assert.ok(productColumnNames.has("optionGroups"), "Product.optionGroups exists");
   const orderItemColumns = await client.execute('PRAGMA table_info("OrderItem");');
   assert.ok(orderItemColumns.rows.some((row) => row.name === "selectedOptions"), "OrderItem.selectedOptions exists");
   const fulfillmentTable = await client.execute(
