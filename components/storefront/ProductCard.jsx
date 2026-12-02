@@ -117,6 +117,10 @@ export default function ProductCard({
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [cartBusy, setCartBusy] = useState(false);
   const [cartAdded, setCartAdded] = useState(false);
+  const [variationOpen, setVariationOpen] = useState(false);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedVariantId, setSelectedVariantId] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -201,7 +205,12 @@ export default function ProductCard({
     if (!product?.id || isSoldOut || cartBusy) return;
 
     if (requiresOptions) {
-      router.push(`/product/${product.id}`);
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      const firstVariant = variants.find((variant) => Number(variant.stock ?? 1) > 0) || variants[0];
+      setSelectedSize(firstVariant?.size || "");
+      setSelectedColor(firstVariant?.color?.name || product.productColors?.[0]?.name || "");
+      setSelectedVariantId(firstVariant?.id || "");
+      setVariationOpen(true);
       return;
     }
 
@@ -255,6 +264,39 @@ export default function ProductCard({
     } finally {
       setTimeout(() => setCartBusy(false), 300);
     }
+  };
+
+  const confirmVariationAdd = () => {
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const colors = Array.isArray(product.productColors) ? product.productColors : [];
+    const chosenVariant = variants.find((variant) =>
+      (!selectedSize || variant.size === selectedSize) &&
+      (!selectedColor || (variant.color?.name || colors.find((color) => color.id === variant.colorId)?.name) === selectedColor)
+    ) || variants.find((variant) => variant.id === selectedVariantId);
+    const color = colors.find((item) => item.name === selectedColor);
+    const hasSizes = variants.some((variant) => variant.size);
+    const hasColors = colors.length > 0 || variants.some((variant) => variant.colorId || variant.color);
+    if ((hasSizes && !selectedSize) || (hasColors && !selectedColor) || (variants.length && !chosenVariant)) return;
+
+    setCartBusy(true);
+    try {
+      let cart;
+      try { cart = JSON.parse(localStorage.getItem("cart") || '{"items":[],"total":0,"event":"Verane"}'); }
+      catch { cart = { items: [], total: 0, event: "Verane" }; }
+      if (!Array.isArray(cart.items)) cart.items = [];
+      const cartItemKey = [product.id, chosenVariant?.id || "", selectedColor, selectedSize].join("|");
+      const existing = cart.items.find((item) => item.cartItemKey === cartItemKey);
+      const stock = Math.max(0, Number(chosenVariant?.stock ?? product.inventory ?? 0));
+      if (existing) existing.qty = Math.min(Number(existing.qty || 0) + 1, stock > 0 ? stock : Number(existing.qty || 0) + 1);
+      else cart.items.push({ ...product, cartItemKey, qty: 1, variantId: chosenVariant?.id || null, selectedColor: selectedColor || null, selectedColorHex: color?.hex || chosenVariant?.color?.hex || null, selectedSize: selectedSize || null });
+      cart.total = cart.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      window.dispatchEvent(new CustomEvent("cart-updated"));
+      setVariationOpen(false);
+      setCartAdded(true);
+      setTimeout(() => setCartAdded(false), 1200);
+    } catch (error) { console.error("Variation quick add error:", error); }
+    finally { setCartBusy(false); }
   };
 
   // Aspect Ratio & Variant-Specific Styling
@@ -403,5 +445,17 @@ export default function ProductCard({
         )}
       </div>
     </div>
+      {variationOpen && (
+        <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={`Choose options for ${product.name}`} onClick={() => setVariationOpen(false)}>
+          <div className="w-full max-w-md rounded-t-3xl border border-white/10 bg-[#171512] p-5 text-white shadow-2xl sm:rounded-3xl" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-4 flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-amber-300">Choose your options</p><h3 className="mt-1 text-lg font-semibold">{product.name}</h3><p className="mt-1 text-sm text-white/55">{formatPriceNaira(product.price)}</p></div><button type="button" onClick={() => setVariationOpen(false)} aria-label="Close options" className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/70">✕</button></div>
+            {(Array.isArray(product.productColors) && product.productColors.length > 0) && <div className="mb-5"><p className="mb-2 text-xs font-semibold text-white/75">Colour</p><div className="flex flex-wrap gap-2">{product.productColors.map((color) => <button type="button" key={color.id} onClick={() => { setSelectedColor(color.name); const match = (product.variants || []).find((variant) => variant.colorId === color.id && (!selectedSize || variant.size === selectedSize)); setSelectedVariantId(match?.id || ""); }} className={`rounded-full border px-3 py-2 text-xs ${selectedColor === color.name ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-white/65"}`}><span className="mr-2 inline-block h-3 w-3 rounded-full border border-white/30 align-middle" style={{ background: color.hex }} />{color.name}</button>)}</div></div>}
+            {(Array.isArray(product.variants) && product.variants.some((variant) => variant.size)) && <div className="mb-5"><p className="mb-2 text-xs font-semibold text-white/75">Size</p><div className="flex flex-wrap gap-2">{[...new Set(product.variants.filter((variant) => !selectedColor || !variant.colorId || (product.productColors || []).find((color) => color.id === variant.colorId)?.name === selectedColor).map((variant) => variant.size).filter(Boolean))].map((size) => <button type="button" key={size} onClick={() => { setSelectedSize(size); const match = product.variants.find((variant) => variant.size === size && (!selectedColor || !variant.colorId || (product.productColors || []).find((color) => color.id === variant.colorId)?.name === selectedColor)); setSelectedVariantId(match?.id || ""); }} className={`min-w-12 rounded-xl border px-4 py-2.5 text-xs font-semibold ${selectedSize === size ? "border-amber-300 bg-amber-300/15 text-amber-100" : "border-white/15 text-white/65"}`}>{size}</button>)}</div></div>}
+            {product.customSizingEnabled && <p className="mb-4 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">This piece requires custom measurements. Open the product page to provide your measurements before adding it to your bag.</p>}
+            <button type="button" onClick={() => product.customSizingEnabled ? router.push(`/product/${product.id}`) : confirmVariationAdd()} disabled={cartBusy || (!product.customSizingEnabled && ((product.variants || []).some((variant) => variant.size) && !selectedSize || (product.productColors || []).length > 0 && !selectedColor || (product.variants || []).length > 0 && !(product.variants || []).some((variant) => variant.id === selectedVariantId || ((!selectedSize || variant.size === selectedSize) && (!selectedColor || (variant.color?.name || (product.productColors || []).find((color) => color.id === variant.colorId)?.name) === selectedColor)))))} className="mt-2 w-full rounded-full bg-amber-300 px-5 py-3.5 text-xs font-bold uppercase tracking-wider text-black disabled:cursor-not-allowed disabled:opacity-40">{product.customSizingEnabled ? "Choose measurements" : cartBusy ? "Adding…" : "Add to bag"}</button>
+            <p className="mt-3 text-center text-[10px] text-white/35">Your selection will be saved with this item in your bag.</p>
+          </div>
+        </div>
+      )}
   );
 }
