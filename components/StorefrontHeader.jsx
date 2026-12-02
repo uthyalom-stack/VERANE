@@ -644,13 +644,6 @@ function StorefrontHeaderInner() {
                     >
                       About VÉRANE
                     </Link>
-                    <Link
-                      href="/about#story"
-                      onClick={closeMenu}
-                      className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition"
-                    >
-                      Our Story
-                    </Link>
                   </nav>
                 </div>
 
@@ -712,7 +705,7 @@ function StorefrontHeaderInner() {
                       Shipping & Delivery
                     </Link>
                     <Link
-                      href="/faq"
+                      href="/returns"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition"
                     >
@@ -728,14 +721,14 @@ function StorefrontHeaderInner() {
                   </p>
                   <nav className="flex flex-col gap-0.5">
                     <Link
-                      href="/faq"
+                      href="/privacy-policy"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition"
                     >
                       Privacy Policy
                     </Link>
                     <Link
-                      href="/faq"
+                      href="/terms-and-conditions"
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition"
                     >
