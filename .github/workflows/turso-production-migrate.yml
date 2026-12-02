@@ -1,0 +1,41 @@
+name: Turso production schema migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/turso-production-migrate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: production
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL || vars.TURSO_DATABASE_URL || 'libsql://verane-yemmzz.aws-us-east-1.turso.io' }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install migration dependencies
+        run: npm ci --include=dev
+      - name: Verify production database credentials are available
+        run: |
+          if [ -z "$TURSO_DATABASE_URL" ]; then
+            echo "::error::TURSO_DATABASE_URL is missing from GitHub Actions secrets/variables."
+            exit 1
+          fi
+          if [ -z "$TURSO_AUTH_TOKEN" ]; then
+            echo "::error::TURSO_AUTH_TOKEN is missing from GitHub Actions secrets."
+            exit 1
+          fi
+          echo "Turso connection settings are present; values are not printed."
+      - name: Apply outstanding Turso migrations
+        run: npm run db:init
