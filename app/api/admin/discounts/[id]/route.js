@@ -16,23 +16,13 @@ export async function PUT(request, { params }) {
       );
     }
 
-    if (admin.isSuperAdmin) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Super Admin does not manage store discounts.",
-        },
-        { status: 403 }
-      );
-    }
-
     const { id } = await params;
     const body = await request.json();
 
     const existing = await prisma.discount.findFirst({
       where: {
         id,
-        brand: admin.brand,
+        brand: admin.isSuperAdmin ? "COLLABORATION" : admin.brand,
       },
     });
 
@@ -221,7 +211,7 @@ export async function PUT(request, { params }) {
         id,
       },
       data: {
-        brand: admin.brand,
+        brand: existing.brand,
         code,
         name,
         description,
@@ -269,16 +259,6 @@ export async function DELETE(request, { params }) {
           error: "Unauthorized.",
         },
         { status: 401 }
-      );
-    }
-
-    if (admin.isSuperAdmin) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Super Admin does not manage store discounts.",
-        },
-        { status: 403 }
       );
     }
 
