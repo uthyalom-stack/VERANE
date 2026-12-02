@@ -84,4 +84,6 @@ const header = fs.readFileSync(new URL("../components/StorefrontHeader.jsx", imp
 assert.match(header, /data-mobile-menu-toggle/);
 assert.match(header, /fixed left-0 right-0 top-\[70px\] sm:top-\[76px\] bottom-\[68px\]/);
 assert.match(css, /verane-mobile-drawer[\s\S]*?pointer-events: auto !important/);
-assert.match(css, /homepage-copy-title/);\nassert.match(css, /color: #40372f !important/);\nconsole.log("✓ Mobile drawer viewport positioning and light-mode copy contrast passed.");
+assert.match(css, /homepage-copy-title/);
+assert.match(css, /color: #40372f !important/);
+console.log("✓ Mobile drawer viewport positioning and light-mode copy contrast passed.");
