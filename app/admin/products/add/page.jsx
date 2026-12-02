@@ -132,6 +132,7 @@ export default function AddProductPage() {
 
     sizeType: "none",
     sizes: [],
+    optionGroups: [],
 
     variantStock: {},
 
@@ -491,6 +492,17 @@ const clothing =
     setError("");
   }
 
+  function addOptionGroup() {
+    setForm((current) => ({ ...current, optionGroups: [...current.optionGroups, { name: "", required: true, options: [] }] }));
+  }
+
+  function updateOptionGroup(index, field, value) {
+    setForm((current) => ({ ...current, optionGroups: current.optionGroups.map((group, i) => i === index ? { ...group, [field]: value } : group) }));
+  }
+
+  function removeOptionGroup(index) {
+    setForm((current) => ({ ...current, optionGroups: current.optionGroups.filter((_, i) => i !== index) }));
+  }
   function updateVariantStock(
     colorId,
     size,
@@ -812,6 +824,7 @@ const clothing =
             colors: form.colors,
 
             variants,
+            optionGroups: form.optionGroups,
 
             style:
               form.style.trim(),
@@ -1935,6 +1948,25 @@ const clothing =
 
           </section>
 
+          {/* CUSTOM PRODUCT OPTIONS */}
+          <section className="rounded-3xl border border-white/10 bg-neutral-950 p-6 md:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-amber-400">CUSTOM OPTIONS</p>
+            <h2 className="mt-1 text-xl font-black">Additional Product Options</h2>
+            <p className="mt-2 text-sm text-neutral-500">Add choices such as fabric, fit, finish or personalisation. Required choices appear in the quick-add selector.</p>
+            <div className="mt-5 space-y-4">
+              {form.optionGroups.map((group, index) => (
+                <div key={index} className="rounded-2xl border border-white/10 bg-black p-4">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                    <input value={group.name} onChange={(event) => updateOptionGroup(index, "name", event.target.value)} placeholder="Option name (e.g. Fabric)" className="input" />
+                    <label className="flex items-center gap-2 text-xs text-neutral-400"><input type="checkbox" checked={group.required !== false} onChange={(event) => updateOptionGroup(index, "required", event.target.checked)} /> Required</label>
+                  </div>
+                  <input value={(group.options || []).join(", ")} onChange={(event) => updateOptionGroup(index, "options", event.target.value.split(",").map((value) => value.trim()).filter(Boolean))} placeholder="Cotton, Linen, Silk (comma-separated)" className="input mt-3" />
+                  <button type="button" onClick={() => removeOptionGroup(index)} className="mt-3 text-xs text-red-300">Remove option group</button>
+                </div>
+              ))}
+              <button type="button" onClick={addOptionGroup} className="rounded-full border border-amber-400/30 px-5 py-3 text-xs font-bold uppercase tracking-wider text-amber-300">+ Add option group</button>
+            </div>
+          </section>
           {/* OUTFIT BUILDER */}
 
           <section className="rounded-3xl border border-white/10 bg-neutral-950 p-6 md:p-8">
