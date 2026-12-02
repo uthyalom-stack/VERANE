@@ -42,7 +42,11 @@ export default function HomepageEditorBridge() {
         const key = section.key || section.id;
         const root = document.querySelector(`[data-homepage-section="${CSS.escape(key)}"]`);
         if (!root) continue;
-        root.style.order = String(section.sortOrder ?? root.style.order ?? 0);
+        const orderNode = document.querySelector(`[data-homepage-order="${CSS.escape(key)}"]`);
+        if (orderNode) {
+          orderNode.style.order = String(section.sortOrder ?? orderNode.style.order ?? 0);
+          orderNode.style.display = section.enabled === false ? "none" : "";
+        }
         root.style.display = section.enabled === false ? "none" : "";
         const values = {
           subtitle: section.subtitle,
@@ -114,8 +118,9 @@ export default function HomepageEditorBridge() {
       const dx = event.clientX - active.startX;
       const dy = event.clientY - active.startY;
       if (Math.abs(dx) + Math.abs(dy) > 2) active.moved = true;
-      const x = Math.max(0, Math.min(100, active.x + dx / Math.max(active.rect.width, 1) * 100));
-      const y = Math.max(0, Math.min(100, active.y + dy / Math.max(active.rect.height, 1) * 100));
+      const direction = active.layerKey === "image" ? -1 : 1;
+      const x = Math.max(0, Math.min(100, active.x + direction * dx / Math.max(active.rect.width, 1) * 100));
+      const y = Math.max(0, Math.min(100, active.y + direction * dy / Math.max(active.rect.height, 1) * 100));
       if (active.layerKey === "image") {
         const imageNode = document.querySelector(`[data-homepage-section="${CSS.escape(active.sectionKey)}"] [data-homepage-image]`);
         if (imageNode) imageNode.style.objectPosition = `${Math.round(x)}% ${Math.round(y)}%`;
