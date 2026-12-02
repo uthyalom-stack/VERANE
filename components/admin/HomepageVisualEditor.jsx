@@ -18,6 +18,7 @@ const BASE_STYLE = {
 };
 const IMAGE_BASE = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, overlayOpacity: 100 };
 const idOf = (section) => String(section?.key || section?.id || "");
+const updateIdOf = (section) => String(section?.id || section?.key || "");
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
 export default function HomepageVisualEditor({ sections = [], onChange, onReorder, onUploadImage, onSave, saving = false }) {
@@ -91,7 +92,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onReorde
   }, [sendState]);
 
   function patchSection(field, value) {
-    if (section) onChange(idOf(section), field, value);
+    if (section) onChange(updateIdOf(section), field, value);
   }
   function patchStyle(patch) {
     if (!section) return;
@@ -189,7 +190,7 @@ export default function HomepageVisualEditor({ sections = [], onChange, onReorde
             <p className="text-xs font-semibold">Image appearance · {device}</p>
             <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/15 bg-neutral-950 px-3 py-3 text-xs text-neutral-300 hover:border-amber-400/50">
               Replace homepage image
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(idOf(section), "image", file); event.target.value = ""; }} />
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file && section) onUploadImage?.(updateIdOf(section), "image", file); event.target.value = ""; }} />
             </label>
             {[
               ["x","Horizontal position",0,100,"%"],["y","Vertical position",0,100,"%"],["zoom","Zoom",1,2.5,"×"],["brightness","Brightness",40,160,"%"],["contrast","Contrast",40,160,"%"],["saturation","Saturation",0,180,"%"],["opacity","Image opacity",20,100,"%"],["blur","Blur",0,12,"px"],["overlayOpacity","Overlay strength",0,100,"%"],
