@@ -336,10 +336,8 @@ export default function PagesManagement() {
           </p>
 
           <p className="mt-3 text-sm leading-6 text-white/35">
-            This admin panel stores About, Contact, FAQ, Returns, Privacy Policy and Terms
-            content in your existing SiteSetting database. The
-            actual storefront pages still need to read these
-            settings for your changes to appear publicly.
+            This editor updates the About, Contact, FAQ, Returns, Privacy Policy and Terms
+            pages shown on the public storefront.
           </p>
 
         </section>
