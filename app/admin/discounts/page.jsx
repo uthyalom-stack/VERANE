@@ -67,6 +67,7 @@ function getDiscountStatus(discount) {
 
 export default function DiscountsPage() {
   const [discounts, setDiscounts] = useState([]);
+  const [adminSession, setAdminSession] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
   const [loading, setLoading] = useState(true);
@@ -105,6 +106,7 @@ export default function DiscountsPage() {
 
   useEffect(() => {
     loadDiscounts();
+    fetch("/api/admin/session", { cache: "no-store" }).then((response) => response.json()).then((data) => setAdminSession(data?.admin || null)).catch(() => setAdminSession(null));
   }, []);
 
   function updateField(field, value) {
@@ -288,8 +290,9 @@ export default function DiscountsPage() {
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500">
-              Create and manage promotional codes, seasonal offers,
-              and customer incentives across VÉRANE.
+              {adminSession?.role === "SUPERADMIN"
+                ? "This area is for UTHY × ALOMZIEE collaboration discounts only. UTHY and ALOMZIEE promotions must be created by their respective brand admins."
+                : "Create and manage promotional codes for your brand, including scheduled offers and customer incentives."}
             </p>
           </div>
 
@@ -316,7 +319,7 @@ export default function DiscountsPage() {
             "
           >
             <span className="text-lg leading-none">+</span>
-            Create Discount
+            {adminSession?.role === "SUPERADMIN" ? "Create Collaboration Discount" : "Create Discount"}
           </button>
         </div>
 
@@ -362,7 +365,7 @@ export default function DiscountsPage() {
             <div className="flex items-center justify-between border-b border-white/10 px-6 py-5 sm:px-8">
               <div>
                 <p className="text-sm font-semibold">
-                  {editingId ? "Edit discount" : "Create discount"}
+                  {editingId ? "Edit discount" : adminSession?.role === "SUPERADMIN" ? "Create collaboration discount" : "Create discount"}
                 </p>
 
                 <p className="mt-1 text-xs text-neutral-600">
