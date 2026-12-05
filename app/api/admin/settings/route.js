@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS = {
   veraneWebsite: "https://verane.com",
 
   // UTHY LUXURY RECEIPT BRANDING
-  uthyLogo: "/brand-logos/uthy-luxury-original.jpg",
+  uthyLogo: "",
   uthyName: "UTHY LUXURY",
   uthyAddress: "",
   uthyPhone: "",
