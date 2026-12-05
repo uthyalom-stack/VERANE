@@ -511,7 +511,7 @@ export default async function HomePage() {
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy relative max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
-                {siteSettings.uthyLogo !== "" && <img src={siteSettings.uthyLogo ?? "/brand-logos/uthy-luxury-original.jpg"} alt="UTHY LUXURY BRAND" width="360" height="260" className="brand-identity-logo mb-7 h-auto w-[min(62vw,260px)] max-h-[180px] object-contain object-left" />}
+                {siteSettings.uthyLogo && <img src={siteSettings.uthyLogo} alt="UTHY LUXURY BRAND" width="360" height="260" className="brand-identity-logo mb-7 h-auto w-[min(62vw,260px)] max-h-[180px] object-contain object-left" />}
 
                 {uthy.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(uthy, "subtitle")}>
@@ -592,7 +592,7 @@ export default async function HomePage() {
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
-                {siteSettings.alomzieeLogo !== "" && <img src={siteSettings.alomzieeLogo ?? "/brand-logos/alomziee-footies.svg"} alt="ALOMZIEE FOOTIES" width="360" height="260" className="brand-identity-logo mb-7 h-auto w-[min(62vw,260px)] max-h-[180px] object-contain object-left" />}
+                {siteSettings.alomzieeLogo && <img src={siteSettings.alomzieeLogo} alt="ALOMZIEE FOOTIES" width="360" height="260" className="brand-identity-logo mb-7 h-auto w-[min(62vw,260px)] max-h-[180px] object-contain object-left" />}
 
                 {alomziee.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(alomziee, "subtitle")}>
