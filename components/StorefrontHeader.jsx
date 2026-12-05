@@ -377,7 +377,7 @@ function StorefrontHeaderInner() {
                   isUthyActive() ? "text-white" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                <span className="inline-flex items-center gap-2"><img src="/brand-logos/uthy-luxury.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />{settings.uthyName || "UTHY Luxury"}</span>
+                <span className="inline-flex items-center gap-2">{settings.uthyLogo && <img src={settings.uthyLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />}{settings.uthyName || "UTHY Luxury"}</span>
               </Link>
 
               <Link
@@ -386,7 +386,7 @@ function StorefrontHeaderInner() {
                   isAlomzieeActive() ? "text-white" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                <span className="inline-flex items-center gap-2"><img src="/brand-logos/alomziee-footies.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />{settings.alomzieeName || "Alomziee Footies"}</span>
+                <span className="inline-flex items-center gap-2">{settings.alomzieeLogo && <img src={settings.alomzieeLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />}{settings.alomzieeName || "Alomziee Footies"}</span>
               </Link>
 
               <Link
@@ -671,7 +671,7 @@ function StorefrontHeaderInner() {
                     >
                       <span>{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
                       {true && (
-                        <img src="/brand-logos/alomziee-footies.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />
+                        <img src={settings.alomzieeLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
 
@@ -682,7 +682,7 @@ function StorefrontHeaderInner() {
                     >
                       <span>{settings.uthyName || "UTHY LUXURY"}</span>
                       {true && (
-                        <img src="/brand-logos/uthy-luxury.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />
+                        <img src={settings.uthyLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
                   </nav>
@@ -890,7 +890,7 @@ function StorefrontHeaderInner() {
               isAlomzieeActive() ? "text-[var(--vf-accent-strong)] bg-[var(--vf-accent)]/15 ring-1 ring-[var(--vf-accent)]/35 rounded-xl shadow-sm" : "text-neutral-400 hover:text-[var(--vf-text)] hover:bg-white/5 rounded-xl"
             }`}
           >
-            {(settings.alomzieeLogo || "/brand-logos/alomziee-footies.svg") ? (
+            {settings.alomzieeLogo ? (
               <img
                 src="/brand-logos/alomziee-footies.svg"
                 alt="ALOMZIEE"
@@ -912,7 +912,7 @@ function StorefrontHeaderInner() {
               isUthyActive() ? "text-[var(--vf-accent-strong)] bg-[var(--vf-accent)]/15 ring-1 ring-[var(--vf-accent)]/35 rounded-xl shadow-sm" : "text-neutral-400 hover:text-[var(--vf-text)] hover:bg-white/5 rounded-xl"
             }`}
           >
-            {(settings.uthyLogo || "/brand-logos/uthy-luxury.svg") ? (
+            {settings.uthyLogo ? (
               <img
                 src="/brand-logos/uthy-luxury.svg"
                 alt="UTHY"
