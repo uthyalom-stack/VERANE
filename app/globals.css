@@ -3077,3 +3077,31 @@ body.storefront-shell[data-store-theme="light"] .verane-mobile-drawer {
   .verane-mobile-drawer-backdrop,
   .verane-mobile-drawer { display: none !important; }
 }
+
+
+/* Brand identity marks and reliable light/dark contrast. */
+.brand-identity-logo {
+  display: block;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,.18));
+  transition: filter .24s ease, opacity .24s ease;
+}
+body.storefront-shell[data-store-theme="light"] .brand-identity-logo {
+  filter: brightness(.48) contrast(1.22) saturate(.82) drop-shadow(0 1px 1px rgba(48,36,26,.12));
+}
+body.storefront-shell[data-store-theme="dark"] .brand-identity-logo {
+  filter: brightness(1.08) contrast(1.08) drop-shadow(0 2px 8px rgba(0,0,0,.28));
+}
+body.storefront-shell[data-store-theme="light"] .verane-header-logo {
+  filter: brightness(.42) contrast(1.2) saturate(.78);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-header-logo {
+  filter: brightness(1.08) contrast(1.06);
+}
+.brand-house-tagline { color: #d6c8b7; }
+body.storefront-shell[data-store-theme="light"] .brand-house-tagline {
+  color: #594535 !important;
+}
+body.storefront-shell[data-store-theme="dark"] .brand-house-tagline {
+  color: #d6c8b7 !important;
+}
