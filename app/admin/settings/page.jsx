@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 
 const DEFAULT_SETTINGS = {
   siteName: "VÉRANE",
+  logo: "/verane-master-logo.svg",
+  favicon: "/verane-favicon.svg",
   tagline: "",
   primaryColor: "#f5b942",
   backgroundColor: "#070707",
@@ -32,7 +34,7 @@ const DEFAULT_SETTINGS = {
   announcementText: "",
 
   // Receipt & Business Branding
-  veraneLogo: "",
+  veraneLogo: "/verane-master-logo.svg",
   veraneName: "VÉRANE",
   veraneAddress: "",
   veranePhone: "",
@@ -46,7 +48,7 @@ const DEFAULT_SETTINGS = {
   uthyEmail: "",
   uthyWebsite: "",
 
-  alomzieeLogo: "",
+  alomzieeLogo: "/brand-logos/alomziee-footies.svg",
   alomzieeName: "ALOMZIEE FOOTIES",
   alomzieeAddress: "",
   alomzieePhone: "",
@@ -431,6 +433,18 @@ export default function SettingsPage() {
                       className={inputClass}
                     />
                   </Field>
+
+                  <LogoUploader
+                    label="VÉRANE Website Logo"
+                    value={settings.logo ?? "/verane-master-logo.svg"}
+                    onChange={(url) => updateSetting("logo", url)}
+                  />
+                  <LogoUploader
+                    label="VÉRANE Favicon"
+                    description="Square PNG or SVG artwork used for the browser tab icon. Remove it to let the browser use its default icon."
+                    value={settings.favicon ?? "/verane-favicon.svg"}
+                    onChange={(url) => updateSetting("favicon", url)}
+                  />
 
                   <Field
                     label="Tagline"
@@ -817,7 +831,7 @@ export default function SettingsPage() {
                 <SectionHeader
                   eyebrow="BUSINESS & DOCUMENTS"
                   title="Receipt & Email Branding"
-                  description="Upload brand logos and configure business contact details shown on customer PDF receipts and emails."
+                  description="Manage the VÉRANE, UTHY and ALOMZIEE identities used across the storefront, navigation, brand pages, favicon, receipts and emails. Upload, replace or remove each logo."
                   color={settings.primaryColor}
                 />
 
@@ -855,8 +869,9 @@ export default function SettingsPage() {
                   <h3 className="text-lg font-black text-amber-400">2. UTHY LUXURY House Branding</h3>
 
                   <LogoUploader
-                    label="UTHY LUXURY Logo"
-                    value={settings.uthyLogo || ""}
+                    label="Official UTHY LUXURY Logo"
+                    description="Upload the exact official logo artwork supplied by the business. It is reused throughout UTHY placements without recoloring or redesigning it."
+                    value={settings.uthyLogo ?? ""}
                     onChange={(url) => updateSetting("uthyLogo", url)}
                   />
 
@@ -1488,6 +1503,11 @@ function LogoUploader({ label, value, onChange }) {
             className={inputClass}
           />
 
+          {value && (
+            <button type="button" onClick={() => onChange("")} className="ml-2 inline-flex items-center rounded-xl border border-red-400/25 px-4 py-2 text-xs font-bold text-red-300 hover:bg-red-400/10 transition">
+              Remove Logo
+            </button>
+          )}
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-400 hover:bg-amber-400/20 transition">
             <span>{uploading ? "Uploading..." : "Upload Logo from Device"}</span>
             <input type="file" accept="image/*" onChange={handleFileChange} disabled={uploading} className="hidden" />

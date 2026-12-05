@@ -54,9 +54,11 @@ export default function SiteFooter() {
           {/* BRAND COL */}
           <div className="lg:col-span-5">
             <Link href="/" className="inline-block">
-              <span className="text-3xl font-editorial font-light tracking-wider text-white transition hover:text-amber-400">
-                {siteName}
-              </span>
+              {settings.logo ? (
+                <img src={settings.logo} alt={siteName} className="verane-footer-logo h-auto max-h-14 w-auto max-w-[220px] object-contain" />
+              ) : (
+                <span className="text-3xl font-editorial font-light tracking-wider text-white transition hover:text-amber-400">{siteName}</span>
+              )}
             </Link>
 
             <div className="mt-4 flex items-center gap-3">
@@ -170,11 +172,13 @@ export default function SiteFooter() {
               VÉRANE
             </Link>
             <span className="h-3 w-px bg-white/10" />
-            <Link href="/catalog?brand=UTHY_LUXURY" className="hover:text-white transition">
+            <Link href="/catalog?brand=UTHY_LUXURY" className="inline-flex items-center gap-2 hover:text-white transition">
+              {settings.uthyLogo && <img src={settings.uthyLogo} alt="" className="brand-identity-logo h-8 w-auto max-w-[48px] object-contain" />}
               UTHY LUXURY
             </Link>
             <span className="h-3 w-px bg-white/10" />
-            <Link href="/catalog?brand=ALOMZIEE_FOOTIES" className="hover:text-white transition">
+            <Link href="/catalog?brand=ALOMZIEE_FOOTIES" className="inline-flex items-center gap-2 hover:text-white transition">
+              {settings.alomzieeLogo && <img src={settings.alomzieeLogo} alt="" className="brand-identity-logo h-8 w-auto max-w-[48px] object-contain" />}
               ALOMZIEE FOOTIES
             </Link>
           </div>
