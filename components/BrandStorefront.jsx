@@ -90,6 +90,16 @@ export default function BrandStorefront({ brand }) {
             </div>
           )}
 
+          <div className="mb-8 flex items-center">
+            <img
+              src={brand === "UTHY_LUXURY" ? "/brand-logos/uthy-luxury.svg" : "/brand-logos/alomziee-footies.svg"}
+              alt={brand === "UTHY_LUXURY" ? "UTHY LUXURY BRAND" : "ALOMZIEE FOOTIES"}
+              width="360"
+              height="260"
+              className="brand-identity-logo h-auto w-[min(72vw,300px)] max-h-[220px] object-contain object-left"
+            />
+          </div>
+
           <div className="max-w-4xl">
             <div className="flex items-center gap-3 mb-4">
               <span className="h-px w-8 bg-amber-400" />
