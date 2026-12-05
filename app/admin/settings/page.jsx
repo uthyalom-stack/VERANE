@@ -41,7 +41,7 @@ const DEFAULT_SETTINGS = {
   veraneEmail: "",
   veraneWebsite: "https://verane.com",
 
-  uthyLogo: "/brand-logos/uthy-luxury-original.jpg",
+  uthyLogo: "",
   uthyName: "UTHY LUXURY",
   uthyAddress: "",
   uthyPhone: "",
@@ -869,7 +869,7 @@ export default function SettingsPage() {
 
                   <LogoUploader
                     label="UTHY LUXURY Logo"
-                    value={settings.uthyLogo || ""}
+                    value={settings.uthyLogo ?? ""}
                     onChange={(url) => updateSetting("uthyLogo", url)}
                   />
 
