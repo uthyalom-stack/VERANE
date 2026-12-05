@@ -401,6 +401,16 @@ export default async function HomePage() {
                 </p>
               </div>
 
+              <img
+                src="/verane-master-logo.svg"
+                alt="VÉRANE"
+                width="620"
+                height="150"
+                loading="eager"
+                decoding="async"
+                className="mb-7 block h-auto w-[min(72vw,310px)] max-h-[76px] object-contain object-left"
+              />
+
               <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white" data-homepage-layer="title" style={homepageElementStyle(hero, "title")}>
                 {hero?.title || "TWO BRANDS. ONE EXPRESSION."}
               </h1>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" role="img" aria-labelledby="title desc">
+  <title id="title">VÉRANE</title>
+  <desc id="desc">VÉRANE luxury fashion house monogram and wordmark</desc>
+  <defs>
+    <linearGradient id="champagne" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1dfbd"/>
+      <stop offset=".48" stop-color="#c7a36e"/>
+      <stop offset="1" stop-color="#8f6a3e"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#champagne)" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M24 28 70 120 116 28" stroke-width="10"/>
+    <path d="M48 28 70 72 92 28" stroke-width="5" opacity=".9"/>
+  </g>
+  <text x="145" y="105" fill="#f5f0e8" font-family="'Cormorant Garamond', 'Bodoni MT', Didot, Georgia, serif" font-size="88" font-weight="500" letter-spacing="7">VÉRANE</text>
+</svg>
