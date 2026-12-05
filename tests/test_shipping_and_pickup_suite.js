@@ -353,6 +353,30 @@ async function runTests() {
   process.env.SHIPBUBBLE_MOCK_MODE = "true";
   console.log("✓ 4.3d Address validation endpoint path and payload validation verified");
 
+  // TEST 4.3e: Shipbubble status=failed is never treated as a successful address validation
+  process.env.NODE_ENV = "production";
+  process.env.SHIPBUBBLE_MOCK_MODE = "false";
+  process.env.SHIPBUBBLE_API_KEY = "sb_test_api_key";
+  const originalFailedResponseFetch = global.fetch;
+  global.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ status: "failed", message: "Address could not be verified" }),
+  });
+  await assert.rejects(
+    async () => resolveShipbubbleAddressCode({
+      name: "Jane Doe", email: "jane@example.com", phone: "+2348123456789",
+      address: "45 Allen Avenue", city: "Ikeja", state: "Lagos", country: "Nigeria",
+    }),
+    /Address could not be verified/,
+    "Shipbubble status=failed must reject address validation"
+  );
+  global.fetch = originalFailedResponseFetch;
+  process.env.NODE_ENV = "test";
+  process.env.SHIPBUBBLE_MOCK_MODE = "true";
+  console.log("✓ 4.3e Shipbubble status=failed correctly rejects address validation");
+
+
   // TEST 4.3b: Customer destination dynamic address code resolution and fetch_rates payload verification
   const customerDestination = {
     name: "Jane Doe",
@@ -497,16 +521,16 @@ async function runTests() {
   process.env.SHIPBUBBLE_MOCK_MODE = "true";
   console.log("✓ 4.5 Brand-scoped Home Delivery origin address resolution verified");
 
-  // 5. Geoapify (Nigeria-Only) + Lokate Fallback Address Search & Gate Isolation
-  console.log("\n--- TEST GROUP 5: Geoapify & Lokate Address Autocomplete Pipeline ---");
+  // 5. Geoapify + Photon Nigeria Fallback Address Search & Gate Isolation
+  console.log("\n--- TEST GROUP 5: Geoapify & Photon Address Autocomplete Pipeline ---");
 
-  // TEST 5.1: Address search API short query (< 5 chars) returns empty results without API calls
-  const shortSearchReq = new Request("http://localhost:3000/api/address-search?q=1234");
+  // TEST 5.1: Address search API short query (< 3 chars) returns empty results without API calls
+  const shortSearchReq = new Request("http://localhost:3000/api/address-search?q=12");
   const shortSearchRes = await addressSearchGET(shortSearchReq);
   const shortSearchData = await shortSearchRes.json();
   assert.strictEqual(shortSearchData.success, true, "Address search API returns success: true");
-  assert.strictEqual(shortSearchData.results.length, 0, "Query < 5 chars returns empty array without provider call");
-  console.log("✓ 5.1 Short query threshold (< 5 chars) returns empty results without calling provider");
+  assert.strictEqual(shortSearchData.results.length, 0, "Query < 3 chars returns empty array without provider call");
+  console.log("✓ 5.1 Short query threshold (< 3 chars) returns empty results without calling provider");
 
   // TEST 5.2: Geoapify Address Autocomplete mock response normalization
   process.env.GEOAPIFY_API_KEY = "geoapify_mock_key";
@@ -567,49 +591,39 @@ async function runTests() {
   delete process.env.GEOAPIFY_API_KEY;
   console.log("✓ 5.2 Geoapify Nigeria-only request, hard filter, and complete address preservation verified");
 
-  // TEST 5.3: Geoapify no-results -> Lokate Tier 2 Fallback
-  process.env.LOKATE_API_KEY = "lokate_mock_key";
-  let lokateCalled = false;
-
-  const origFetchLokate = global.fetch;
+  // TEST 5.3: Geoapify no-results -> Photon fallback, filtered to Nigeria
+  process.env.GEOAPIFY_API_KEY = "geoapify_mock_key";
+  let photonCalled = false;
+  const origFetchPhoton = global.fetch;
   global.fetch = async (url, opts) => {
     const urlStr = String(url);
-    if (urlStr.includes("geoapify.com")) {
-      return { ok: true, json: async () => ({ features: [] }) }; // Geoapify returns 0 results
-    }
-    if (urlStr.includes("uselokate.com") || urlStr.includes("lokate")) {
-      lokateCalled = true;
+    if (urlStr.includes("geoapify.com")) return { ok: true, json: async () => ({ features: [] }) };
+    if (urlStr.includes("photon.komoot.io")) {
+      photonCalled = true;
       return {
         ok: true,
         json: async () => ({
-          data: [
-            {
-              id: "lok_1",
-              formattedAddress: "45 Allen Avenue, Ikeja, Lagos, Nigeria",
-              addressLine1: "45 Allen Avenue",
-              district: "Ikeja",
-              city: "Lagos",
-              state: "Lagos",
-              country: "Nigeria",
-            },
-          ],
+          features: [{
+            properties: { osm_type: "W", osm_id: 42, countrycode: "ng", country: "Nigeria", name: "Allen Avenue", street: "Allen Avenue", housenumber: "45", suburb: "Ikeja", city: "Lagos", state: "Lagos" },
+            geometry: { coordinates: [3.35, 6.60] },
+          }],
         }),
       };
     }
-    return origFetchLokate(url, opts);
+    return origFetchPhoton(url, opts);
   };
 
   const fallbackReq = new Request("http://localhost:3000/api/address-search?q=45+Allen+Avenue");
   const fallbackRes = await addressSearchGET(fallbackReq);
   const fallbackData = await fallbackRes.json();
-
-  assert.strictEqual(lokateCalled, true, "Lokate fallback called when Geoapify returns no results");
+  assert.strictEqual(photonCalled, true, "Photon fallback called when Geoapify returns no results");
   assert.strictEqual(fallbackData.results.length, 1);
-  assert.strictEqual(fallbackData.results[0].provider, "lokate", "Result correctly attributes provider as lokate");
-
-  global.fetch = origFetchLokate;
-  delete process.env.LOKATE_API_KEY;
-  console.log("✓ 5.3 Geoapify no-results triggers Lokate fallback correctly");
+  assert.strictEqual(fallbackData.results[0].provider, "photon");
+  assert.strictEqual(fallbackData.results[0].countryCode, "ng");
+  assert.strictEqual(fallbackData.results[0].addressLine1, "45 Allen Avenue");
+  global.fetch = origFetchPhoton;
+  delete process.env.GEOAPIFY_API_KEY;
+  console.log("✓ 5.3 Geoapify no-results triggers Photon fallback and retains Nigerian results only");
 
   // TEST 5.4: Shipbubble rate calculation is triggered ONLY when address selection is explicit
   let shipbubbleCalled = false;
