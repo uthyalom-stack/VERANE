@@ -32,7 +32,7 @@ export default function CheckoutPage() {
     cities: [],
   });
 
-  // Geoapify / Lokate Address Autocomplete state
+  // Geoapify / Photon Address Autocomplete state
   const [addressSuggestions, setAddressSuggestions] = useState([]);
   const [loadingAddressSearch, setLoadingAddressSearch] = useState(false);
   const [showAddressDropdown, setShowAddressDropdown] = useState(false);
@@ -279,8 +279,8 @@ export default function CheckoutPage() {
     setRatesError("");
     lastFetchedAddressSignatureRef.current = "";
 
-    // HARD REQUIREMENT: Minimum 5 characters before searching
-    if (!value || value.trim().length < 5) {
+    // Start searching after a short, meaningful prefix.
+    if (!value || value.trim().length < 3) {
       setAddressSuggestions([]);
       setShowAddressDropdown(false);
       setLoadingAddressSearch(false);
@@ -296,7 +296,7 @@ export default function CheckoutPage() {
 
     setLoadingAddressSearch(true);
 
-    // 600ms Debounce to preserve API quotas and reduce network churn
+    // A short debounce keeps the search responsive without querying on every keystroke.
     const timeoutId = setTimeout(async () => {
       try {
         const query = encodeURIComponent(value.trim());
@@ -323,7 +323,7 @@ export default function CheckoutPage() {
           setLoadingAddressSearch(false);
         }
       }
-    }, 600);
+    }, 275);
 
     return () => clearTimeout(timeoutId);
   }
@@ -333,7 +333,7 @@ export default function CheckoutPage() {
     if (!suggestion) return;
 
     // PRESERVE COMPLETE STRUCTURED ADDRESS: Formatted address contains house number, building, street, district!
-    const completeAddressStr = suggestion.formattedAddress || suggestion.addressLine1 || suggestion.street || "";
+    const completeAddressStr = suggestion.addressLine1 || suggestion.street || suggestion.formattedAddress || "";
 
     let matchedState = suggestion.state || form.state || "";
     if (form.country.toLowerCase() === "nigeria" && suggestion.state) {
@@ -364,6 +364,34 @@ export default function CheckoutPage() {
     setIsAddressSelected(true);
     setShowAddressDropdown(false);
     setAddressSuggestions([]);
+  }
+
+  function handleUseManualAddress() {
+    const address = String(form.address || "").trim();
+    const city = String(form.city || "").trim();
+    const state = String(form.state || "").trim();
+    if (address.length < 5 || !city || !state) {
+      setRatesError("Enter a street address, city and state before requesting delivery prices.");
+      return;
+    }
+
+    const manualAddress = {
+      id: "manual-address",
+      provider: "manual",
+      formattedAddress: [address, form.zone, city, state, form.country].filter(Boolean).join(", "),
+      addressLine1: address,
+      city,
+      state,
+      country: form.country || "Nigeria",
+    };
+    setSelectedAddressObj(manualAddress);
+    setIsAddressSelected(true);
+    setShowAddressDropdown(false);
+    setAddressSuggestions([]);
+    setSelectedCourier(null);
+    setShippingRates({ couriers: [], requestToken: null });
+    setRatesError("");
+    lastFetchedAddressSignatureRef.current = "";
   }
 
   function handleClearAddressSelection() {
@@ -454,7 +482,7 @@ export default function CheckoutPage() {
       setLoadingRates(true);
       setRatesError("");
 
-      const completeReceiverAddressStr = selectedAddressObj?.formattedAddress || form.address;
+      const completeReceiverAddressStr = selectedAddressObj?.addressLine1 || form.address;
 
       const res = await fetch("/api/checkout/get-shipping-rates", {
         method: "POST",
@@ -571,7 +599,7 @@ export default function CheckoutPage() {
 
     if (fulfillmentType === "delivery") {
       if (!isAddressSelected || !form.address || !form.state || !form.city) {
-        alert("Please select a valid delivery address from the suggestions before proceeding.");
+        alert("Please confirm your delivery address before proceeding.");
         return;
       }
       if (!selectedCourier) {
@@ -999,10 +1027,10 @@ export default function CheckoutPage() {
                         />
                       </div>
 
-                      {/* GEOAPIFY / LOKATE ADDRESS AUTOCOMPLETE INPUT */}
+                      {/* GEOAPIFY / PHOTON ADDRESS AUTOCOMPLETE INPUT */}
                       <div className="relative" ref={dropdownRef}>
                         <label className="block text-[10px] uppercase tracking-luxury text-neutral-400 mb-1.5">
-                          Street Address (Type & Select Suggestion) *
+                          Street Address *
                         </label>
                         <textarea
                           name="address"
@@ -1033,7 +1061,7 @@ export default function CheckoutPage() {
                           <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl border border-amber-400/40 bg-neutral-900/95 p-2 shadow-2xl backdrop-blur-xl max-h-60 overflow-y-auto">
                             <div className="px-3 py-1.5 text-[9px] font-bold uppercase tracking-couture text-amber-400 border-b border-white/10 mb-1 flex items-center justify-between">
                               <span>Select Address Suggestion</span>
-                              <span className="text-[8px] text-neutral-500 font-normal">Verified Geocoder</span>
+                              <span className="text-[8px] text-neutral-500 font-normal">Address suggestions</span>
                             </div>
                             {addressSuggestions.map((suggestion) => (
                               <div
@@ -1057,7 +1085,7 @@ export default function CheckoutPage() {
                           <div className="mt-2 flex items-center justify-between p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs">
                             <div className="flex items-center gap-2">
                               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                              <span className="font-semibold">Validated Address Selected</span>
+                              <span className="font-semibold">Address selected — checking delivery</span>
                             </div>
                             <button
                               type="button"
@@ -1070,9 +1098,19 @@ export default function CheckoutPage() {
                         ) : (
                           !loadingAddressSearch && (
                             <p className="mt-2 text-[11px] text-amber-400/80 font-light italic">
-                              💡 Type your street address and select a suggestion above to view available express couriers.
+                              💡 Type to search, or enter the full address manually and confirm it below.
                             </p>
                           )
+                        )}
+                        {!isAddressSelected && !loadingAddressSearch && form.address.trim().length >= 5 && (
+                          <button
+                            type="button"
+                            onClick={handleUseManualAddress}
+                            disabled={!form.city.trim() || !form.state.trim()}
+                            className="mt-3 rounded-full border border-amber-400/40 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-amber-300 transition hover:bg-amber-400/10 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Use this address
+                          </button>
                         )}
                       </div>
 
