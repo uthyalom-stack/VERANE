@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAdminSession } from "@/lib/admin-auth";
+import { isValidCategoryShippingWeight } from "@/lib/shipping-weights";
 
 export async function PUT(request, { params }) {
   try {
@@ -82,6 +83,16 @@ const sizeType = allowedSizeTypes.includes(
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "");
 
+    const shippingWeight = Object.prototype.hasOwnProperty.call(body, "shippingWeight")
+      ? Number(body.shippingWeight)
+      : existing.shippingWeight;
+    if (!isValidCategoryShippingWeight(shippingWeight)) {
+      return NextResponse.json(
+        { success: false, error: "Choose a shipping weight from 100g to 2000g in 50g steps." },
+        { status: 400 }
+      );
+    }
+
     const enabled =
       typeof body.enabled === "boolean"
         ? body.enabled
@@ -133,6 +144,7 @@ const sizeType = allowedSizeTypes.includes(
   slug,
   description: description || null,
   sizeType,
+  shippingWeight,
   enabled,
   sortOrder,
 },
