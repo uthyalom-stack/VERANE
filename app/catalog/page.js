@@ -296,10 +296,11 @@ function CatalogContent({ defaultBrand = "all" }) {
                 type="button"
                 key={cat.id}
                 onClick={() => setActiveCat(cat.id)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                aria-pressed={activeCat === cat.id}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition duration-200 border ${
                   activeCat === cat.id
-                    ? "bg-neutral-200 text-black font-bold"
-                    : "bg-neutral-900/90 text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                    ? "bg-amber-400 text-[#17110b] border-amber-300 font-bold ring-2 ring-amber-300/60 shadow-lg shadow-amber-400/25"
+                    : "bg-neutral-900/90 text-neutral-300 border-white/10 hover:bg-neutral-800 hover:text-white hover:border-white/25"
                 }`}
               >
                 {cat.name}
