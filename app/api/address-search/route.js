@@ -61,54 +61,50 @@ function normalizeGeoapifyFeature(feature, index) {
   };
 }
 
-/**
- * Normalizes a Lokate address item into the unified VÉRANE address DTO.
- */
-function normalizeLokateItem(item, index) {
-  const houseNumber = item.houseNumber || item.housenumber || item.house_number || "";
-  const street = item.street || item.street_name || item.name || "";
-  const district = item.district || item.area || item.suburb || item.locality || item.lga || "";
-  const city = item.city || item.town || item.lga || "";
-  const state = item.state || "";
-  const country = item.country || "Nigeria";
-  const countryCode = (item.countryCode || item.country_code || "ng").toLowerCase();
-  const postcode = item.postcode || item.postalCode || item.postal_code || "";
-
-  let addressLine1 = item.addressLine1 || item.address_line1 || "";
-  if (!addressLine1) {
-    addressLine1 = houseNumber && street ? `${houseNumber} ${street}` : street;
+/** No-key Photon/OpenStreetMap fallback; only Nigerian matches are returned. */
+async function queryPhoton(query) {
+  const url = new URL("https://photon.komoot.io/api/");
+  url.searchParams.set("q", query);
+  url.searchParams.set("limit", "8");
+  url.searchParams.set("lang", "en");
+  url.searchParams.set("bbox", "2.6,4.2,14.7,13.9");
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4500);
+  try {
+    const response = await fetch(url.toString(), { signal: controller.signal, headers: { Accept: "application/json" } });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const features = Array.isArray(data?.features) ? data.features : [];
+    const results = features.map((feature, index) => {
+      const p = feature?.properties || {};
+      const coords = feature?.geometry?.coordinates || [];
+      const countryCode = String(p.countrycode || p.country_code || "").toLowerCase();
+      const street = p.street || p.name || "";
+      const houseNumber = p.housenumber || "";
+      const addressLine1 = [houseNumber, street].filter(Boolean).join(" ").trim();
+      const district = p.district || p.suburb || p.locality || "";
+      const city = p.city || p.town || p.village || p.county || "";
+      const state = p.state || "";
+      const country = p.country || "Nigeria";
+      const formattedAddress = [addressLine1, district, city, state, country].filter(Boolean).join(", ");
+      return {
+        id: "photon-" + (p.osm_type || "place") + "-" + (p.osm_id || index),
+        provider: "photon", formattedAddress,
+        addressLine1: addressLine1 || p.name || formattedAddress,
+        addressLine2: [district, city, state, country].filter(Boolean).join(", "),
+        houseNumber, street, district, city, state, postcode: p.postcode || "",
+        country, countryCode,
+        latitude: typeof coords[1] === "number" ? coords[1] : null,
+        longitude: typeof coords[0] === "number" ? coords[0] : null,
+      };
+    }).filter((item) => item.countryCode === "ng" && item.formattedAddress.length > 5);
+    return results.length ? results : null;
+  } catch (error) {
+    if (error?.name !== "AbortError") console.warn("Photon fallback failed:", error?.message || error);
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  let addressLine2 = item.addressLine2 || item.address_line2 || "";
-  if (!addressLine2) {
-    addressLine2 = [district, city, state, country].filter(Boolean).join(", ");
-  }
-
-  let formattedAddress = item.formattedAddress || item.formatted || item.address || item.full_address || "";
-  if (!formattedAddress) {
-    formattedAddress = [addressLine1, district, city, state, country].filter(Boolean).join(", ");
-  }
-
-  const lat = typeof item.latitude === "number" ? item.latitude : (typeof item.lat === "number" ? item.lat : null);
-  const lon = typeof item.longitude === "number" ? item.longitude : (typeof item.lon === "number" ? item.lon : (typeof item.lng === "number" ? item.lng : null));
-
-  return {
-    id: `lokate-${item.id || item.place_id || index}`,
-    provider: "lokate",
-    formattedAddress,
-    addressLine1,
-    addressLine2,
-    houseNumber,
-    street,
-    district,
-    city,
-    state,
-    postcode,
-    country,
-    countryCode,
-    latitude: lat,
-    longitude: lon,
-  };
 }
 
 /**
@@ -158,65 +154,13 @@ async function queryGeoapify(query) {
   }
 }
 
-/**
- * Query Lokate Nigeria Address Search API (Tier 2 Fallback).
- */
-async function queryLokate(query) {
-  const apiKey = process.env.LOKATE_API_KEY ? process.env.LOKATE_API_KEY.trim() : "";
-  if (!apiKey) return null;
-
-  const endpoints = [
-    "https://api.uselokate.com/v1/autocomplete",
-    "https://api.uselokate.com/v1/addresses/search",
-    "https://www.uselokate.com/api/v1/search",
-  ];
-
-  for (const ep of endpoints) {
-    try {
-      const url = new URL(ep);
-      url.searchParams.set("q", query);
-      url.searchParams.set("query", query);
-      url.searchParams.set("country", "NG");
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-      const response = await fetch(url.toString(), {
-        signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-          "x-api-key": apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
-      }).finally(() => clearTimeout(timeoutId));
-
-      if (response.ok) {
-        const data = await response.json();
-        const items = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : []));
-
-        const results = items
-          .map((it, idx) => normalizeLokateItem(it, idx))
-          .filter((item) => item.formattedAddress && item.formattedAddress.length > 5);
-
-        if (results.length > 0) {
-          return results;
-        }
-      }
-    } catch {
-      // Try next endpoint if any
-    }
-  }
-
-  return null;
-}
-
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("q") || searchParams.get("query") || "").trim();
 
     // Keep public provider requests bounded and require a meaningful query.
-    if (!query || query.length < 5) {
+    if (!query || query.length < 3) {
       return NextResponse.json({ success: true, results: [] });
     }
     if (query.length > 120) {
@@ -233,13 +177,9 @@ export async function GET(request) {
       );
     }
 
-    // TIER 1: Geoapify Nigeria-only
+    // Primary: Geoapify. Fallback: Photon/OpenStreetMap when no usable results.
     let results = await queryGeoapify(query);
-
-    // TIER 2: Lokate Fallback if Geoapify returned zero usable results
-    if (!results || results.length === 0) {
-      results = await queryLokate(query);
-    }
+    if (!results || results.length === 0) results = await queryPhoton(query);
 
     return NextResponse.json({
       success: true,
