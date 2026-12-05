@@ -73,7 +73,7 @@ export default function BrandStorefront({ brand }) {
 
   const brandInfo = data.brandInfo || {};
   const logoKey = brand === "UTHY_LUXURY" ? "uthyLogo" : "alomzieeLogo";
-  const defaultLogo = brand === "UTHY_LUXURY" ? "/brand-logos/uthy-luxury-original.jpg" : "/brand-logos/alomziee-footies.svg";
+  const defaultLogo = brand === "UTHY_LUXURY" ? "" : "/brand-logos/alomziee-footies.svg";
   const brandLogo = siteSettings[logoKey] === undefined ? defaultLogo : siteSettings[logoKey];
   const sections = Array.isArray(data.sections) ? data.sections : [];
   const cardVariant = brand === "UTHY_LUXURY" ? "uthy" : brand === "ALOMZIEE_FOOTIES" ? "alomziee" : "standard";
