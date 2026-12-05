@@ -670,8 +670,8 @@ function StorefrontHeaderInner() {
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition flex items-center justify-between"
                     >
                       <span>{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
-                      {settings.alomzieeLogo && (
-                        <img src="/brand-logos/alomziee-footies.svg" alt="" className="h-4 w-auto object-contain" />
+                      {true && (
+                        <img src="/brand-logos/alomziee-footies.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
 
@@ -681,8 +681,8 @@ function StorefrontHeaderInner() {
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition flex items-center justify-between"
                     >
                       <span>{settings.uthyName || "UTHY LUXURY"}</span>
-                      {settings.uthyLogo && (
-                        <img src="/brand-logos/uthy-luxury.svg" alt="" className="h-4 w-auto object-contain" />
+                      {true && (
+                        <img src="/brand-logos/uthy-luxury.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
                   </nav>
@@ -892,7 +892,7 @@ function StorefrontHeaderInner() {
           >
             {(settings.alomzieeLogo || "/brand-logos/alomziee-footies.svg") ? (
               <img
-                src={settings.alomzieeLogo}
+                src="/brand-logos/alomziee-footies.svg"
                 alt="ALOMZIEE"
                 className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
                   isAlomzieeActive() ? "brightness-125" : "opacity-75"
@@ -914,7 +914,7 @@ function StorefrontHeaderInner() {
           >
             {(settings.uthyLogo || "/brand-logos/uthy-luxury.svg") ? (
               <img
-                src={settings.uthyLogo}
+                src="/brand-logos/uthy-luxury.svg"
                 alt="UTHY"
                 className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
                   isUthyActive() ? "brightness-125" : "opacity-75"
