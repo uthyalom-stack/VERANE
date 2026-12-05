@@ -11,7 +11,7 @@ export default function CategoriesPage() {
   const [name, setName] = useState("");
  const [description, setDescription] = useState("");
 const [sizeType, setSizeType] = useState("none");
-  const [shippingWeightGrams, setShippingWeightGrams] = useState("100");
+  const [shippingWeightGrams, setShippingWeightGrams] = useState("");
 const [enabled, setEnabled] = useState(true);
 
   const [editing, setEditing] = useState(null);
@@ -59,7 +59,7 @@ const [enabled, setEnabled] = useState(true);
     setName("");
     setDescription("");
 setSizeType("none");
-    setShippingWeightGrams("100");
+    setShippingWeightGrams("");
     setEnabled(true);
     setEditing(null);
     setError("");
@@ -446,9 +446,10 @@ setSizeType(category.sizeType || "none");
                   </div>
 
                   <p className="mt-4 min-h-[48px] text-sm leading-6 text-neutral-500">
-                    {category.description ||
-                      "No description added."}
-                  <p className="mt-3 text-xs text-neutral-500">Shipping weight: {category.shippingWeight == null ? "Not set" : `${Math.round(Number(category.shippingWeight) * 1000)}g`}</p>
+                    {category.description || "No description added."}
+                  </p>
+                  <p className="mt-3 text-xs text-neutral-500">
+                    Shipping weight: {category.shippingWeight == null ? "Not set" : `${Math.round(Number(category.shippingWeight) * 1000)}g`}
                   </p>
 
                   <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-4">
