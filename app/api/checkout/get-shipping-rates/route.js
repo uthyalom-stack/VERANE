@@ -158,11 +158,14 @@ export async function POST(request) {
     });
 
     let customerErrorMessage = "We couldn't retrieve delivery options right now. Please try again shortly.";
-
-    if (rawError.includes("RECEIVER_ADDRESS_VALIDATION_FAILED") || rawError.toLowerCase().includes("address")) {
-      customerErrorMessage = "We couldn't validate this delivery address. Please check the selected address or choose another suggestion.";
+    if (rawError.includes("RECEIVER_ADDRESS_VALIDATION_FAILED")) {
+      customerErrorMessage = "Shipbubble couldn't verify this delivery address. Check the street, city and state, or add a nearby landmark.";
     } else if (rawError.includes("SENDER_ADDRESS_VALIDATION_FAILED") || rawError.includes("CATEGORY_RESOLUTION_FAILED") || rawError.includes("origin address is incomplete")) {
-      customerErrorMessage = "Delivery is temporarily unavailable. Please try again later.";
+      customerErrorMessage = "Our pickup address could not be verified. Delivery is temporarily unavailable; please contact support.";
+    } else if (/401|403|API key|permission/i.test(rawError)) {
+      customerErrorMessage = "Our delivery service is temporarily unavailable. Please try again later.";
+    } else if (/429|rate limit/i.test(rawError)) {
+      customerErrorMessage = "Delivery quotes are temporarily busy. Please wait a moment and try again.";
     }
 
     return NextResponse.json(
