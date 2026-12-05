@@ -108,7 +108,7 @@ async function queryPhoton(query) {
 }
 
 /**
- * Query Geoapify Address Autocomplete API (Tier 1).
+ * Query Geoapify Address Autocomplete API (primary provider).
  * Hard restricted to Nigeria using filter=countrycode:ng.
  */
 async function queryGeoapify(query) {
@@ -123,7 +123,7 @@ async function queryGeoapify(query) {
   url.searchParams.set("lang", "en");
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
 
   try {
     const response = await fetch(url.toString(), {
@@ -146,7 +146,7 @@ async function queryGeoapify(query) {
     return results.length > 0 ? results : null;
   } catch (err) {
     if (err.name === "AbortError") {
-      console.warn("Geoapify API request timed out (5000ms)");
+      console.warn("Geoapify API request timed out (3500ms)");
     } else {
       console.error("Geoapify API error:", err);
     }
