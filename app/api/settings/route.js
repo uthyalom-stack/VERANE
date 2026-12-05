@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
   tiktok: "",
   announcementEnabled: "false",
   announcementText: "",
-  uthyLogo: "/brand-logos/uthy-luxury-original.jpg",
+  uthyLogo: "",
   alomzieeLogo: "/brand-logos/alomziee-footies.svg",
   uthyName: "UTHY LUXURY",
   alomzieeName: "ALOMZIEE FOOTIES",
