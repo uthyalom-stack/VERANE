@@ -441,6 +441,7 @@ export default function SettingsPage() {
                   />
                   <LogoUploader
                     label="VÉRANE Favicon"
+                    description="Square PNG or SVG artwork used for the browser tab icon. Remove it to let the browser use its default icon."
                     value={settings.favicon ?? "/verane-favicon.svg"}
                     onChange={(url) => updateSetting("favicon", url)}
                   />
@@ -868,7 +869,8 @@ export default function SettingsPage() {
                   <h3 className="text-lg font-black text-amber-400">2. UTHY LUXURY House Branding</h3>
 
                   <LogoUploader
-                    label="UTHY LUXURY Logo"
+                    label="Official UTHY LUXURY Logo"
+                    description="Upload the exact official logo artwork supplied by the business. It is reused throughout UTHY placements without recoloring or redesigning it."
                     value={settings.uthyLogo ?? ""}
                     onChange={(url) => updateSetting("uthyLogo", url)}
                   />
