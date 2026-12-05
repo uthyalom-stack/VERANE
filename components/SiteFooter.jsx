@@ -170,11 +170,13 @@ export default function SiteFooter() {
               VÉRANE
             </Link>
             <span className="h-3 w-px bg-white/10" />
-            <Link href="/catalog?brand=UTHY_LUXURY" className="hover:text-white transition">
+            <Link href="/catalog?brand=UTHY_LUXURY" className="inline-flex items-center gap-2 hover:text-white transition">
+              <img src="/brand-logos/uthy-luxury.svg" alt="" className="brand-identity-logo h-8 w-auto max-w-[48px] object-contain" />
               UTHY LUXURY
             </Link>
             <span className="h-3 w-px bg-white/10" />
-            <Link href="/catalog?brand=ALOMZIEE_FOOTIES" className="hover:text-white transition">
+            <Link href="/catalog?brand=ALOMZIEE_FOOTIES" className="inline-flex items-center gap-2 hover:text-white transition">
+              <img src="/brand-logos/alomziee-footies.svg" alt="" className="brand-identity-logo h-8 w-auto max-w-[48px] object-contain" />
               ALOMZIEE FOOTIES
             </Link>
           </div>
