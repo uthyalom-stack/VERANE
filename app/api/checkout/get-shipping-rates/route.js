@@ -173,7 +173,7 @@ export async function POST(request) {
         success: false,
         error: customerErrorMessage,
       },
-      { status: 400 }
+      { status: 502 }
     );
   }
 }
