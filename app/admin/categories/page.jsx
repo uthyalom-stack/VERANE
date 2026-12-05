@@ -11,6 +11,7 @@ export default function CategoriesPage() {
   const [name, setName] = useState("");
  const [description, setDescription] = useState("");
 const [sizeType, setSizeType] = useState("none");
+  const [shippingWeightGrams, setShippingWeightGrams] = useState("100");
 const [enabled, setEnabled] = useState(true);
 
   const [editing, setEditing] = useState(null);
@@ -58,7 +59,8 @@ const [enabled, setEnabled] = useState(true);
     setName("");
     setDescription("");
 setSizeType("none");
-setEnabled(true);
+    setShippingWeightGrams("100");
+    setEnabled(true);
     setEditing(null);
     setError("");
     setMessage("");
@@ -69,7 +71,8 @@ setEnabled(true);
     setName(category.name || "");
     setDescription(category.description || "");
 setSizeType(category.sizeType || "none");
-setEnabled(category.enabled !== false);
+    setShippingWeightGrams(category.shippingWeight == null ? "" : String(Math.round(Number(category.shippingWeight) * 1000)));
+    setEnabled(category.enabled !== false);
     setError("");
     setMessage("");
 
@@ -104,6 +107,7 @@ setEnabled(category.enabled !== false);
   name: name.trim(),
   description: description.trim(),
   sizeType,
+  shippingWeight: Number(shippingWeightGrams) / 1000,
   enabled,
 }),
       });
@@ -312,6 +316,26 @@ setEnabled(category.enabled !== false);
   </p>
 </div>
 
+            <div>
+              <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-neutral-400">
+                Default Shipping Weight
+              </label>
+              <select
+                value={shippingWeightGrams}
+                onChange={(event) => setShippingWeightGrams(event.target.value)}
+                required
+                className="w-full rounded-2xl border border-white/10 bg-black px-5 py-4 text-white outline-none transition focus:border-amber-500/60"
+              >
+                <option value="" disabled>Choose package weight</option>
+                {Array.from({ length: 39 }, (_, index) => 100 + index * 50).map((grams) => (
+                  <option key={grams} value={String(grams)}>{grams}g</option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs text-neutral-600">
+                Products in this category use this weight for delivery quotes unless a product has its own weight override.
+              </p>
+            </div>
+
             <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-black px-5 py-4">
               <div>
                 <p className="text-sm font-semibold">
@@ -424,6 +448,7 @@ setEnabled(category.enabled !== false);
                   <p className="mt-4 min-h-[48px] text-sm leading-6 text-neutral-500">
                     {category.description ||
                       "No description added."}
+                  <p className="mt-3 text-xs text-neutral-500">Shipping weight: {category.shippingWeight == null ? "Not set" : `${Math.round(Number(category.shippingWeight) * 1000)}g`}</p>
                   </p>
 
                   <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-4">
