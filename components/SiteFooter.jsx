@@ -54,9 +54,11 @@ export default function SiteFooter() {
           {/* BRAND COL */}
           <div className="lg:col-span-5">
             <Link href="/" className="inline-block">
-              <span className="text-3xl font-editorial font-light tracking-wider text-white transition hover:text-amber-400">
-                {siteName}
-              </span>
+              {settings.logo ? (
+                <img src={settings.logo} alt={siteName} className="verane-footer-logo h-auto max-h-14 w-auto max-w-[220px] object-contain" />
+              ) : (
+                <span className="text-3xl font-editorial font-light tracking-wider text-white transition hover:text-amber-400">{siteName}</span>
+              )}
             </Link>
 
             <div className="mt-4 flex items-center gap-3">
