@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>VÉRANE</title>
+  <rect width="64" height="64" rx="13" fill="#080808"/>
+  <path d="M12 14 32 52 52 14" fill="none" stroke="#d2b27e" stroke-width="5.4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M22 14 32 33 42 14" fill="none" stroke="#f0dfc0" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
