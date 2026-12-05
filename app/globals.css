@@ -3086,11 +3086,9 @@ body.storefront-shell[data-store-theme="light"] .verane-mobile-drawer {
   filter: drop-shadow(0 2px 8px rgba(0,0,0,.18));
   transition: filter .24s ease, opacity .24s ease;
 }
-body.storefront-shell[data-store-theme="light"] .brand-identity-logo {
-  filter: brightness(.48) contrast(1.22) saturate(.82) drop-shadow(0 1px 1px rgba(48,36,26,.12));
-}
+body.storefront-shell[data-store-theme="light"] .brand-identity-logo,
 body.storefront-shell[data-store-theme="dark"] .brand-identity-logo {
-  filter: brightness(1.08) contrast(1.08) drop-shadow(0 2px 8px rgba(0,0,0,.28));
+  filter: none;
 }
 body.storefront-shell[data-store-theme="light"] .verane-header-logo {
   filter: brightness(.42) contrast(1.2) saturate(.78);
