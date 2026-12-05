@@ -402,7 +402,7 @@ export default async function HomePage() {
               </div>
 
               <img
-                src="/verane-master-logo.svg"
+                src="/verane-master-logo.svg" className="verane-homepage-logo mb-7 block h-auto w-[min(72vw,310px)] max-h-[76px] object-contain object-left"
                 alt="VÉRANE"
                 width="620"
                 height="150"
