@@ -412,7 +412,7 @@ function StorefrontHeaderInner() {
                 <img
                   src={settings.logo}
                   alt={settings.siteName || "VÉRANE"}
-                  className="h-7 sm:h-9 w-auto max-w-[160px] object-contain transition-opacity group-hover:opacity-85"
+                  className="verane-header-logo h-7 sm:h-9 w-auto max-w-[160px] object-contain transition-opacity group-hover:opacity-85"
                 />
               ) : (
                 <span
@@ -425,7 +425,7 @@ function StorefrontHeaderInner() {
                 </span>
               )}
 
-              <span className="hidden sm:block text-[7px] text-neutral-500 tracking-[0.35em] uppercase mt-0.5">
+              <span className="brand-house-tagline hidden sm:block text-[7px] tracking-[0.35em] uppercase mt-0.5">
                 {settings.tagline || "Two Brands. One Expression."}
               </span>
             </Link>
@@ -671,7 +671,7 @@ function StorefrontHeaderInner() {
                     >
                       <span>{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
                       {settings.alomzieeLogo && (
-                        <img src={settings.alomzieeLogo} alt="" className="h-4 w-auto object-contain" />
+                        <img src={settings.alomzieeLogo || "/brand-logos/alomziee-footies.svg"} alt="" className="h-4 w-auto object-contain" />
                       )}
                     </Link>
 
@@ -682,7 +682,7 @@ function StorefrontHeaderInner() {
                     >
                       <span>{settings.uthyName || "UTHY LUXURY"}</span>
                       {settings.uthyLogo && (
-                        <img src={settings.uthyLogo} alt="" className="h-4 w-auto object-contain" />
+                        <img src={settings.uthyLogo || "/brand-logos/uthy-luxury.svg"} alt="" className="h-4 w-auto object-contain" />
                       )}
                     </Link>
                   </nav>
@@ -890,11 +890,11 @@ function StorefrontHeaderInner() {
               isAlomzieeActive() ? "text-[var(--vf-accent-strong)] bg-[var(--vf-accent)]/15 ring-1 ring-[var(--vf-accent)]/35 rounded-xl shadow-sm" : "text-neutral-400 hover:text-[var(--vf-text)] hover:bg-white/5 rounded-xl"
             }`}
           >
-            {settings.alomzieeLogo ? (
+            {(settings.alomzieeLogo || "/brand-logos/alomziee-footies.svg") ? (
               <img
                 src={settings.alomzieeLogo}
                 alt="ALOMZIEE"
-                className={`h-4 w-auto max-w-[32px] object-contain mb-0.5 ${
+                className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
                   isAlomzieeActive() ? "brightness-125" : "opacity-75"
                 }`}
               />
@@ -912,11 +912,11 @@ function StorefrontHeaderInner() {
               isUthyActive() ? "text-[var(--vf-accent-strong)] bg-[var(--vf-accent)]/15 ring-1 ring-[var(--vf-accent)]/35 rounded-xl shadow-sm" : "text-neutral-400 hover:text-[var(--vf-text)] hover:bg-white/5 rounded-xl"
             }`}
           >
-            {settings.uthyLogo ? (
+            {(settings.uthyLogo || "/brand-logos/uthy-luxury.svg") ? (
               <img
                 src={settings.uthyLogo}
                 alt="UTHY"
-                className={`h-4 w-auto max-w-[32px] object-contain mb-0.5 ${
+                className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
                   isUthyActive() ? "brightness-125" : "opacity-75"
                 }`}
               />
