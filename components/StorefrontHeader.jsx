@@ -540,7 +540,7 @@ function StorefrontHeaderInner() {
                 <button
                   type="submit"
                   className="px-5 py-2.5 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] text-black transition hover:opacity-90 shrink-0"
-                  style={{ backgroundColor: primaryColor }}
+                  style={{ backgroundColor: "var(--store-accent, #c6a16a)" }}
                 >
                   Search
                 </button>
