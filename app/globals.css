@@ -3105,3 +3105,10 @@ body.storefront-shell[data-store-theme="light"] .brand-house-tagline {
 body.storefront-shell[data-store-theme="dark"] .brand-house-tagline {
   color: #d6c8b7 !important;
 }
+
+body.storefront-shell[data-store-theme="light"] .verane-homepage-logo {
+  filter: brightness(.38) contrast(1.2) saturate(.72);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-homepage-logo {
+  filter: brightness(1.08) contrast(1.06);
+}
