@@ -5,8 +5,8 @@ import { getAdminSession } from "@/lib/admin-auth";
 const DEFAULT_SETTINGS = {
   siteName: "VÉRANE",
   tagline: "Two Brands. One Expression.",
-  logo: "",
-  favicon: "",
+  logo: "/verane-master-logo.svg",
+  favicon: "/verane-favicon.svg",
   primaryColor: "#f5b942",
   backgroundColor: "#070707",
   email: "",
@@ -29,7 +29,7 @@ const DEFAULT_SETTINGS = {
   shipbubbleCategoryId: "",
 
   // VÉRANE RECEIPT BRANDING
-  veraneLogo: "",
+  veraneLogo: "/verane-master-logo.svg",
   veraneName: "VÉRANE",
   veraneAddress: "",
   veranePhone: "",
@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS = {
   veraneWebsite: "https://verane.com",
 
   // UTHY LUXURY RECEIPT BRANDING
-  uthyLogo: "",
+  uthyLogo: "/brand-logos/uthy-luxury-original.jpg",
   uthyName: "UTHY LUXURY",
   uthyAddress: "",
   uthyPhone: "",
@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS = {
   uthyWebsite: "",
 
   // ALOMZIEE FOOTIES RECEIPT BRANDING
-  alomzieeLogo: "",
+  alomzieeLogo: "/brand-logos/alomziee-footies.svg",
   alomzieeName: "ALOMZIEE FOOTIES",
   alomzieeAddress: "",
   alomzieePhone: "",
