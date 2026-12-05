@@ -892,7 +892,7 @@ function StorefrontHeaderInner() {
           >
             {settings.alomzieeLogo ? (
               <img
-                src="/brand-logos/alomziee-footies.svg"
+                src={settings.alomzieeLogo}
                 alt="ALOMZIEE"
                 className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
                   isAlomzieeActive() ? "brightness-125" : "opacity-75"
@@ -914,7 +914,7 @@ function StorefrontHeaderInner() {
           >
             {settings.uthyLogo ? (
               <img
-                src="/brand-logos/uthy-luxury.svg"
+                src={settings.uthyLogo}
                 alt="UTHY"
                 className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
                   isUthyActive() ? "brightness-125" : "opacity-75"
