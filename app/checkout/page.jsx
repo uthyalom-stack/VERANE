@@ -32,7 +32,7 @@ export default function CheckoutPage() {
     cities: [],
   });
 
-  // Geoapify / Lokate Address Autocomplete state
+  // Geoapify / Photon Address Autocomplete state
   const [addressSuggestions, setAddressSuggestions] = useState([]);
   const [loadingAddressSearch, setLoadingAddressSearch] = useState(false);
   const [showAddressDropdown, setShowAddressDropdown] = useState(false);
@@ -1027,7 +1027,7 @@ export default function CheckoutPage() {
                         />
                       </div>
 
-                      {/* GEOAPIFY / LOKATE ADDRESS AUTOCOMPLETE INPUT */}
+                      {/* GEOAPIFY / PHOTON ADDRESS AUTOCOMPLETE INPUT */}
                       <div className="relative" ref={dropdownRef}>
                         <label className="block text-[10px] uppercase tracking-luxury text-neutral-400 mb-1.5">
                           Street Address *
