@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, Suspense } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import StorefrontThemeToggle from "@/components/StorefrontThemeToggle";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -625,12 +626,20 @@ function StorefrontHeaderInner() {
             </div>
           )}
 
-          {/* =====================================================
-              MOBILE SECONDARY HAMBURGER DRAWER MENU
-          ===================================================== */}
 
-          {menuOpen && (
-            <div id="verane-mobile-menu" className="verane-mobile-drawer fixed left-0 right-0 top-[70px] sm:top-[76px] bottom-[68px] z-[60] lg:hidden border-t py-6 overflow-y-auto overscroll-contain shadow-2xl" role="region" aria-label="Mobile navigation">
+
+        </div>
+      </header>
+
+      {menuOpen && typeof document !== "undefined" && createPortal(
+        <>
+          <button
+            type="button"
+            className="verane-mobile-drawer-backdrop"
+            aria-label="Close navigation menu"
+            onClick={closeMenu}
+          />
+          <div id="verane-mobile-menu" className="verane-mobile-drawer fixed left-0 right-0 top-[70px] sm:top-[76px] bottom-[68px] z-[60] lg:hidden border-t py-6 overflow-y-auto overscroll-contain shadow-2xl" role="region" aria-label="Mobile navigation">
               <div className="space-y-6 px-2">
 
                 {/* DISCOVER */}
@@ -812,10 +821,9 @@ function StorefrontHeaderInner() {
               </div>
 
             </div>
-          )}
-
-        </div>
-      </header>
+        </>,
+        document.body
+      )}
 
       {/* =====================================================
           PERSISTENT MOBILE FIXED BOTTOM NAVIGATION BAR

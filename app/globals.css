@@ -2927,3 +2927,153 @@ body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-
 body.storefront-shell[data-store-theme="light"] .storefront-home [data-homepage-section="newsletter"] :is(a,button) {
   color: #40372f;
 }
+
+
+/* Storefront contrast pass — semantic foregrounds and controls in light mode. */
+body.storefront-shell[data-store-theme="light"] {
+  --vf-bg: #f4eee5;
+  --vf-bg-raised: #eee5d9;
+  --vf-surface: #fffdf8;
+  --vf-surface-2: #f7f0e7;
+  --vf-surface-3: #e9ddce;
+  --vf-text: #30251d;
+  --vf-text-soft: #514235;
+  --vf-muted: #756455;
+  --vf-border: rgba(67,49,34,.22);
+  --vf-accent: #91623f;
+  --vf-accent-strong: #754a2e;
+  --vf-accent-contrast: #fffaf4;
+  color: var(--vf-text) !important;
+}
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section,form,dialog) {
+  color: var(--vf-text);
+}
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="text-white"],[class~="text-neutral-50"],[class~="text-neutral-100"],
+  [class~="text-neutral-200"],[class~="text-neutral-300"],[class~="text-stone-50"],
+  [class~="text-stone-100"],[class~="text-stone-200"],[class~="text-gray-50"],
+  [class~="text-gray-100"],[class~="text-gray-200"]
+) { color: #30251d !important; }
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="text-neutral-400"],[class~="text-neutral-500"],[class~="text-neutral-600"],
+  [class~="text-stone-400"],[class~="text-stone-500"],[class~="text-stone-600"],
+  [class~="text-gray-400"],[class~="text-gray-500"],[class~="text-gray-600"]
+) { color: #665648 !important; }
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) [class*="text-amber-"] {
+  color: #805333 !important;
+}
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="bg-black"],[class~="bg-neutral-950"],[class~="bg-neutral-900"],
+  [class~="bg-neutral-800"],[class~="bg-stone-950"],[class~="bg-stone-900"],
+  [class~="bg-gray-950"],[class~="bg-gray-900"]
+) {
+  background-color: #eee6dc !important;
+}
+body.storefront-shell[data-store-theme="light"] :is(main,footer,header,nav,aside,article,section) :is(
+  [class~="border-white/5"],[class~="border-white/10"],[class~="border-white/15"],
+  [class~="border-white/20"],[class~="border-neutral-800"],[class~="border-neutral-700"]
+) { border-color: rgba(67,49,34,.2) !important; }
+body.storefront-shell[data-store-theme="light"] main :is(input,textarea,select) {
+  color: #30251d !important;
+  background: #fffdf8 !important;
+  border-color: rgba(67,49,34,.25) !important;
+}
+body.storefront-shell[data-store-theme="light"] main :is(input,textarea,select)::placeholder {
+  color: #817264 !important;
+  opacity: 1 !important;
+}
+/* Solid action controls always retain a foreground that contrasts with their fill. */
+body.storefront-shell[data-store-theme="light"] main :is(a,button)[class*="bg-amber-"],
+body.storefront-shell[data-store-theme="light"] main :is(a,button)[class*="bg-yellow-"],
+body.storefront-shell[data-store-theme="light"] main :is(a,button)[class*="bg-orange-"] {
+  color: #fffaf4 !important;
+  background-color: #805333 !important;
+  border-color: #805333 !important;
+}
+body.storefront-shell[data-store-theme="light"] main :is(a,button)[class~="bg-white"],
+body.storefront-shell[data-store-theme="light"] main :is(a,button)[class*="bg-white/"] {
+  color: #30251d !important;
+  border-color: rgba(67,49,34,.24) !important;
+}
+body.storefront-shell[data-store-theme="light"] main :is(a,button):not([class*="bg-amber-"]):not([class*="bg-yellow-"]):not([class*="bg-orange-"]):not([class~="bg-white"]):not([class*="bg-white/"]) {
+  text-decoration-color: currentColor;
+}
+body.storefront-shell[data-store-theme="light"] .verane-product-card,
+body.storefront-shell[data-store-theme="light"] .atelier-card {
+  color: #30251d !important;
+  border-color: rgba(67,49,34,.2) !important;
+  background-color: #fffdf8;
+}
+body.storefront-shell[data-store-theme="light"] .verane-product-card :is(h1,h2,h3,p,span,small,a) {
+  color: #514235;
+}
+body.storefront-shell[data-store-theme="light"] .verane-product-card :is(.text-white,.text-neutral-100,.text-neutral-200,.text-neutral-300) {
+  color: #30251d !important;
+}
+body.storefront-shell[data-store-theme="light"] .verane-mobile-nav {
+  background: rgba(255,253,248,.98) !important;
+  border-color: rgba(67,49,34,.2) !important;
+}
+body.storefront-shell[data-store-theme="light"] .verane-mobile-nav a {
+  color: #665648 !important;
+}
+body.storefront-shell[data-store-theme="light"] .verane-mobile-nav a[aria-current="page"],
+body.storefront-shell[data-store-theme="light"] .verane-mobile-nav a[class*="text-amber-"] {
+  color: #754a2e !important;
+}
+
+/* The drawer is portalled to body so sticky-header backdrop filters cannot
+   trap its fixed positioning inside the 70px header. */
+.verane-mobile-drawer-backdrop {
+  position: fixed !important;
+  inset: 70px 0 64px !important;
+  z-index: 89 !important;
+  display: block !important;
+  width: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: rgba(12,10,8,.54) !important;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+.verane-mobile-drawer {
+  position: fixed !important;
+  top: 70px !important;
+  bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 90 !important;
+  display: block !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 22px 18px calc(28px + env(safe-area-inset-bottom)) !important;
+  background: var(--vf-surface) !important;
+  color: var(--vf-text) !important;
+  border-top: 1px solid var(--vf-border) !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,.28) !important;
+  pointer-events: auto !important;
+}
+.verane-mobile-drawer > div { width: min(100%, 620px); margin-inline: auto; }
+.verane-mobile-drawer a,
+.verane-mobile-drawer button { display: flex; min-height: 44px; align-items: center; color: var(--vf-text-soft) !important; }
+.verane-mobile-drawer a:hover,
+.verane-mobile-drawer button:hover { color: var(--vf-text) !important; background: var(--vf-surface-2) !important; }
+body.storefront-shell[data-store-theme="light"] .verane-mobile-drawer {
+  --vf-surface: #fffdf8;
+  --vf-surface-2: #f0e7dc;
+  --vf-text: #30251d;
+  --vf-text-soft: #514235;
+  --vf-border: rgba(67,49,34,.2);
+}
+@media (min-width: 640px) {
+  .verane-mobile-drawer-backdrop { inset-block-start: 76px !important; }
+  .verane-mobile-drawer { top: 76px !important; }
+}
+@media (min-width: 1024px) {
+  .verane-mobile-drawer-backdrop,
+  .verane-mobile-drawer { display: none !important; }
+}
