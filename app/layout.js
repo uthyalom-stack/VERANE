@@ -71,7 +71,7 @@ export async function generateMetadata() {
       title: `${siteName} | ${tagline}`,
       description,
     },
-    icons: { icon: "/favicon.ico" },
+    icons: { icon: settings?.favicon || "/verane-favicon.svg" },
   };
 }
 
