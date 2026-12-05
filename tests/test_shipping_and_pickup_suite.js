@@ -104,12 +104,14 @@ async function runTests() {
   assert.strictEqual(parcelDetails.weight, 5.00, "Total weight = 3*1.20 + 2*0.70 = 5.00 KG");
   console.log("✓ 1.4 Quantity multiplies resolved weight correctly");
 
-  // TEST 1.5: Category weight validation range 0.15 - 1.50 KG
-  assert.strictEqual(isValidCategoryShippingWeight(0.15), true, "0.15 KG is valid");
-  assert.strictEqual(isValidCategoryShippingWeight(1.50), true, "1.50 KG is valid");
-  assert.strictEqual(isValidCategoryShippingWeight(0.10), false, "0.10 KG is invalid (<0.15)");
-  assert.strictEqual(isValidCategoryShippingWeight(2.00), false, "2.00 KG is invalid (>1.50)");
-  console.log("✓ 1.5 Category weight validation 0.15–1.50 KG enforced");
+  // TEST 1.5: Category weight selector range 100g–2000g in 50g increments
+  assert.strictEqual(isValidCategoryShippingWeight(0.10), true, "100g is valid");
+  assert.strictEqual(isValidCategoryShippingWeight(0.15), true, "150g is valid");
+  assert.strictEqual(isValidCategoryShippingWeight(0.20), true, "200g is valid");
+  assert.strictEqual(isValidCategoryShippingWeight(2.00), true, "2000g is valid");
+  assert.strictEqual(isValidCategoryShippingWeight(0.125), false, "125g is invalid (not a 50g step)");
+  assert.strictEqual(isValidCategoryShippingWeight(2.05), false, "2050g is invalid (>2000g)");
+  console.log("✓ 1.5 Category weight validation enforces 100g–2000g in 50g increments");
 
   // 2. Pickup Precedence & Creator Identity
   console.log("\n--- TEST GROUP 2: Collaboration Creator & Pickup Precedence ---");
