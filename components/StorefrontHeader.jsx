@@ -377,7 +377,7 @@ function StorefrontHeaderInner() {
                   isUthyActive() ? "text-white" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {settings.uthyName || "UTHY Luxury"}
+                <span className="inline-flex items-center gap-2"><img src="/brand-logos/uthy-luxury.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />{settings.uthyName || "UTHY Luxury"}</span>
               </Link>
 
               <Link
@@ -386,7 +386,7 @@ function StorefrontHeaderInner() {
                   isAlomzieeActive() ? "text-white" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {settings.alomzieeName || "Alomziee Footies"}
+                <span className="inline-flex items-center gap-2"><img src="/brand-logos/alomziee-footies.svg" alt="" className="brand-identity-logo h-6 w-6 object-contain" />{settings.alomzieeName || "Alomziee Footies"}</span>
               </Link>
 
               <Link
@@ -671,7 +671,7 @@ function StorefrontHeaderInner() {
                     >
                       <span>{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
                       {settings.alomzieeLogo && (
-                        <img src={settings.alomzieeLogo || "/brand-logos/alomziee-footies.svg"} alt="" className="h-4 w-auto object-contain" />
+                        <img src="/brand-logos/alomziee-footies.svg" alt="" className="h-4 w-auto object-contain" />
                       )}
                     </Link>
 
@@ -682,7 +682,7 @@ function StorefrontHeaderInner() {
                     >
                       <span>{settings.uthyName || "UTHY LUXURY"}</span>
                       {settings.uthyLogo && (
-                        <img src={settings.uthyLogo || "/brand-logos/uthy-luxury.svg"} alt="" className="h-4 w-auto object-contain" />
+                        <img src="/brand-logos/uthy-luxury.svg" alt="" className="h-4 w-auto object-contain" />
                       )}
                     </Link>
                   </nav>
