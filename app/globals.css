@@ -3077,3 +3077,52 @@ body.storefront-shell[data-store-theme="light"] .verane-mobile-drawer {
   .verane-mobile-drawer-backdrop,
   .verane-mobile-drawer { display: none !important; }
 }
+
+
+/* Product detail dark mode: keep the full detail experience aligned with the
+   active storefront theme. Earlier legacy light-palette rules were unscoped
+   and overrode the dark product layout. This final scoped layer restores
+   readable contrast without affecting the light theme. */
+body.storefront-shell[data-store-theme="dark"] {
+  color-scheme: dark;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product {
+  color: #f3ede4 !important;
+  background: #090908 !important;
+  background-image:
+    radial-gradient(ellipse at 18% 0%, rgba(181,154,112,.08), transparent 42%),
+    linear-gradient(180deg, #0c0b09 0%, #090908 72%) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(181,154,112,.09), transparent 42%),
+    linear-gradient(135deg, #15120e 0%, #0c0b09 58%, #090908 100%) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:last-child {
+  color: #f3ede4 !important;
+  background: linear-gradient(155deg, rgba(255,255,255,.055), rgba(255,255,255,.015)) !important;
+  border-color: rgba(236,218,195,.15) !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.28) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:last-child :is(h1,h2,h3,p,span,label,small,strong) {
+  color: #f3ede4;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:last-child :is(.text-neutral-300,.text-neutral-400,.text-neutral-500) {
+  color: #c9bbaa !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product > section:first-of-type > div > div:first-child > div:first-child {
+  background: #14120f !important;
+  border-color: rgba(236,218,195,.14) !important;
+  box-shadow: 0 22px 54px rgba(0,0,0,.38) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product :is(input,textarea,select) {
+  color: #f3ede4 !important;
+  background: #171512 !important;
+  border-color: rgba(236,218,195,.2) !important;
+}
+body.storefront-shell[data-store-theme="dark"] .storefront-product :is(button,a)[class*="bg-neutral-900"],
+body.storefront-shell[data-store-theme="dark"] .storefront-product :is(button,a)[class*="bg-neutral-800"] {
+  color: #e9dfd1 !important;
+  background: #211d18 !important;
+  border-color: rgba(236,218,195,.2) !important;
+}
