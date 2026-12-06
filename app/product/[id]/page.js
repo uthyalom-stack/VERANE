@@ -27,10 +27,18 @@ export default function ProductDetail() {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
   useEffect(() => {
+    if (!id) return undefined;
+
+    const controller = new AbortController();
+    setLoading(true);
+    setProduct(null);
+    setWishlist(false);
+
     async function loadProduct() {
       try {
         const response = await fetch(`/api/products/${id}`, {
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -41,38 +49,37 @@ export default function ProductDetail() {
         const found = await response.json();
         setProduct(found && found.id ? found : null);
       } catch (error) {
-        console.error("Failed to load product:", error);
-        setProduct(null);
+        if (error?.name !== "AbortError") {
+          console.error("Failed to load product:", error);
+          setProduct(null);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 
     async function loadWishlistStatus() {
       try {
-        const response = await fetch("/api/wishlist", {
+        const response = await fetch(`/api/wishlist?productId=${encodeURIComponent(id)}`, {
           cache: "no-store",
+          signal: controller.signal,
         });
 
-        if (response.status === 401 || !response.ok) {
-          return;
-        }
+        if (response.status === 401 || !response.ok) return;
 
         const data = await response.json();
-        const isSaved = Array.isArray(data.wishlist)
-          ? data.wishlist.some((item) => item.productId === id)
-          : false;
-
-        setWishlist(isSaved);
+        setWishlist(Array.isArray(data.wishlist) && data.wishlist.some((item) => item.productId === id));
       } catch (error) {
-        console.error("Failed to load wishlist status:", error);
+        if (error?.name !== "AbortError") {
+          console.error("Failed to load wishlist status:", error);
+        }
       }
     }
 
-    if (id) {
-      loadProduct();
-      loadWishlistStatus();
-    }
+    loadProduct();
+    loadWishlistStatus();
+
+    return () => controller.abort();
   }, [id]);
 
   const parseArray = (value) => {
@@ -695,7 +702,7 @@ export default function ProductDetail() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {(group.options || []).map((option) => (
-                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} className={"rounded-xl border px-4 py-3 text-xs font-semibold transition " + (selectedOptions[index] === option ? "border-amber-400 bg-amber-400/10 text-white" : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20")}>{option}</button>
+                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} aria-pressed={selectedOptions[group.name] === option} className={"rounded-xl border px-4 py-3 text-xs font-semibold transition " + (selectedOptions[group.name] === option ? "border-amber-400 bg-amber-400/10 text-white" : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20")}>{option}</button>
                     ))}
                   </div>
                 </div>
