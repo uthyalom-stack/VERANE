@@ -37,16 +37,28 @@ export async function GET(request) {
       );
     }
 
+    const productId = new URL(request.url).searchParams.get("productId");
+
+    // Product pages need only a single membership check, not every saved
+    // product and its full product record.
+    if (productId) {
+      const saved = await prisma.wishlist.findUnique({
+        where: {
+          userId_productId: { userId, productId },
+        },
+        select: { productId: true },
+      });
+
+      return NextResponse.json({
+        authenticated: true,
+        wishlist: saved ? [saved] : [],
+      });
+    }
+
     const wishlist = await prisma.wishlist.findMany({
-      where: {
-        userId,
-      },
-      include: {
-        product: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
+      where: { userId },
+      include: { product: true },
+      orderBy: { createdAt: "desc" },
     });
 
     return NextResponse.json({

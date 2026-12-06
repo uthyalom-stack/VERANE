@@ -19,27 +19,48 @@ export async function GET(request, { params }) {
   try {
     const { id } = await params;
 
+    // Fetch only fields used by the public product detail view. Avoid loading
+    // unrelated category/collection records and full related color objects.
     const product = await prisma.product.findFirst({
       where: {
         id,
         archivedAt: null,
       },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        brand: true,
+        category: true,
+        description: true,
+        images: true,
+        inventory: true,
+        preOrderEnabled: true,
+        customSizingEnabled: true,
+        fulfillmentTime: true,
+        sizeType: true,
+        style: true,
+        occasion: true,
+        createdAt: true,
+        optionGroups: true,
         variants: {
-          orderBy: {
-            createdAt: "asc",
-          },
-          include: {
-            color: true,
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            productId: true,
+            stock: true,
+            size: true,
+            colorId: true,
           },
         },
         productColors: {
-          orderBy: {
-            createdAt: "asc",
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            name: true,
+            hex: true,
           },
         },
-        categoryRef: true,
-        collection: true,
       },
     });
 
@@ -59,13 +80,6 @@ export async function GET(request, { params }) {
       stock: Math.max(0, Number(v.stock || 0)),
       size: v.size || null,
       colorId: v.colorId || null,
-      color: v.color
-        ? {
-            id: v.color.id,
-            name: v.color.name,
-            hex: v.color.hex,
-          }
-        : null,
     }));
 
     const publicColors = (product.productColors || []).map((c) => ({
@@ -90,8 +104,6 @@ export async function GET(request, { params }) {
       style: product.style || null,
       occasion: product.occasion || null,
       createdAt: product.createdAt,
-      categoryRef: product.categoryRef,
-      collection: product.collection,
       productColors: publicColors,
       variants: publicVariants,
       optionGroups: (() => { try { const parsed = JSON.parse(product.optionGroups || "[]"); return sanitizeProductOptionGroups(parsed); } catch { return []; } })(),
