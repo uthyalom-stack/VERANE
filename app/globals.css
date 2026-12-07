@@ -3459,3 +3459,64 @@ body.storefront-shell :is(a,button)[class*="bg-purple-"] :is(span,strong,small,s
   color: #fff !important;
   stroke: currentColor;
 }
+
+
+/* Explicit light-mode controls for the product detail configurator.
+   These selectors outrank legacy white-on-dark utilities in this component. */
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-choice-heading {
+  color: #30251d !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-choice-current {
+  color: #665648 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-choice-link {
+  color: #754a2e !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-color-choice {
+  background: #fffdf9 !important;
+  color: #30251d !important;
+  border-color: rgba(67,49,34,.24) !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-color-choice.is-selected {
+  background: #eee5da !important;
+  color: #30251d !important;
+  border: 2px solid #805333 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-color-choice__name {
+  color: #30251d !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-color-choice__state {
+  color: #665648 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-size-choice {
+  background: #fffdf9 !important;
+  color: #30251d !important;
+  border-color: rgba(67,49,34,.24) !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-size-choice.is-selected {
+  background: #805333 !important;
+  color: #fffaf4 !important;
+  border-color: #805333 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-product-choice :is(button,span,p) {
+  color: #30251d;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product .verane-product-choice .verane-size-choice.is-selected {
+  color: #fffaf4 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product :is(.bg-neutral-950,.bg-neutral-900,.bg-black)[class*="rounded-2xl"] {
+  background: #fffdf9 !important;
+  border-color: rgba(67,49,34,.2) !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product :is(.text-white,.text-neutral-100,.text-neutral-200,.text-neutral-300,.text-neutral-400,.text-neutral-500) {
+  color: #514235 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product :is(button,a)[class*="bg-amber-"] {
+  color: #fffaf4 !important;
+  background: #805333 !important;
+  border-color: #805333 !important;
+}
+body.storefront-shell[data-store-theme="light"] .storefront-product :is(button,a)[class*="bg-amber-"] :is(span,small,svg) {
+  color: #fffaf4 !important;
+  stroke: currentColor;
+}
