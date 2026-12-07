@@ -3520,3 +3520,61 @@ body.storefront-shell[data-store-theme="light"] .storefront-product :is(button,a
   color: #fffaf4 !important;
   stroke: currentColor;
 }
+
+
+/* Temu-style quick option sheet for homepage and catalogue product cards. */
+body.storefront-shell .verane-temu-sheet {
+  max-height: min(91svh, 820px);
+  background: var(--variation-surface, #171411);
+  color: var(--variation-text, #f3ede4);
+  border-color: var(--variation-border, rgba(236,218,195,.2));
+}
+body.storefront-shell .verane-temu-sheet-top {
+  background: var(--variation-surface, #171411);
+}
+body.storefront-shell .verane-temu-sheet-handle {
+  position: absolute; left: 50%; top: 9px; width: 38px; height: 4px;
+  transform: translateX(-50%); border-radius: 999px;
+  background: var(--variation-muted, #c1b4a4); opacity: .45;
+}
+body.storefront-shell .verane-temu-close {
+  margin-left: auto; width: 34px; height: 34px; border-radius: 999px;
+  background: var(--variation-raised, #211c17); color: var(--variation-text);
+  font-size: 23px; line-height: 1;
+}
+body.storefront-shell .verane-temu-product-image {
+  width: 112px; height: 132px; flex: 0 0 112px; overflow: hidden;
+  border-radius: 13px; background: var(--variation-raised, #211c17);
+}
+body.storefront-shell .verane-temu-product-image img { width:100%; height:100%; object-fit:cover; }
+body.storefront-shell .verane-temu-product-image span { display:grid; width:100%; height:100%; place-items:center; opacity:.3; font:32px Georgia,serif; }
+body.storefront-shell .verane-temu-brand {
+  color: var(--variation-muted) !important; font-size:9px; font-weight:800;
+  letter-spacing:.18em; text-transform:uppercase;
+}
+body.storefront-shell .verane-temu-selection {
+  color: var(--variation-muted) !important; font-size:10px; font-weight:650;
+}
+body.storefront-shell .verane-temu-divider { height:1px; background:var(--variation-border); }
+body.storefront-shell .verane-temu-quantity-row {
+  background:var(--variation-raised); border:1px solid var(--variation-border);
+}
+body.storefront-shell .verane-temu-quantity-row button {
+  display:grid; width:32px; height:32px; place-items:center; border-radius:9px;
+  background:var(--variation-surface); border:1px solid var(--variation-border);
+  color:var(--variation-text); font-size:20px; line-height:1;
+}
+body.storefront-shell .verane-temu-quantity-row button:disabled { opacity:.3; }
+body.storefront-shell .verane-temu-sheet-footer {
+  flex:0 0 auto; background:var(--variation-surface);
+  border-top:1px solid var(--variation-border);
+  box-shadow:0 -10px 28px rgba(0,0,0,.12);
+}
+body.storefront-shell .verane-variation-colour.is-unavailable,
+body.storefront-shell .verane-variation-option.is-unavailable {
+  opacity:.35; text-decoration:line-through; cursor:not-allowed;
+}
+@media(max-width:639px) {
+  body.storefront-shell .verane-temu-sheet { border-left:0; border-right:0; border-bottom:0; }
+  body.storefront-shell .verane-temu-product-image { width:96px; height:116px; flex-basis:96px; }
+}

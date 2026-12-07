@@ -132,6 +132,7 @@ export default function ProductCard({
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [selectedOptions, setSelectedOptions] = useState({});
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
 
   useEffect(() => {
     let cancelled = false;
@@ -223,6 +224,7 @@ export default function ProductCard({
       setSelectedColor(firstVariant?.color?.name || product.productColors?.[0]?.name || "");
       setSelectedVariantId(firstVariant?.id || "");
       setSelectedOptions({});
+      setSelectedQuantity(1);
       setVariationOpen(true);
       return;
     }
@@ -302,8 +304,9 @@ export default function ProductCard({
       const cartItemKey = [product.id, chosenVariant?.id || "", selectedColor, selectedSize, JSON.stringify(selectedOptions)].join("|");
       const existing = cart.items.find((item) => item.cartItemKey === cartItemKey);
       const stock = Math.max(0, Number(chosenVariant?.stock ?? product.inventory ?? 0));
-      if (existing) existing.qty = Math.min(Number(existing.qty || 0) + 1, stock > 0 ? stock : Number(existing.qty || 0) + 1);
-      else cart.items.push({ ...product, cartItemKey, qty: 1, variantId: chosenVariant?.id || null, selectedColor: selectedColor || null, selectedColorHex: color?.hex || chosenVariant?.color?.hex || null, selectedSize: selectedSize || null, selectedOptions: { ...selectedOptions } });
+      const requestedQuantity = Math.max(1, Number(selectedQuantity) || 1);
+      if (existing) existing.qty = Math.min(Number(existing.qty || 0) + requestedQuantity, stock > 0 ? stock : Number(existing.qty || 0) + requestedQuantity);
+      else cart.items.push({ ...product, cartItemKey, qty: Math.min(requestedQuantity, stock > 0 ? stock : requestedQuantity), variantId: chosenVariant?.id || null, selectedColor: selectedColor || null, selectedColorHex: color?.hex || chosenVariant?.color?.hex || null, selectedSize: selectedSize || null, selectedOptions: { ...selectedOptions } });
       cart.total = cart.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0);
       localStorage.setItem("cart", JSON.stringify(cart));
       window.dispatchEvent(new CustomEvent("cart-updated"));
@@ -462,28 +465,171 @@ export default function ProductCard({
       </div>
     </div>
       {variationOpen && (
-        <div className="verane-variation-backdrop fixed inset-0 z-[120] flex items-end justify-center p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={`Choose options for ${product.name}`} onClick={() => setVariationOpen(false)}>
-          <div className="verane-variation-modal w-full max-w-md rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl" onClick={(event) => event.stopPropagation()}>
-            <div className="mb-4 flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-amber-300">Choose your options</p><h3 className="mt-1 text-lg font-semibold">{product.name}</h3><p className="mt-1 text-sm text-white/55">{formatPriceNaira(product.price)}</p></div><button type="button" onClick={() => setVariationOpen(false)} aria-label="Close options" className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/70">✕</button></div>
-            {(Array.isArray(product.productColors) && product.productColors.length > 0) && <section className="mb-5"><p className="verane-variation-heading mb-3">Colour</p><div className="verane-variation-colours">{product.productColors.map((color) => <button type="button" key={color.id} aria-pressed={selectedColor === color.name} onClick={() => { setSelectedColor(color.name); const match = (product.variants || []).find((variant) => variant.colorId === color.id && (!selectedSize || getVariantOptionLabel(variant) === selectedSize)); setSelectedVariantId(match?.id || ""); }} className={`verane-variation-colour ${selectedColor === color.name ? "is-selected" : ""}`}><span className="verane-variation-swatch" style={{ background: color.hex }} /><span className="verane-variation-name">{color.name}</span><span className="verane-variation-state">{selectedColor === color.name ? "Selected" : "Choose"}</span></button>)}</div></section>}
-            {(Array.isArray(product.variants) && product.variants.some((variant) => getVariantOptionLabel(variant))) && <section className="mb-5"><p className="verane-variation-heading mb-3">{(product.variants || []).some((variant) => variant.size) ? "Size" : "Option"}</p><div className="verane-variation-sizes">{[...new Set(product.variants.filter((variant) => !selectedColor || !variant.colorId || (product.productColors || []).find((color) => color.id === variant.colorId)?.name === selectedColor).map((variant) => getVariantOptionLabel(variant)).filter(Boolean))].map((size) => <button type="button" key={size} aria-pressed={selectedSize === size} onClick={() => { setSelectedSize(size); const match = product.variants.find((variant) => getVariantOptionLabel(variant) === size && (!selectedColor || !variant.colorId || (product.productColors || []).find((color) => color.id === variant.colorId)?.name === selectedColor)); setSelectedVariantId(match?.id || ""); }} className={`verane-variation-option ${selectedSize === size ? "is-selected" : ""}`}>{size}</button>)}</div></section>}
-            {getProductOptionGroups(product).map((group, index) => (
-              <div key={`${group.name}-${index}`} className="mb-5">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="verane-variation-heading">{group.name}</p>
-                  <span className="verane-variation-state">{group.required === false ? "Optional" : "Required"}</span>
+        <div
+          className="verane-variation-backdrop fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Choose options for ${product.name}`}
+          onClick={() => setVariationOpen(false)}
+        >
+          <section
+            className="verane-variation-modal verane-temu-sheet flex w-full max-w-xl flex-col overflow-hidden rounded-t-[26px] border shadow-2xl sm:rounded-[26px]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="verane-temu-sheet-scroll min-h-0 flex-1 overflow-y-auto">
+              <div className="verane-temu-sheet-top sticky top-0 z-10 flex items-center justify-between px-5 pb-3 pt-3">
+                <span className="verane-temu-sheet-handle" />
+                <button type="button" onClick={() => setVariationOpen(false)} aria-label="Close options" className="verane-temu-close">×</button>
+              </div>
+
+              <div className="flex gap-4 px-5 pb-5">
+                <div className="verane-temu-product-image">
+                  {image ? <img src={image} alt={product.name || "Product"} /> : <span>V</span>}
                 </div>
-                <div className="verane-variation-sizes">
-                  {(group.options || []).map((option) => (
-                    <button type="button" key={option} onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} aria-pressed={selectedOptions[group.name] === option} className={`verane-variation-option ${selectedOptions[group.name] === option ? "is-selected" : ""}`}>{option}</button>
-                  ))}
+                <div className="min-w-0 flex-1 self-end pb-1">
+                  <p className="verane-temu-brand">{brandName}</p>
+                  <h3 className="mt-1 line-clamp-2 text-base font-semibold">{product.name}</h3>
+                  <p className="mt-2 text-xl font-bold">{formatPriceNaira(product.price)}</p>
+                  <p className="mt-1 text-[11px] opacity-60">Select your preferred options</p>
                 </div>
               </div>
-            ))}
-            {requiresProductPage && <p className="mb-4 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-5 text-white/60">{product.customSizingEnabled ? "This piece requires custom measurements." : "This product needs size details that are not available in the quick selector."} Open the product page to complete your selection before adding it to your bag.</p>}
-            <button type="button" onClick={() => requiresProductPage ? router.push(`/product/${product.id}`) : confirmVariationAdd()} disabled={cartBusy || (!requiresProductPage && (((product.variants || []).some((variant) => getVariantOptionLabel(variant)) && !selectedSize) || (product.productColors || []).length > 0 && !selectedColor || (product.variants || []).length > 0 && !selectedVariantId || getProductOptionGroups(product).some((group) => group.required !== false && !selectedOptions[group.name])))} className="verane-variation-submit mt-2 w-full rounded-full px-5 py-3.5 text-xs font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40">{requiresProductPage ? "Choose options" : cartBusy ? "Adding…" : "Add to bag"}</button>
-            <p className="mt-3 text-center text-[10px] text-white/35">Your selection will be saved with this item in your bag.</p>
-          </div>
+
+              <div className="verane-temu-divider" />
+
+              {(Array.isArray(product.productColors) && product.productColors.length > 0) && (
+                <section className="px-5 py-5">
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="verane-variation-heading">Colour</p>
+                    <span className="verane-temu-selection">{selectedColor || "Choose a colour"}</span>
+                  </div>
+                  <div className="verane-variation-colours">
+                    {product.productColors.map((color) => {
+                      const colorVariants = (product.variants || []).filter((v) => v.colorId === color.id || v.color?.name === color.name);
+                      const unavailable = colorVariants.length > 0 && colorVariants.every((v) => Number(v.stock ?? 0) <= 0);
+                      return (
+                        <button
+                          type="button"
+                          key={color.id}
+                          disabled={unavailable}
+                          aria-pressed={selectedColor === color.name}
+                          onClick={() => {
+                            setSelectedColor(color.name);
+                            const match = (product.variants || []).find((v) =>
+                              (v.colorId === color.id || v.color?.name === color.name) &&
+                              (!selectedSize || getVariantOptionLabel(v) === selectedSize) &&
+                              Number(v.stock ?? 1) > 0
+                            );
+                            setSelectedVariantId(match?.id || "");
+                          }}
+                          className={`verane-variation-colour ${selectedColor === color.name ? "is-selected" : ""} ${unavailable ? "is-unavailable" : ""}`}
+                        >
+                          <span className="verane-variation-swatch" style={{ background: color.hex }} />
+                          <span className="verane-variation-name">{color.name}</span>
+                          <span className="verane-variation-state">{unavailable ? "Sold out" : selectedColor === color.name ? "Selected" : "Select"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {(Array.isArray(product.variants) && product.variants.some((v) => getVariantOptionLabel(v))) && (
+                <section className="px-5 py-5">
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="verane-variation-heading">{(product.variants || []).some((v) => v.size) ? "Size" : "Option"}</p>
+                    <span className="verane-temu-selection">{selectedSize || "Choose an option"}</span>
+                  </div>
+                  <div className="verane-variation-sizes">
+                    {[...new Set(product.variants
+                      .filter((v) => !selectedColor || !v.colorId || (product.productColors || []).find((c) => c.id === v.colorId)?.name === selectedColor || v.color?.name === selectedColor)
+                      .map(getVariantOptionLabel).filter(Boolean))]
+                      .map((size) => {
+                        const sizeVariants = product.variants.filter((v) =>
+                          getVariantOptionLabel(v) === size &&
+                          (!selectedColor || !v.colorId || (product.productColors || []).find((c) => c.id === v.colorId)?.name === selectedColor || v.color?.name === selectedColor)
+                        );
+                        const unavailable = sizeVariants.length > 0 && sizeVariants.every((v) => Number(v.stock ?? 0) <= 0);
+                        return (
+                          <button
+                            type="button"
+                            key={size}
+                            disabled={unavailable}
+                            aria-pressed={selectedSize === size}
+                            onClick={() => {
+                              setSelectedSize(size);
+                              const match = product.variants.find((v) =>
+                                getVariantOptionLabel(v) === size &&
+                                (!selectedColor || !v.colorId || (product.productColors || []).find((c) => c.id === v.colorId)?.name === selectedColor || v.color?.name === selectedColor) &&
+                                Number(v.stock ?? 1) > 0
+                              );
+                              setSelectedVariantId(match?.id || "");
+                            }}
+                            className={`verane-variation-option ${selectedSize === size ? "is-selected" : ""} ${unavailable ? "is-unavailable" : ""}`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </section>
+              )}
+
+              {getProductOptionGroups(product).map((group, index) => (
+                <section key={`${group.name}-${index}`} className="px-5 py-5">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="verane-variation-heading">{group.name}</p>
+                    <span className="verane-temu-selection">{group.required === false ? "Optional" : selectedOptions[group.name] || "Required"}</span>
+                  </div>
+                  <div className="verane-variation-sizes">
+                    {(group.options || []).map((option) => (
+                      <button
+                        type="button"
+                        key={option}
+                        aria-pressed={selectedOptions[group.name] === option}
+                        onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))}
+                        className={`verane-variation-option ${selectedOptions[group.name] === option ? "is-selected" : ""}`}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+
+              {requiresProductPage && (
+                <div className="mx-5 mb-4 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-5 opacity-75">
+                  {product.customSizingEnabled ? "This piece requires custom measurements." : "This product needs size details that are not available in this quick selector."}
+                  {" "}Continue to the product page to complete your selection.
+                </div>
+              )}
+
+              <div className="verane-temu-quantity-row mx-5 mb-5 flex items-center justify-between rounded-xl px-4 py-3">
+                <div><p className="text-sm font-semibold">Quantity</p><p className="mt-0.5 text-[10px] opacity-60">Choose how many to add</p></div>
+                <div className="flex items-center gap-3">
+                  <button type="button" aria-label="Decrease quantity" disabled={selectedQuantity <= 1} onClick={() => setSelectedQuantity((q) => Math.max(1, q - 1))}>−</button>
+                  <span className="min-w-4 text-center text-sm font-bold">{selectedQuantity}</span>
+                  <button type="button" aria-label="Increase quantity" disabled={selectedQuantity >= Math.max(1, Number((product.variants || []).find((v) => v.id === selectedVariantId)?.stock ?? product.inventory ?? 1))} onClick={() => setSelectedQuantity((q) => q + 1)}>+</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="verane-temu-sheet-footer px-5 pb-[max(18px,env(safe-area-inset-bottom))] pt-4">
+              <button
+                type="button"
+                onClick={() => requiresProductPage ? router.push(`/product/${product.id}`) : confirmVariationAdd()}
+                disabled={cartBusy || (!requiresProductPage && (
+                  ((product.variants || []).some((v) => getVariantOptionLabel(v)) && !selectedSize) ||
+                  ((product.productColors || []).length > 0 && !selectedColor) ||
+                  ((product.variants || []).length > 0 && !selectedVariantId) ||
+                  getProductOptionGroups(product).some((group) => group.required !== false && !selectedOptions[group.name])
+                ))}
+                className="verane-variation-submit w-full rounded-full px-5 py-4 text-xs font-bold uppercase tracking-[.16em] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {requiresProductPage ? "Complete on product page" : cartBusy ? "Adding to bag…" : `Add ${selectedQuantity} to bag · ${formatPriceNaira(Number(product.price || 0) * selectedQuantity)}` }
+              </button>
+              <p className="mt-2 text-center text-[10px] opacity-50">Your selected options will be saved with this item.</p>
+            </div>
+          </section>
         </div>
       )}
     </>
