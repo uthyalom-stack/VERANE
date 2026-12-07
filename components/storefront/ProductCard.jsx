@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { productRequiresOptions, getProductStockStatus } from "@/lib/product-options";
+import { parseProductImages } from "@/lib/product-images";
 
 /* Module-scoped singleton promise to collapse concurrent /api/wishlist fetches into 1 request */
 let globalWishlistPromise = null;
@@ -41,27 +42,7 @@ function getVariantOptionLabel(variant) {
   return variant?.size || variant?.name || variant?.value || variant?.label || "";
 }
 function getProductPrimaryImage(images) {
-  if (!images) return null;
-
-  try {
-    if (Array.isArray(images)) return images[0] || null;
-
-    if (typeof images === "string") {
-      const parsed = JSON.parse(images);
-      if (Array.isArray(parsed)) return parsed[0] || null;
-      if (typeof parsed === "string") return parsed;
-    }
-  } catch {
-    if (typeof images === "string") {
-      const first = images
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean)[0];
-      return first || null;
-    }
-  }
-
-  return null;
+  return parseProductImages(images)[0] || null;
 }
 
 function getBrandDisplayName(brand) {

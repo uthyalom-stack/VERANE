@@ -81,6 +81,17 @@ try {
   assert.equal(apiBody.error, "Unauthorized");
   console.log("✓ Edge middleware rejects unauthenticated admin API requests");
 
+  const invalidMediaPath = await fetch(
+    `${baseUrl}/api/media/private/__verane-smoke-test__.webp`,
+    { signal: AbortSignal.timeout(10_000) }
+  );
+  assert.equal(
+    invalidMediaPath.status,
+    404,
+    "Media route should reject keys outside the public uploads prefix"
+  );
+  console.log("✓ Worker media route restricts public reads to product uploads");
+
   console.log("Cloudflare Workers runtime smoke tests passed.");
 } catch (error) {
   console.error("Cloudflare Workers runtime smoke tests failed:", error);

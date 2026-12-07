@@ -71,7 +71,6 @@ export async function POST(request) {
     R2_ACCOUNT_ID: Boolean(process.env.R2_ACCOUNT_ID?.trim()),
     R2_ACCESS_KEY_ID: Boolean(process.env.R2_ACCESS_KEY_ID?.trim()),
     R2_SECRET_ACCESS_KEY: Boolean(process.env.R2_SECRET_ACCESS_KEY?.trim()),
-    R2_PUBLIC_URL: Boolean(process.env.R2_PUBLIC_URL?.trim()),
     R2_BUCKET_NAME: Boolean(process.env.R2_BUCKET_NAME?.trim()),
   };
 
@@ -80,8 +79,7 @@ export async function POST(request) {
   if (
     !process.env.R2_ACCOUNT_ID?.trim() ||
     !process.env.R2_ACCESS_KEY_ID?.trim() ||
-    !process.env.R2_SECRET_ACCESS_KEY?.trim() ||
-    !process.env.R2_PUBLIC_URL?.trim()
+    !process.env.R2_SECRET_ACCESS_KEY?.trim()
   ) {
     console.error(`[R2 UPLOAD] Missing required environment variables at ${Date.now() - startTime}ms`);
     return NextResponse.json(
@@ -169,7 +167,7 @@ export async function POST(request) {
       })
     );
 
-    const publicUrl = `${process.env.R2_PUBLIC_URL.trim().replace(/\/$/, "")}/${key}`;
+    const publicUrl = `/api/media/${key.split("/").map(encodeURIComponent).join("/")}`;
 
     console.log(`[R2 UPLOAD] Upload completed successfully in ${Date.now() - startTime}ms`);
 
