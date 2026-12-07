@@ -214,7 +214,10 @@ export default function ProductCard({
   };
 
   const handleQuickAction = (event) => {
-    event.preventDefault();
+    // These controls sit over cards in rails/grids. Stop both default link
+    // navigation and ancestor click handlers before opening the sheet.
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
 
     if (!product?.id || isSoldOut || cartBusy) return;
 
@@ -392,7 +395,8 @@ export default function ProductCard({
           <div className="absolute inset-x-3 bottom-3 z-20 hidden md:block opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 pointer-events-auto">
             <button
               type="button"
-              onClick={handleQuickAction}
+              onClick={(event) => handleQuickAction(event)}
+              onPointerDown={(event) => event.stopPropagation()}
               disabled={cartBusy}
               className={`w-full py-2.5 px-4 rounded-full text-[9px] font-black uppercase tracking-luxury transition-all duration-300 shadow-xl ${
                 cartAdded
@@ -445,7 +449,8 @@ export default function ProductCard({
           <div className="mt-3 md:hidden pointer-events-auto">
             <button
               type="button"
-              onClick={handleQuickAction}
+              onClick={(event) => handleQuickAction(event)}
+              onPointerDown={(event) => event.stopPropagation()}
               disabled={cartBusy}
               className={`w-full py-2 px-3 rounded-full text-[9px] font-bold uppercase tracking-luxury border transition ${
                 cartAdded
@@ -468,6 +473,7 @@ export default function ProductCard({
       {variationOpen && createPortal((
         <div
           className="verane-variation-backdrop fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-4"
+          style={{ position: "fixed", inset: 0, zIndex: 2147483000, display: "flex", alignItems: "flex-end", justifyContent: "center", background: "rgba(0,0,0,.76)", padding: "0 0 env(safe-area-inset-bottom, 0px)" }}
           role="dialog"
           aria-modal="true"
           aria-label={`Choose options for ${product.name}`}
@@ -475,6 +481,7 @@ export default function ProductCard({
         >
           <section
             className="verane-variation-modal verane-temu-sheet flex w-full max-w-xl flex-col overflow-hidden rounded-t-[26px] border shadow-2xl sm:rounded-[26px]"
+            style={{ position: "relative", width: "100%", maxWidth: 576, maxHeight: "min(91dvh, 820px)", overflow: "hidden", display: "flex", flexDirection: "column", borderRadius: "26px 26px 0 0", border: "1px solid rgba(236,218,195,.24)", background: "#171411", color: "#f3ede4", boxShadow: "0 -12px 60px rgba(0,0,0,.45)" }}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="verane-temu-sheet-scroll min-h-0 flex-1 overflow-y-auto">
@@ -491,9 +498,13 @@ export default function ProductCard({
                   <p className="verane-temu-brand">{brandName}</p>
                   <h3 className="mt-1 line-clamp-2 text-base font-semibold">{product.name}</h3>
                   <p className="mt-2 text-xl font-bold">{formatPriceNaira(product.price)}</p>
+                  {product.category && <p className="mt-1 text-[10px] opacity-65">{product.category}</p>}
                   <p className="mt-1 text-[11px] opacity-60">Select your preferred options</p>
                 </div>
               </div>
+              {product.description && (
+                <p className="px-5 pb-4 text-xs leading-5 opacity-75">{product.description}</p>
+              )}
 
               <div className="verane-temu-divider" />
 
