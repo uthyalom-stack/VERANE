@@ -23,6 +23,7 @@ function createComponentEnvironment(product) {
   let selectedVariants = [];
   let selectedColor = null;
   let selectedSize = null;
+  let selectedOptions = {};
   let customSizing = "";
   let qty = 1;
   let mockLocalStorage = { cart: '{"items":[],"total":0,"event":"Verane"}' };
@@ -48,6 +49,8 @@ function createComponentEnvironment(product) {
     getItem: (k) => mockLocalStorage[k] || null,
     setItem: (k, v) => { mockLocalStorage[k] = v; },
   };
+  const mockWindow = { dispatchEvent: () => {} };
+  class MockCustomEvent { constructor(type) { this.type = type; } }
 
   // Context variables referenced inside page.js
   const productColors = Array.isArray(product?.productColors) ? product.productColors : [];
@@ -105,8 +108,8 @@ function createComponentEnvironment(product) {
   const addToCart = new Function(
     "product", "isOutOfStock", "isPreOrder", "customSizingEnabled", "customSizing", "alert",
     "selectedVariants", "needsSizeSelection", "selectedSize", "isFootwear", "productColors",
-    "selectedColor", "variants", "hasSizes", "qty", "inventory", "fulfillmentTime",
-    "localStorage", "router", "getColorValue",
+    "selectedColor", "selectedOptions", "variants", "hasSizes", "qty", "inventory", "fulfillmentTime",
+    "localStorage", "window", "CustomEvent", "router", "getColorValue",
     addToCartBody
   );
 
@@ -131,8 +134,8 @@ function createComponentEnvironment(product) {
     addToCart: () => addToCart(
       product, isOutOfStock, isPreOrder, customSizingEnabled, customSizing, alert,
       selectedVariants, needsSizeSelection, selectedSize, isFootwear, productColors,
-      selectedColor, variants, hasSizes, qty, inventory, fulfillmentTime,
-      localStorage, router, getColorValue
+      selectedColor, selectedOptions, variants, hasSizes, qty, inventory, fulfillmentTime,
+      localStorage, mockWindow, MockCustomEvent, router, getColorValue
     ),
   };
 }
@@ -239,5 +242,29 @@ assert.strictEqual(cartGreenS.variantId, "var_green_s");
 assert.strictEqual(cartGreenS.qty, 2);
 
 console.log("✓ Scenario 3 (Add to Cart produces separate cartItemKey lines): PASSED");
+
+/*
+ * TEST SCENARIO 4: SELECT SIZE BEFORE COLOUR
+ * A sized, single-colour product must not create a variant until both
+ * required choices exist, and choosing the colour must add exactly one line.
+ */
+const oneColorOneSizeProduct = {
+  id: "prod_single_variant_1003",
+  inventory: 4,
+  productColors: [{ id: "col_black", name: "Black", hex: "#000000" }],
+  variants: [{ id: "var_black_39", colorId: "col_black", size: "39", stock: 4 }],
+};
+const env3 = createComponentEnvironment(oneColorOneSizeProduct);
+env3.addOrUpdateSelectedVariant(null, "39");
+assert.strictEqual(env3.state().selectedVariants.length, 0, "Size alone must not create a phantom colour variant");
+env3.addOrUpdateSelectedVariant("col_black", "39");
+assert.strictEqual(env3.state().selectedVariants.length, 1);
+assert.strictEqual(env3.state().selectedVariants[0].variantId, "var_black_39");
+assert.strictEqual(env3.state().selectedVariants[0].qty, 1);
+env3.addToCart();
+assert.strictEqual(env3.state().cart.items.length, 1);
+assert.strictEqual(env3.state().cart.items[0].variantId, "var_black_39");
+assert.strictEqual(env3.state().cart.items[0].qty, 1);
+console.log("✓ Scenario 4 (Single colour/size selection in either order): PASSED");
 
 console.log("\n=== ALL DIRECT SOURCE VERIFICATIONS PASSED SUCCESSFULLY ===");

@@ -538,27 +538,22 @@ export async function POST(request) {
      * CREATE COLORS
      */
 
-    await prisma.productColor.createMany({
-      data: colors.map((color) => ({
-        productId: product.id,
-        name: color.name,
-        hex: color.hex,
-      })),
-    });
-
     /*
-     * GET CREATED COLORS
+     * Create colours in input order and retain the returned records.
+     * Timestamps are not unique, so querying by createdAt can reorder
+     * same-request inserts and attach variants to the wrong colour.
      */
-
-    const createdColors =
-      await prisma.productColor.findMany({
-        where: {
-          productId: product.id,
-        },
-        orderBy: {
-          createdAt: "asc",
-        },
-      });
+    const createdColors = await Promise.all(
+      colors.map((color) =>
+        prisma.productColor.create({
+          data: {
+            productId: product.id,
+            name: color.name,
+            hex: color.hex,
+          },
+        })
+      )
+    );
 
     /*
      * CREATE VARIANTS
