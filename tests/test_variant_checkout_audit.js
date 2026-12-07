@@ -49,6 +49,8 @@ function createComponentEnvironment(product) {
     getItem: (k) => mockLocalStorage[k] || null,
     setItem: (k, v) => { mockLocalStorage[k] = v; },
   };
+  const mockWindow = { dispatchEvent: () => {} };
+  class MockCustomEvent { constructor(type) { this.type = type; } }
 
   // Context variables referenced inside page.js
   const productColors = Array.isArray(product?.productColors) ? product.productColors : [];
@@ -107,7 +109,7 @@ function createComponentEnvironment(product) {
     "product", "isOutOfStock", "isPreOrder", "customSizingEnabled", "customSizing", "alert",
     "selectedVariants", "needsSizeSelection", "selectedSize", "isFootwear", "productColors",
     "selectedColor", "selectedOptions", "variants", "hasSizes", "qty", "inventory", "fulfillmentTime",
-    "localStorage", "router", "getColorValue",
+    "localStorage", "window", "CustomEvent", "router", "getColorValue",
     addToCartBody
   );
 
@@ -133,7 +135,7 @@ function createComponentEnvironment(product) {
       product, isOutOfStock, isPreOrder, customSizingEnabled, customSizing, alert,
       selectedVariants, needsSizeSelection, selectedSize, isFootwear, productColors,
       selectedColor, selectedOptions, variants, hasSizes, qty, inventory, fulfillmentTime,
-      localStorage, router, getColorValue
+      localStorage, mockWindow, MockCustomEvent, router, getColorValue
     ),
   };
 }
