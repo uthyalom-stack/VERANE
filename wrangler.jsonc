@@ -14,11 +14,5 @@
   },
   "observability": {
     "enabled": true
-  },
-  "r2_buckets": [
-    {
-      "binding": "VERANE_MEDIA",
-      "bucket_name": "verane"
-    }
-  ]
+  }
 }
