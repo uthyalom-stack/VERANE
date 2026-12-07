@@ -82,20 +82,7 @@ export default function ProductDetail() {
     return () => controller.abort();
   }, [id]);
 
-  const parseArray = (value) => {
-    if (!value) return [];
-    try {
-      const parsed = typeof value === "string" ? JSON.parse(value) : value;
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      if (typeof value === "string") {
-        return value.split(",").map((s) => s.trim()).filter(Boolean);
-      }
-      return [];
-    }
-  };
-
-  const getImages = (images) => parseArray(images);
+  const getImages = (value) => parseProductImages(value);
 
   const getBrandName = (brand) => {
     if (brand === "UTHY_LUXURY") return "UTHY LUXURY";
