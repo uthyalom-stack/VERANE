@@ -81,8 +81,8 @@ function CatalogContent({ defaultBrand = "all" }) {
         setLoading(true);
         setLoadError("");
         const [prodRes, colRes] = await Promise.all([
-          fetch("/api/products", { cache: "no-store" }),
-          fetch("/api/collections", { cache: "no-store" }),
+          fetch("/api/products", { cache: "default" }),
+          fetch("/api/collections", { cache: "default" }),
         ]);
 
         if (!prodRes.ok) throw new Error(`Products request failed: ${prodRes.status}`);

@@ -13,7 +13,7 @@ export async function GET() {
         },
       });
 
-    return NextResponse.json(collections);
+    return NextResponse.json(collections, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=240" } });
   } catch (error) {
     console.error(
       "GET /api/collections error:",

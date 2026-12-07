@@ -125,25 +125,40 @@ export async function GET(request) {
 
     const products = await prisma.product.findMany({
       where: whereClause,
-      orderBy: {
-        createdAt: "desc",
-      },
-      include: {
+      orderBy: { createdAt: "desc" },
+      // The catalogue only needs card/quick-add data. Do not hydrate full
+      // category, collection, color or product records for every card.
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        brand: true,
+        category: true,
+        description: true,
+        style: true,
+        occasion: true,
+        createdAt: true,
+        collectionId: true,
+        images: true,
+        inventory: true,
+        preOrderEnabled: true,
+        customSizingEnabled: true,
+        sizeType: true,
+        optionGroups: true,
         variants: {
-          orderBy: {
-            createdAt: "asc",
-          },
-          include: {
-            color: true,
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            stock: true,
+            size: true,
+            colorId: true,
+            color: { select: { id: true, name: true, hex: true } },
           },
         },
         productColors: {
-          orderBy: {
-            createdAt: "asc",
-          },
+          orderBy: { createdAt: "asc" },
+          select: { id: true, name: true, hex: true },
         },
-        categoryRef: true,
-        collection: true,
       },
     });
 
@@ -185,15 +200,14 @@ export async function GET(request) {
         style: product.style || null,
         occasion: product.occasion || null,
         createdAt: product.createdAt,
-        categoryRef: product.categoryRef,
-        collection: product.collection,
+        collectionId: product.collectionId,
         productColors: publicColors,
         variants: publicVariants,
         optionGroups: parseOptionGroups(product.optionGroups),
       };
     });
 
-    return NextResponse.json(publicProducts);
+    return NextResponse.json(publicProducts, { headers: { "Cache-Control": "public, s-maxage=45, stale-while-revalidate=180" } });
   } catch (error) {
     console.error("GET /api/products error:", error);
 
