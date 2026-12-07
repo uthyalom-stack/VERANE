@@ -625,7 +625,7 @@ export default function ProductCard({
                 ))}
                 className="verane-variation-submit w-full rounded-full px-5 py-4 text-xs font-bold uppercase tracking-[.16em] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {requiresProductPage ? "Complete on product page" : cartBusy ? "Adding to bag…" : `Add ${selectedQuantity} to bag · ${formatPriceNaira(Number(product.price || 0) * selectedQuantity)`}
+                {requiresProductPage ? "Complete on product page" : cartBusy ? "Adding to bag…" : `Add ${selectedQuantity} to bag · ${formatPriceNaira(Number(product.price || 0) * selectedQuantity)}` }
               </button>
               <p className="mt-2 text-center text-[10px] opacity-50">Your selected options will be saved with this item.</p>
             </div>
