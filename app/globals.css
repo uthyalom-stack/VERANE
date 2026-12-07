@@ -3431,11 +3431,6 @@ body.storefront-shell[data-store-theme="dark"] main.storefront-product {
 body.storefront-shell[data-store-theme="light"] main.storefront-product {
   background-color: var(--product-bg) !important;
 }
-body.storefront-shell :is(footer,header,nav,aside,article,section,div)[class*="bg-[#"]:not([style*="background"]) {
-  background-color: var(--vf-surface-2) !important;
-  color: var(--vf-text) !important;
-  border-color: var(--vf-border) !important;
-}
 /* A solid action's label and icon must contrast with its actual fill. Do not
    let generic text utility remapping turn dark text pale on gold buttons. */
 body.storefront-shell :is(a,button)[class*="bg-amber-"],
