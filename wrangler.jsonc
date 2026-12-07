@@ -4,7 +4,9 @@
   "keep_vars": true,
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-19",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "upload_source_maps": true,
   "assets": {
     "directory": ".open-next/assets",
@@ -12,5 +14,11 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "VERANE_MEDIA",
+      "bucket_name": "verane"
+    }
+  ]
 }
