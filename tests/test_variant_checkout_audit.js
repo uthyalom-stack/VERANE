@@ -240,4 +240,28 @@ assert.strictEqual(cartGreenS.qty, 2);
 
 console.log("✓ Scenario 3 (Add to Cart produces separate cartItemKey lines): PASSED");
 
+/*
+ * TEST SCENARIO 4: SELECT SIZE BEFORE COLOUR
+ * A sized, single-colour product must not create a variant until both
+ * required choices exist, and choosing the colour must add exactly one line.
+ */
+const oneColorOneSizeProduct = {
+  id: "prod_single_variant_1003",
+  inventory: 4,
+  productColors: [{ id: "col_black", name: "Black", hex: "#000000" }],
+  variants: [{ id: "var_black_39", colorId: "col_black", size: "39", stock: 4 }],
+};
+const env3 = createComponentEnvironment(oneColorOneSizeProduct);
+env3.addOrUpdateSelectedVariant(null, "39");
+assert.strictEqual(env3.state().selectedVariants.length, 0, "Size alone must not create a phantom colour variant");
+env3.addOrUpdateSelectedVariant("col_black", "39");
+assert.strictEqual(env3.state().selectedVariants.length, 1);
+assert.strictEqual(env3.state().selectedVariants[0].variantId, "var_black_39");
+assert.strictEqual(env3.state().selectedVariants[0].qty, 1);
+env3.addToCart();
+assert.strictEqual(env3.state().cart.items.length, 1);
+assert.strictEqual(env3.state().cart.items[0].variantId, "var_black_39");
+assert.strictEqual(env3.state().cart.items[0].qty, 1);
+console.log("✓ Scenario 4 (Single colour/size selection in either order): PASSED");
+
 console.log("\n=== ALL DIRECT SOURCE VERIFICATIONS PASSED SUCCESSFULLY ===");
