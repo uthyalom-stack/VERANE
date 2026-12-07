@@ -25,7 +25,6 @@ export default function ProductDetail() {
   const [selectedVariants, setSelectedVariants] = useState([]);
   const [customSizing, setCustomSizing] = useState("");
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const [optionPickerOpen, setOptionPickerOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return undefined;
@@ -575,27 +574,103 @@ export default function ProductDetail() {
                 </p>
               )}
 
-              {/* TEMU-STYLE PRODUCT VARIATION PICKER */}
-              {(productColors.length > 0 || hasSizes || (Array.isArray(product.optionGroups) && product.optionGroups.length > 0)) && (
-                <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white">Options</p>
-                      <p className="mt-1 truncate text-xs text-neutral-400">
-                        {[
-                          productColors.find((c) => String(c.id ?? c.name ?? c.value) === String(selectedColor))?.name || (productColors.length ? "Choose colour" : ""),
-                          selectedSize || (hasSizes ? "Choose size" : ""),
-                          ...((Array.isArray(product.optionGroups) ? product.optionGroups : []).map((g) => selectedOptions[g.name] || g.name))
-                        ].filter(Boolean).join(" · ")}
-                      </p>
-                    </div>
-                    <button type="button" onClick={() => setOptionPickerOpen(true)} className="shrink-0 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-amber-300 hover:text-amber-300">
-                      Choose options
-                    </button>
+              {/* COLOR SELECTOR */}
+              {productColors.length > 0 && (
+                <section className="verane-product-choice mt-8" aria-labelledby="product-colors-heading">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p id="product-colors-heading" className="verane-choice-heading">Available colours</p>
+                    {selectedColor && (
+                      <span className="verane-choice-current">
+                        {productColors.find((color) => String(color.id ?? color.name ?? color.value) === String(selectedColor))?.name || "Selected"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="verane-color-grid">
+                    {productColors.map((color) => {
+                      const colorId = color.id ?? color.name ?? color.value;
+                      const colorName = color.name || color.label || color.value || "Color";
+                      const active = String(selectedColor) === String(colorId) ||
+                        (!hasSizes && selectedVariants.some((v) => String(v.colorId) === String(colorId)));
+                      return (
+                        <button
+                          type="button"
+                          key={String(colorId)}
+                          onClick={() => {
+                            setSelectedColor(colorId);
+                            if (!hasSizes) addOrUpdateSelectedVariant(colorId, null);
+                            else if (selectedSize) addOrUpdateSelectedVariant(colorId, selectedSize);
+                          }}
+                          aria-pressed={active}
+                          className={`verane-color-choice ${active ? "is-selected" : ""}`}
+                        >
+                          <span className="verane-color-choice__swatch" style={{ backgroundColor: getColorValue(color) }} aria-hidden="true" />
+                          <span className="verane-color-choice__name">{colorName}</span>
+                          <span className="verane-color-choice__state">{active ? "Selected" : "Choose"}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               )}
 
+              {/* SIZE SELECTOR */}
+              {hasSizes && (
+                <div className="mt-8">
+                  <div className="flex items-center justify-between gap-4 mb-3">
+                    <p className="verane-choice-heading">Select size</p>
+                    {isFootwear && (
+                      <button
+                        type="button"
+                        onClick={() => setSizeGuideOpen(true)}
+                        className="verane-choice-link"
+                      >
+                        Sizing Guide →
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="verane-size-grid">
+                    {Array.from(
+                      new Set(
+                        variants
+                          .map((v) => v.size || v.name || v.value || v.label)
+                          .filter(Boolean)
+                      )
+                    ).map((sizeLabel) => {
+                      const active = String(selectedSize) === String(sizeLabel);
+
+                      return (
+                        <button
+                          key={sizeLabel}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSize(sizeLabel);
+                            addOrUpdateSelectedVariant(selectedColor, sizeLabel);
+                          }}
+                          className={`verane-size-choice ${active ? "is-selected" : ""}`} aria-pressed={active}
+                        >
+                          {sizeLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* CUSTOM PRODUCT OPTIONS */}
+              {(Array.isArray(product.optionGroups) ? product.optionGroups : []).map((group, index) => (
+                <section key={group.name + "-" + index} className="verane-product-choice mt-8">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="verane-choice-heading">{group.name}</p>
+                    <span className="verane-choice-current">{group.required === false ? "Optional" : "Required"}</span>
+                  </div>
+                  <div className="verane-size-grid">
+                    {(group.options || []).map((option) => (
+                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} aria-pressed={selectedOptions[group.name] === option} className={"verane-size-choice " + (selectedOptions[group.name] === option ? "is-selected" : "")}>{option}</button>
+                    ))}
+                  </div>
+                </section>
+              ))}
               {/* SELECTED VARIANTS LIST */}
               {selectedVariants.length > 0 && (
                 <div className="mt-8 rounded-2xl border border-white/10 bg-neutral-950 p-5">
@@ -791,63 +866,6 @@ export default function ProductDetail() {
           </div>
         </div>
       </section>
-
-      {/* PRODUCT OPTIONS BOTTOM SHEET */}
-      {optionPickerOpen && (
-        <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5" onClick={() => setOptionPickerOpen(false)}>
-          <section role="dialog" aria-modal="true" aria-labelledby="product-options-title" className="max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#171717] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white shadow-2xl sm:rounded-3xl sm:p-7" onClick={(event) => event.stopPropagation()}>
-            <div className="mb-6 flex items-start justify-between gap-4 border-b border-white/10 pb-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">Select variations</p>
-                <h2 id="product-options-title" className="mt-1 text-xl font-semibold">Choose your options</h2>
-                <p className="mt-1 text-xs text-neutral-400">Select the options for this item before adding it to your bag.</p>
-              </div>
-              <button type="button" aria-label="Close options" onClick={() => setOptionPickerOpen(false)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-xl text-white hover:bg-white/20">×</button>
-            </div>
-
-            {productColors.length > 0 && (
-              <section className="mb-7">
-                <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold">Colour</h3><span className="text-xs text-neutral-400">{productColors.find((c) => String(c.id ?? c.name ?? c.value) === String(selectedColor))?.name || "Choose one"}</span></div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {productColors.map((color) => {
-                    const colorId = color.id ?? color.name ?? color.value;
-                    const colorName = color.name || color.label || color.value || "Colour";
-                    const active = String(selectedColor) === String(colorId);
-                    return <button key={String(colorId)} type="button" aria-pressed={active} onClick={() => { setSelectedColor(colorId); if (!hasSizes) addOrUpdateSelectedVariant(colorId, null); else if (selectedSize) addOrUpdateSelectedVariant(colorId, selectedSize); }} className={`flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left transition ${active ? "border-amber-300 bg-amber-300/10" : "border-white/15 bg-white/[0.04] hover:border-white/40"}`}>
-                      <span className="h-8 w-8 shrink-0 rounded-full border-2 border-white/30 shadow-inner" style={{backgroundColor:getColorValue(color)}} />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{colorName}</span>
-                      {active && <span className="text-sm font-bold text-amber-300">✓</span>}
-                    </button>;
-                  })}
-                </div>
-              </section>
-            )}
-
-            {hasSizes && (
-              <section className="mb-7">
-                <div className="mb-3 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">Size</h3>{isFootwear && <button type="button" onClick={() => setSizeGuideOpen(true)} className="text-xs font-medium text-amber-300 underline underline-offset-4">Sizing guide</button>}</div>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                  {[...new Set(variants.map((v) => v.size || v.name || v.value || v.label).filter(Boolean))].map((sizeLabel) => {
-                    const active = String(selectedSize) === String(sizeLabel);
-                    return <button key={sizeLabel} type="button" aria-pressed={active} onClick={() => { setSelectedSize(sizeLabel); addOrUpdateSelectedVariant(selectedColor, sizeLabel); }} className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-semibold transition ${active ? "border-amber-300 bg-amber-300 text-neutral-950" : "border-white/15 bg-white/[0.04] text-white hover:border-white/40"}`}>{sizeLabel}</button>;
-                  })}
-                </div>
-              </section>
-            )}
-
-            {(Array.isArray(product.optionGroups) ? product.optionGroups : []).map((group, index) => (
-              <section key={group.name + "-" + index} className="mb-7">
-                <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-semibold">{group.name}</h3><span className="text-[11px] text-neutral-400">{group.required === false ? "Optional" : "Required"}</span></div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {(group.options || []).map((option) => { const active = selectedOptions[group.name] === option; return <button key={option} type="button" aria-pressed={active} onClick={() => setSelectedOptions((current) => ({...current,[group.name]:option}))} className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-medium transition ${active ? "border-amber-300 bg-amber-300 text-neutral-950" : "border-white/15 bg-white/[0.04] text-white hover:border-white/40"}`}>{option}</button>; })}
-                </div>
-              </section>
-            ))}
-
-            <button type="button" onClick={() => setOptionPickerOpen(false)} className="sticky bottom-0 mt-2 w-full rounded-full bg-amber-300 px-5 py-4 text-sm font-bold text-neutral-950 shadow-lg hover:bg-amber-200">Confirm selection</button>
-          </section>
-        </div>
-      )}
 
       {/* SIZING GUIDE MODAL */}
       {sizeGuideOpen && (
