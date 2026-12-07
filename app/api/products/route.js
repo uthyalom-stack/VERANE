@@ -201,7 +201,7 @@ export async function GET(request) {
       };
     });
 
-    return NextResponse.json(publicProducts);
+    return NextResponse.json(publicProducts, { headers: { "Cache-Control": "public, s-maxage=45, stale-while-revalidate=180" } });
   } catch (error) {
     console.error("GET /api/products error:", error);
 
