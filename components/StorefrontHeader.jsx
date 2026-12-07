@@ -408,9 +408,9 @@ function StorefrontHeaderInner() {
               className="flex flex-col items-center justify-center text-center group py-1"
               onClick={closeMenu}
             >
-              {settings.logo ? (
+              {settings.logo !== "" ? (
                 <img
-                  src={settings.logo}
+                  src={settings.logo ?? "/verane-master-logo.svg"}
                   alt={settings.siteName || "VÉRANE"}
                   className="verane-header-logo h-7 sm:h-9 w-auto max-w-[160px] object-contain transition-opacity group-hover:opacity-85"
                 />
