@@ -3309,3 +3309,108 @@ body.storefront-shell[data-store-theme="light"] .storefront-product :is(.border-
   border: 1px solid rgba(255,255,255,.45);
   border-radius: 7px;
 }
+
+
+/* Product-card quick variation sheet shares the product detail theme tokens. */
+body.storefront-shell .verane-variation-backdrop { background: rgba(0,0,0,.68); }
+body.storefront-shell .verane-variation-modal {
+  --variation-surface: #171411;
+  --variation-raised: #211c17;
+  --variation-text: #f3ede4;
+  --variation-muted: #c1b4a4;
+  --variation-border: rgba(236,218,195,.2);
+  --variation-accent: #c39a70;
+  --variation-accent-text: #17110c;
+  background: var(--variation-surface) !important;
+  border-color: var(--variation-border) !important;
+  color: var(--variation-text) !important;
+}
+body.storefront-shell[data-store-theme="light"] .verane-variation-modal {
+  --variation-surface: #fffdf9;
+  --variation-raised: #eee5da;
+  --variation-text: #30251d;
+  --variation-muted: #665648;
+  --variation-border: rgba(67,49,34,.22);
+  --variation-accent: #805333;
+  --variation-accent-text: #fffaf4;
+}
+body.storefront-shell .verane-variation-modal :is(h3,p,span) { color: inherit; }
+body.storefront-shell .verane-variation-heading {
+  color: var(--variation-text) !important;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+body.storefront-shell .verane-variation-colours {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+}
+body.storefront-shell .verane-variation-colour {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--variation-border);
+  border-radius: 12px;
+  background: var(--variation-raised) !important;
+  color: var(--variation-text) !important;
+  text-align: left;
+}
+body.storefront-shell .verane-variation-colour.is-selected {
+  border: 2px solid var(--variation-accent) !important;
+  padding: 8px 9px;
+}
+body.storefront-shell .verane-variation-swatch {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 1px solid var(--variation-border);
+  border-radius: 50%;
+}
+body.storefront-shell .verane-variation-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--variation-text) !important;
+  font-size: 11px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+body.storefront-shell .verane-variation-state {
+  color: var(--variation-muted) !important;
+  font-size: 8px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+body.storefront-shell .verane-variation-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.storefront-shell .verane-variation-option {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--variation-border);
+  border-radius: 11px;
+  background: var(--variation-raised) !important;
+  color: var(--variation-text) !important;
+  font-size: 12px;
+  font-weight: 750;
+}
+body.storefront-shell .verane-variation-option.is-selected {
+  border-color: var(--variation-accent) !important;
+  background: var(--variation-accent) !important;
+  color: var(--variation-accent-text) !important;
+}
+body.storefront-shell .verane-variation-submit {
+  background: var(--variation-accent) !important;
+  color: var(--variation-accent-text) !important;
+}
+body.storefront-shell .verane-variation-modal button:focus-visible {
+  outline: 3px solid var(--variation-accent);
+  outline-offset: 3px;
+}
