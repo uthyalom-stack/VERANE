@@ -81,6 +81,17 @@ try {
   assert.equal(apiBody.error, "Unauthorized");
   console.log("✓ Edge middleware rejects unauthenticated admin API requests");
 
+  const missingMedia = await fetch(
+    `${baseUrl}/api/media/uploads/__verane-smoke-test-missing__.webp`,
+    { signal: AbortSignal.timeout(10_000) }
+  );
+  assert.equal(
+    missingMedia.status,
+    404,
+    "R2 media route should read the configured bucket and return 404 for a missing object"
+  );
+  console.log("✓ Worker R2 media binding is available to the image route");
+
   console.log("Cloudflare Workers runtime smoke tests passed.");
 } catch (error) {
   console.error("Cloudflare Workers runtime smoke tests failed:", error);
