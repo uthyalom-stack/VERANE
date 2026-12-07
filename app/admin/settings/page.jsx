@@ -1449,7 +1449,7 @@ function PreviewContact({
   );
 }
 
-function LogoUploader({ label, value, onChange }) {
+function LogoUploader({ label, description, value, onChange }) {
   const [uploading, setUploading] = useState(false);
 
   async function handleFileChange(e) {
@@ -1483,6 +1483,7 @@ function LogoUploader({ label, value, onChange }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-black/40 p-5">
       <label className="block text-sm font-bold text-white mb-2">{label}</label>
+      {description && <p className="mb-3 text-xs leading-relaxed text-neutral-400">{description}</p>}
       <div className="flex flex-col sm:flex-row items-center gap-4">
         {value ? (
           <div className="h-16 w-32 shrink-0 rounded-xl border border-white/10 bg-neutral-900 p-2 flex items-center justify-center overflow-hidden">
