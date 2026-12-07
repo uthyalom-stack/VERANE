@@ -1193,14 +1193,13 @@ const clothing =
 
                 <label className="group flex cursor-pointer flex-col items-center gap-2 opacity-70 hover:opacity-100">
 
-                  <span className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-dashed border-white/20">
+                  <span className="relative h-12 w-12 overflow-hidden rounded-xl border border-white/25 bg-neutral-900">
 
                     <input
                       type="color"
-                      onChange={
-                        addCustomColor
-                      }
-                      className="absolute inset-[-8px] h-14 w-14 cursor-pointer"
+                      aria-label="Choose a custom product colour"
+                      onChange={addCustomColor}
+                      className="h-full w-full cursor-pointer rounded-xl border-0 bg-transparent p-1"
                     />
 
                   </span>
