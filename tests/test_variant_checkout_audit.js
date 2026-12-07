@@ -23,6 +23,7 @@ function createComponentEnvironment(product) {
   let selectedVariants = [];
   let selectedColor = null;
   let selectedSize = null;
+  let selectedOptions = {};
   let customSizing = "";
   let qty = 1;
   let mockLocalStorage = { cart: '{"items":[],"total":0,"event":"Verane"}' };
@@ -105,7 +106,7 @@ function createComponentEnvironment(product) {
   const addToCart = new Function(
     "product", "isOutOfStock", "isPreOrder", "customSizingEnabled", "customSizing", "alert",
     "selectedVariants", "needsSizeSelection", "selectedSize", "isFootwear", "productColors",
-    "selectedColor", "variants", "hasSizes", "qty", "inventory", "fulfillmentTime",
+    "selectedColor", "selectedOptions", "variants", "hasSizes", "qty", "inventory", "fulfillmentTime",
     "localStorage", "router", "getColorValue",
     addToCartBody
   );
@@ -131,7 +132,7 @@ function createComponentEnvironment(product) {
     addToCart: () => addToCart(
       product, isOutOfStock, isPreOrder, customSizingEnabled, customSizing, alert,
       selectedVariants, needsSizeSelection, selectedSize, isFootwear, productColors,
-      selectedColor, variants, hasSizes, qty, inventory, fulfillmentTime,
+      selectedColor, selectedOptions, variants, hasSizes, qty, inventory, fulfillmentTime,
       localStorage, router, getColorValue
     ),
   };
