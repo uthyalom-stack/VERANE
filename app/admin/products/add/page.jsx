@@ -106,8 +106,10 @@ function compressImage(file, maxWidth = 1400) {
 async function uploadDataUrlToR2(dataUrl, filename = "product-image.webp") {
   if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return dataUrl;
   const blob = await (await fetch(dataUrl)).blob();
+  const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" })[blob.type] || "webp";
+  const baseName = String(filename).replace(/\\.[^.]+$/, "");
   const formData = new FormData();
-  formData.append("file", blob, filename);
+  formData.append("file", blob, `${baseName}.${extension}`);
   const response = await fetch("/api/admin/upload", {
     method: "POST",
     credentials: "include",
