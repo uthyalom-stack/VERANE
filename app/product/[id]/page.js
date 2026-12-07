@@ -574,94 +574,62 @@ export default function ProductDetail() {
                 </p>
               )}
 
-              {product.brand === "UTHY_LUXURY" && (
-                <div className="mt-7 rounded-2xl border border-[#b68b65]/25 bg-[#eee6da]/65 p-5 sm:p-6">
-                  <p className="text-[9px] font-bold uppercase tracking-couture text-[#8f6242] mb-2">
-                    The UTHY LUXURY point of view
-                  </p>
-                  <p className="font-editorial text-xl sm:text-2xl leading-snug text-[#40372f]">
-                    Considered clothing, shaped around form, finish and personal expression.
-                  </p>
-                </div>
-              )}
-
-              {product.brand === "ALOMZIEE_FOOTIES" && (
-                <div className="mt-7 rounded-2xl border border-[#b68b65]/25 bg-[#eee6da]/65 p-5 sm:p-6">
-                  <p className="text-[9px] font-bold uppercase tracking-couture text-[#8f6242] mb-2">
-                    The ALOMZIEE FOOTIES point of view
-                  </p>
-                  <p className="font-editorial text-xl sm:text-2xl leading-snug text-[#40372f]">
-                    Handcrafted footwear and accessories that bring character to the finished look.
-                  </p>
-                </div>
-              )}
-
               {/* COLOR SELECTOR */}
               {productColors.length > 0 && (
-                <div className="mt-8">
-                  <p className="text-[10px] font-bold uppercase tracking-luxury text-neutral-400 mb-3">
-                    Available Colors
-                  </p>
-                  <div className="flex flex-wrap gap-2.5">
+                <section className="verane-product-choice mt-8" aria-labelledby="product-colors-heading">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p id="product-colors-heading" className="verane-choice-heading">Available colours</p>
+                    {selectedColor && (
+                      <span className="verane-choice-current">
+                        {productColors.find((color) => String(color.id ?? color.name ?? color.value) === String(selectedColor))?.name || "Selected"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="verane-color-grid">
                     {productColors.map((color) => {
                       const colorId = color.id ?? color.name ?? color.value;
                       const colorName = color.name || color.label || color.value || "Color";
-                      const isSelectedInCollection = selectedVariants.some(
-                        (v) => String(v.colorId) === String(colorId)
-                      );
-                      const active =
-                        String(selectedColor) === String(colorId) ||
-                        (!hasSizes && isSelectedInCollection);
-
+                      const active = String(selectedColor) === String(colorId) ||
+                        (!hasSizes && selectedVariants.some((v) => String(v.colorId) === String(colorId)));
                       return (
                         <button
                           type="button"
                           key={String(colorId)}
                           onClick={() => {
                             setSelectedColor(colorId);
-                            if (!hasSizes) {
-                              addOrUpdateSelectedVariant(colorId, null);
-                            } else if (selectedSize) {
-                              addOrUpdateSelectedVariant(colorId, selectedSize);
-                            }
+                            if (!hasSizes) addOrUpdateSelectedVariant(colorId, null);
+                            else if (selectedSize) addOrUpdateSelectedVariant(colorId, selectedSize);
                           }}
-                          className={`flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-xs font-semibold transition ${
-                            active
-                              ? "border-amber-400 bg-amber-400/10 text-white"
-                              : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20"
-                          }`}
+                          aria-pressed={active}
+                          className={`verane-color-choice ${active ? "is-selected" : ""}`}
                         >
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
-                            style={{ backgroundColor: getColorValue(color) }}
-                          />
-                          <span>{colorName}</span>
+                          <span className="verane-color-choice__swatch" style={{ backgroundColor: getColorValue(color) }} aria-hidden="true" />
+                          <span className="verane-color-choice__name">{colorName}</span>
+                          <span className="verane-color-choice__state">{active ? "Selected" : "Choose"}</span>
                         </button>
                       );
                     })}
                   </div>
-                </div>
+                </section>
               )}
 
               {/* SIZE SELECTOR */}
               {hasSizes && (
                 <div className="mt-8">
                   <div className="flex items-center justify-between gap-4 mb-3">
-                    <p className="text-[10px] font-bold uppercase tracking-luxury text-neutral-400">
-                      Select Size
-                    </p>
+                    <p className="verane-choice-heading">Select size</p>
                     {isFootwear && (
                       <button
                         type="button"
                         onClick={() => setSizeGuideOpen(true)}
-                        className="text-[10px] font-bold uppercase tracking-luxury text-amber-400 hover:text-amber-300 transition"
+                        className="verane-choice-link"
                       >
                         Sizing Guide →
                       </button>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="verane-size-grid">
                     {Array.from(
                       new Set(
                         variants
@@ -679,11 +647,7 @@ export default function ProductDetail() {
                             setSelectedSize(sizeLabel);
                             addOrUpdateSelectedVariant(selectedColor, sizeLabel);
                           }}
-                          className={`min-w-12 h-11 px-4 rounded-xl border text-xs font-bold transition ${
-                            active
-                              ? "border-amber-400 bg-amber-400 text-black shadow-md"
-                              : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20"
-                          }`}
+                          className={`verane-size-choice ${active ? "is-selected" : ""}`} aria-pressed={active}
                         >
                           {sizeLabel}
                         </button>
@@ -695,17 +659,17 @@ export default function ProductDetail() {
 
               {/* CUSTOM PRODUCT OPTIONS */}
               {(Array.isArray(product.optionGroups) ? product.optionGroups : []).map((group, index) => (
-                <div key={group.name + "-" + index} className="mt-8">
+                <section key={group.name + "-" + index} className="verane-product-choice mt-8">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-bold uppercase tracking-luxury text-neutral-400">{group.name}</p>
-                    <span className="text-[9px] uppercase tracking-wider text-neutral-500">{group.required === false ? "Optional" : "Required"}</span>
+                    <p className="verane-choice-heading">{group.name}</p>
+                    <span className="verane-choice-current">{group.required === false ? "Optional" : "Required"}</span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="verane-size-grid">
                     {(group.options || []).map((option) => (
-                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} aria-pressed={selectedOptions[group.name] === option} className={"rounded-xl border px-4 py-3 text-xs font-semibold transition " + (selectedOptions[group.name] === option ? "border-amber-400 bg-amber-400/10 text-white" : "border-white/10 bg-neutral-900/60 text-neutral-300 hover:border-white/20")}>{option}</button>
+                      <button key={option} type="button" onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} aria-pressed={selectedOptions[group.name] === option} className={"verane-size-choice " + (selectedOptions[group.name] === option ? "is-selected" : "")}>{option}</button>
                     ))}
                   </div>
-                </div>
+                </section>
               ))}
               {/* SELECTED VARIANTS LIST */}
               {selectedVariants.length > 0 && (
