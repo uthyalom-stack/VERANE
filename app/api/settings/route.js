@@ -4,8 +4,8 @@ import prisma from "@/lib/prisma";
 const DEFAULT_SETTINGS = {
   siteName: "VÉRANE",
   tagline: "Two Brands. One Expression.",
-  logo: "",
-  favicon: "",
+  logo: "/verane-master-logo.svg",
+  favicon: "/verane-favicon.svg",
   primaryColor: "#b59a70",
   email: "",
   phone: "",
@@ -16,7 +16,7 @@ const DEFAULT_SETTINGS = {
   announcementEnabled: "false",
   announcementText: "",
   uthyLogo: "",
-  alomzieeLogo: "",
+  alomzieeLogo: "/brand-logos/alomziee-footies.svg",
   uthyName: "UTHY LUXURY",
   alomzieeName: "ALOMZIEE FOOTIES",
 };

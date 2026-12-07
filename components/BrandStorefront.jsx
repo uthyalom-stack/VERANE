@@ -8,9 +8,11 @@ export default function BrandStorefront({ brand }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [siteSettings, setSiteSettings] = useState({});
 
   useEffect(() => {
     let cancelled = false;
+    fetch("/api/settings", { cache: "no-store" }).then((response) => response.json()).then((result) => { if (!cancelled) setSiteSettings(result || {}); }).catch(() => {});
 
     async function load() {
       try {
@@ -70,6 +72,9 @@ export default function BrandStorefront({ brand }) {
   }
 
   const brandInfo = data.brandInfo || {};
+  const logoKey = brand === "UTHY_LUXURY" ? "uthyLogo" : "alomzieeLogo";
+  const defaultLogo = brand === "UTHY_LUXURY" ? "" : "/brand-logos/alomziee-footies.svg";
+  const brandLogo = siteSettings[logoKey] === undefined ? defaultLogo : siteSettings[logoKey];
   const sections = Array.isArray(data.sections) ? data.sections : [];
   const cardVariant = brand === "UTHY_LUXURY" ? "uthy" : brand === "ALOMZIEE_FOOTIES" ? "alomziee" : "standard";
 
@@ -86,6 +91,18 @@ export default function BrandStorefront({ brand }) {
                 src={brandInfo.image}
                 alt={brandInfo.name || "Brand Image"}
                 className="h-full w-full object-cover"
+              />
+            </div>
+          )}
+
+          {brandLogo && (
+            <div className="mb-8 flex items-center">
+              <img
+                src={brandLogo}
+                alt={brand === "UTHY_LUXURY" ? "UTHY LUXURY BRAND" : "ALOMZIEE FOOTIES"}
+                width="360"
+                height="260"
+                className="brand-identity-logo h-auto w-[min(72vw,300px)] max-h-[220px] object-contain object-left"
               />
             </div>
           )}

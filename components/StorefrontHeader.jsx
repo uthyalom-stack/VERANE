@@ -377,7 +377,7 @@ function StorefrontHeaderInner() {
                   isUthyActive() ? "text-white" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {settings.uthyName || "UTHY Luxury"}
+                <span className="inline-flex items-center gap-2">{settings.uthyLogo && <img src={settings.uthyLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />}{settings.uthyName || "UTHY Luxury"}</span>
               </Link>
 
               <Link
@@ -386,7 +386,7 @@ function StorefrontHeaderInner() {
                   isAlomzieeActive() ? "text-white" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                {settings.alomzieeName || "Alomziee Footies"}
+                <span className="inline-flex items-center gap-2">{settings.alomzieeLogo && <img src={settings.alomzieeLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />}{settings.alomzieeName || "Alomziee Footies"}</span>
               </Link>
 
               <Link
@@ -408,11 +408,11 @@ function StorefrontHeaderInner() {
               className="flex flex-col items-center justify-center text-center group py-1"
               onClick={closeMenu}
             >
-              {settings.logo ? (
+              {settings.logo !== "" ? (
                 <img
-                  src={settings.logo}
+                  src={settings.logo ?? "/verane-master-logo.svg"}
                   alt={settings.siteName || "VÉRANE"}
-                  className="h-7 sm:h-9 w-auto max-w-[160px] object-contain transition-opacity group-hover:opacity-85"
+                  className="verane-header-logo h-7 sm:h-9 w-auto max-w-[160px] object-contain transition-opacity group-hover:opacity-85"
                 />
               ) : (
                 <span
@@ -425,7 +425,7 @@ function StorefrontHeaderInner() {
                 </span>
               )}
 
-              <span className="hidden sm:block text-[7px] text-neutral-500 tracking-[0.35em] uppercase mt-0.5">
+              <span className="brand-house-tagline hidden sm:block text-[7px] tracking-[0.35em] uppercase mt-0.5">
                 {settings.tagline || "Two Brands. One Expression."}
               </span>
             </Link>
@@ -669,9 +669,9 @@ function StorefrontHeaderInner() {
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition flex items-center justify-between"
                     >
-                      <span>{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
+                      <span className="inline-flex items-center gap-2">{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
                       {settings.alomzieeLogo && (
-                        <img src={settings.alomzieeLogo} alt="" className="h-4 w-auto object-contain" />
+                        <img src={settings.alomzieeLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
 
@@ -680,9 +680,9 @@ function StorefrontHeaderInner() {
                       onClick={closeMenu}
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition flex items-center justify-between"
                     >
-                      <span>{settings.uthyName || "UTHY LUXURY"}</span>
+                      <span className="inline-flex items-center gap-2">{settings.uthyName || "UTHY LUXURY"}</span>
                       {settings.uthyLogo && (
-                        <img src={settings.uthyLogo} alt="" className="h-4 w-auto object-contain" />
+                        <img src={settings.uthyLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
                   </nav>
@@ -894,9 +894,7 @@ function StorefrontHeaderInner() {
               <img
                 src={settings.alomzieeLogo}
                 alt="ALOMZIEE"
-                className={`h-4 w-auto max-w-[32px] object-contain mb-0.5 ${
-                  isAlomzieeActive() ? "brightness-125" : "opacity-75"
-                }`}
+                className="brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5"
               />
             ) : (
               <span className="text-[10px] font-black tracking-tighter mb-0.5 leading-none">AZ</span>
@@ -916,9 +914,7 @@ function StorefrontHeaderInner() {
               <img
                 src={settings.uthyLogo}
                 alt="UTHY"
-                className={`h-4 w-auto max-w-[32px] object-contain mb-0.5 ${
-                  isUthyActive() ? "brightness-125" : "opacity-75"
-                }`}
+                className="brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5"
               />
             ) : (
               <span className="text-[10px] font-black tracking-tighter mb-0.5 leading-none">UX</span>

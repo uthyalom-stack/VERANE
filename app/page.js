@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import SiteFooter from "@/components/SiteFooter";
 import StorefrontProductCard from "@/components/storefront/ProductCard";
 import { getSeasonalPreset } from "@/lib/seasonal-themes";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -315,10 +316,11 @@ function ProductRail({
 }
 
 export default async function HomePage() {
-  const [sections, products, seasonalTheme] = await Promise.all([
+  const [sections, products, seasonalTheme, siteSettings] = await Promise.all([
     getHomepageSections(),
     getProducts(),
     getActiveSeasonalTheme("UTHY_LUXURY"),
+    getSiteSettings(),
   ]);
 
   const getSection = (key) => {
@@ -401,15 +403,15 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <img
-                src="/verane-master-logo.svg"
+              {siteSettings.logo !== "" && <img
+                src={siteSettings.logo ?? "/verane-master-logo.svg"}
                 alt="VÉRANE"
                 width="620"
                 height="150"
                 loading="eager"
                 decoding="async"
-                className="mb-7 block h-auto w-[min(72vw,310px)] max-h-[76px] object-contain object-left"
-              />
+                className="verane-homepage-logo mb-7 block h-auto w-[min(72vw,310px)] max-h-[76px] object-contain object-left"
+              />}
 
               <h1 className="homepage-copy-title text-5xl sm:text-7xl md:text-8xl lg:text-[8.5rem] font-editorial font-light leading-[0.85] tracking-tight text-white" data-homepage-layer="title" style={homepageElementStyle(hero, "title")}>
                 {hero?.title || "TWO BRANDS. ONE EXPRESSION."}
@@ -509,6 +511,7 @@ export default async function HomePage() {
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy relative max-w-xl" data-position={uthy?.contentPosition || "left"} style={homepageCopyStyle(uthy)}>
+                {siteSettings.uthyLogo && <img src={siteSettings.uthyLogo} alt="UTHY LUXURY BRAND" width="360" height="260" className="brand-identity-logo mb-7 h-auto w-[min(62vw,260px)] max-h-[180px] object-contain object-left" />}
 
                 {uthy.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(uthy, "subtitle")}>
@@ -589,6 +592,7 @@ export default async function HomePage() {
 
             <div className="static z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 w-full py-20">
               <div className="verane-homepage-copy max-w-xl" data-position={alomziee?.contentPosition || "left"} style={homepageCopyStyle(alomziee)}>
+                {siteSettings.alomzieeLogo && <img src={siteSettings.alomzieeLogo} alt="ALOMZIEE FOOTIES" width="360" height="260" className="brand-identity-logo mb-7 h-auto w-[min(62vw,260px)] max-h-[180px] object-contain object-left" />}
 
                 {alomziee.subtitle && (
                   <p className="text-[10px] font-bold tracking-couture uppercase mb-4 text-amber-400" data-homepage-layer="subtitle" style={homepageElementStyle(alomziee, "subtitle")}>

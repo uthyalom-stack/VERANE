@@ -3126,3 +3126,24 @@ body.storefront-shell[data-store-theme="dark"] .storefront-product :is(button,a)
   background: #211d18 !important;
   border-color: rgba(236,218,195,.2) !important;
 }
+
+
+/* Editable brand identity presentation: preserve uploaded brand artwork. */
+.brand-identity-logo {
+  display: block;
+  flex: 0 0 auto;
+  filter: none;
+}
+body.storefront-shell[data-store-theme="light"] .verane-header-logo,
+body.storefront-shell[data-store-theme="light"] .verane-homepage-logo,
+body.storefront-shell[data-store-theme="light"] .verane-footer-logo {
+  filter: brightness(.38) contrast(1.2) saturate(.78);
+}
+body.storefront-shell[data-store-theme="dark"] .verane-header-logo,
+body.storefront-shell[data-store-theme="dark"] .verane-homepage-logo,
+body.storefront-shell[data-store-theme="dark"] .verane-footer-logo {
+  filter: brightness(1.08) contrast(1.06);
+}
+.brand-house-tagline { color: #d6c8b7; }
+body.storefront-shell[data-store-theme="light"] .brand-house-tagline { color: #594535 !important; }
+body.storefront-shell[data-store-theme="dark"] .brand-house-tagline { color: #d6c8b7 !important; }
