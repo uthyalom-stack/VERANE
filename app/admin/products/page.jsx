@@ -2,22 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { parseProductImages } from "@/lib/product-images";
 
 function parseImages(images) {
-  if (Array.isArray(images)) {
-    return images;
-  }
-
-  if (typeof images === "string") {
-    try {
-      const parsed = JSON.parse(images);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  return [];
+  return parseProductImages(images);
 }
 
 /**
