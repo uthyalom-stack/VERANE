@@ -279,49 +279,59 @@ const clothing =
 }, [selectedCategory]);
 
   async function handleImageFiles(fileList) {
-    const files = Array.from(
-      fileList || []
-    ).filter((file) =>
+    const files = Array.from(fileList || []).filter((file) =>
       file.type.startsWith("image/")
     );
-
-    if (!files.length) return;
+    if (!files.length || uploading) return;
 
     try {
       setUploading(true);
       setError("");
 
-      const processed = [];
-
-      for (const file of files) {
-        // Keep an in-memory preview independent of public R2 delivery. The
-        // persisted product still stores only the durable R2 URL.
-        const previewSrc = await compressImage(file);
-        const safeName = String(file?.name || "product-image")
-          .replace(/[^a-zA-Z0-9._-]/g, "-")
-          .replace(/\.[^.]+$/, "") + ".webp";
-        const src = await uploadDataUrlToR2(previewSrc, safeName);
-
-        processed.push({
-          id: makeId(),
-          name: file.name,
-          src,
-          previewSrc,
-        });
-      }
+      // Decode/compress in parallel, then show previews immediately instead
+      // of waiting for the network upload to finish.
+      const prepared = await Promise.all(files.map(async (file) => ({
+        id: makeId(),
+        name: file.name,
+        previewSrc: await compressImage(file),
+      })));
 
       setForm((current) => ({
         ...current,
         images: [
           ...current.images,
-          ...processed,
+          ...prepared.map((item) => ({ ...item, src: "" })),
         ],
       }));
+
+      const uploaded = await Promise.all(prepared.map(async (item) => {
+        const safeName = String(item.name || "product-image")
+          .replace(/[^a-zA-Z0-9._-]/g, "-")
+          .replace(/\.[^.]+$/, "") + ".webp";
+        try {
+          const src = await uploadDataUrlToR2(item.previewSrc, safeName);
+          return { id: item.id, src, error: null };
+        } catch (error) {
+          return { id: item.id, src: "", error };
+        }
+      }));
+
+      const failedIds = new Set(uploaded.filter((item) => !item.src).map((item) => item.id));
+      setForm((current) => ({
+        ...current,
+        images: current.images
+          .filter((image) => !failedIds.has(image.id))
+          .map((image) => {
+            const result = uploaded.find((item) => item.id === image.id);
+            return result?.src ? { ...image, src: result.src } : image;
+          }),
+      }));
+
+      if (failedIds.size > 0) {
+        setError("Some images could not be uploaded. Please retry those images.");
+      }
     } catch (err) {
-      setError(
-        err?.message ||
-          "One or more images could not be processed."
-      );
+      setError(err?.message || "One or more images could not be processed.");
     } finally {
       setUploading(false);
     }
@@ -751,6 +761,16 @@ const clothing =
   }
 
   async function save() {
+    if (uploading) {
+      setError("Please wait for image uploads to finish before saving.");
+      return;
+    }
+
+    if (form.images.some((image) => !image.src)) {
+      setError("One or more product images are still uploading. Please retry before saving.");
+      return;
+    }
+
     const validationError =
       validate();
 
