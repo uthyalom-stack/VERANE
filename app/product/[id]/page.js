@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
+import { parseProductImages } from "@/lib/product-images";
 
 export default function ProductDetail() {
   const { id } = useParams();
