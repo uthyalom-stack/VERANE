@@ -670,7 +670,7 @@ function StorefrontHeaderInner() {
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition flex items-center justify-between"
                     >
                       <span>{settings.alomzieeName || "ALOMZIEE FOOTIES"}</span>
-                      {true && (
+                      {settings.alomzieeLogo && (
                         <img src={settings.alomzieeLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
@@ -681,7 +681,7 @@ function StorefrontHeaderInner() {
                       className="px-3 py-2.5 text-xs uppercase tracking-[0.18em] text-neutral-300 hover:text-white hover:bg-white/[0.04] rounded-lg transition flex items-center justify-between"
                     >
                       <span>{settings.uthyName || "UTHY LUXURY"}</span>
-                      {true && (
+                      {settings.uthyLogo && (
                         <img src={settings.uthyLogo} alt="" className="brand-identity-logo h-6 w-6 object-contain" />
                       )}
                     </Link>
