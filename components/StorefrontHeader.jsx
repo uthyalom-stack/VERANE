@@ -894,9 +894,7 @@ function StorefrontHeaderInner() {
               <img
                 src={settings.alomzieeLogo}
                 alt="ALOMZIEE"
-                className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
-                  isAlomzieeActive() ? "brightness-125" : "opacity-75"
-                }`}
+                className="brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5"
               />
             ) : (
               <span className="text-[10px] font-black tracking-tighter mb-0.5 leading-none">AZ</span>
@@ -916,9 +914,7 @@ function StorefrontHeaderInner() {
               <img
                 src={settings.uthyLogo}
                 alt="UTHY"
-                className={`brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5 ${
-                  isUthyActive() ? "brightness-125" : "opacity-75"
-                }`}
+                className="brand-identity-logo h-5 w-auto max-w-[40px] object-contain mb-0.5"
               />
             ) : (
               <span className="text-[10px] font-black tracking-tighter mb-0.5 leading-none">UX</span>
