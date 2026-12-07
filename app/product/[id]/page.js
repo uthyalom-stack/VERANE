@@ -151,6 +151,11 @@ export default function ProductDetail() {
   const addOrUpdateSelectedVariant = (colorId, sizeLabel) => {
     if (!product) return;
 
+    // A sized product with colour options must have both selections before
+    // creating a cart configuration. Selecting size first only updates the
+    // visible selection; the colour click will resolve the exact variant.
+    if (hasSizes && productColors.length > 0 && !colorId) return;
+
     const chosenColorObj =
       colorId && productColors.length > 0
         ? productColors.find((c) => String(c.id) === String(colorId))
@@ -174,6 +179,11 @@ export default function ProductDetail() {
           : !variant.colorId;
         return sizeMatches && colorMatches;
       }) || null;
+
+    if (variants.length > 0 && !exactVar) {
+      alert("That colour and size combination is unavailable.");
+      return;
+    }
 
     const maxStock = exactVar ? (exactVar.stock ?? exactVar.inventory ?? 0) : inventory;
 
@@ -327,6 +337,16 @@ export default function ProductDetail() {
             : !variant.colorId;
           return sizeMatches && colorMatches;
         }) || null;
+
+      if (variants.length > 0 && !exactVar) {
+        alert("That colour and size combination is unavailable.");
+        return;
+      }
+
+      if (exactVar && Number(exactVar.stock ?? exactVar.inventory ?? 0) <= 0) {
+        alert("This item is currently out of stock.");
+        return;
+      }
 
       const varKey = exactVar?.id ? String(exactVar.id) : "";
       const key = [
