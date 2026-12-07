@@ -294,12 +294,19 @@ const clothing =
       const processed = [];
 
       for (const file of files) {
-        const src = await uploadCompressedImage(file);
+        // Keep an in-memory preview independent of public R2 delivery. The
+        // persisted product still stores only the durable R2 URL.
+        const previewSrc = await compressImage(file);
+        const safeName = String(file?.name || "product-image")
+          .replace(/[^a-zA-Z0-9._-]/g, "-")
+          .replace(/\.[^.]+$/, "") + ".webp";
+        const src = await uploadDataUrlToR2(previewSrc, safeName);
 
         processed.push({
           id: makeId(),
           name: file.name,
           src,
+          previewSrc,
         });
       }
 
@@ -1903,7 +1910,7 @@ const clothing =
                       <div className="aspect-square">
                         <img
                           src={
-                            image.src
+                            image.previewSrc || image.src
                           }
                           alt={
                             image.name
