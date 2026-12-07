@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { productRequiresOptions, getProductStockStatus } from "@/lib/product-options";
@@ -464,7 +465,7 @@ export default function ProductCard({
         )}
       </div>
     </div>
-      {variationOpen && (
+      {variationOpen && createPortal((
         <div
           className="verane-variation-backdrop fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-4"
           role="dialog"
@@ -631,7 +632,7 @@ export default function ProductCard({
             </div>
           </section>
         </div>
-      )}
+      ), document.body)}
     </>
   );
 }
