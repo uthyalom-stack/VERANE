@@ -470,10 +470,10 @@ export default function ProductCard({
             {getProductOptionGroups(product).map((group, index) => (
               <div key={`${group.name}-${index}`} className="mb-5">
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold text-white/75">{group.name}</p>
-                  <span className="text-[9px] uppercase tracking-wider text-white/35">{group.required === false ? "Optional" : "Required"}</span>
+                  <p className="verane-variation-heading">{group.name}</p>
+                  <span className="verane-variation-state">{group.required === false ? "Optional" : "Required"}</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="verane-variation-sizes">
                   {(group.options || []).map((option) => (
                     <button type="button" key={option} onClick={() => setSelectedOptions((current) => ({ ...current, [group.name]: option }))} aria-pressed={selectedOptions[group.name] === option} className={`verane-variation-option ${selectedOptions[group.name] === option ? "is-selected" : ""}`}>{option}</button>
                   ))}
