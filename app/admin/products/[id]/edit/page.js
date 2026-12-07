@@ -380,6 +380,34 @@ export default function EditProductPage() {
     });
   }
 
+
+  async function uploadDataUrlToR2(dataUrl, filename = "product-image.webp") {
+    if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return dataUrl;
+    const blob = await (await fetch(dataUrl)).blob();
+    const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" })[blob.type] || "webp";
+    const filenameText = String(filename);
+    const extensionIndex = filenameText.lastIndexOf(".");
+    const baseName = extensionIndex > 0 ? filenameText.slice(0, extensionIndex) : filenameText;
+    const formData = new FormData();
+    formData.append("file", blob, `${baseName}.${extension}`);
+    const response = await fetch("/api/admin/upload", {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result?.url) {
+      throw new Error(result?.error || "Could not save image to storage.");
+    }
+    return result.url;
+  }
+
+  async function uploadCompressedImage(file, maxWidth = 1400) {
+    const dataUrl = await compressImage(file, maxWidth);
+    const safeName = String(file?.name || "product-image").replace(/[^a-zA-Z0-9._-]/g, "-");
+    return uploadDataUrlToR2(dataUrl, safeName.replace(/\.[^.]+$/, "") + ".webp");
+  }
+
   async function handleMannequinFile(file) {
     if (
       !file ||
@@ -392,7 +420,7 @@ export default function EditProductPage() {
       setMannequinUploading(true);
       setError("");
 
-      const src = await compressImage(
+      const src = await uploadCompressedImage(
         file,
         1800
       );
@@ -743,6 +771,9 @@ export default function EditProductPage() {
           })
         );
 
+      const storedImages = await Promise.all(form.images.map((image, index) => uploadDataUrlToR2(image, `product-${id}-${index}.webp`)));
+      const storedMannequinAsset = await uploadDataUrlToR2(form.mannequinAsset, `product-${id}-mannequin.webp`);
+
       const response = await fetch(
         `/api/products/${id}`,
         {
@@ -771,7 +802,7 @@ export default function EditProductPage() {
               cleanVariants,
 
             images:
-              form.images,
+              storedImages,
 
             style:
               form.style.trim(),
@@ -788,7 +819,7 @@ export default function EditProductPage() {
               form.outfitCompatible,
 
             mannequinAsset:
-              form.mannequinAsset,
+              storedMannequinAsset,
 
             preOrderEnabled:
               form.preOrderEnabled,

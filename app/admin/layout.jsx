@@ -67,6 +67,42 @@ export default function AdminLayout({ children }) {
   }, [router, pathname]);
 
   const isSuperAdmin = admin?.role === "SUPERADMIN";
+
+  useEffect(() => {
+    if (!isSuperAdmin) return undefined;
+
+    let cancelled = false;
+    let timer = null;
+
+    async function migrateLegacyImages() {
+      try {
+        const response = await fetch("/api/admin/media/migrate-legacy-product-images", {
+          method: "POST",
+          cache: "no-store",
+          credentials: "include",
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          console.warn("Legacy product image migration paused:", result?.error || response.status);
+          return;
+        }
+        if (!cancelled && Number(result.remaining || 0) > 0 && Number(result.failedCount || 0) === 0) {
+          timer = window.setTimeout(migrateLegacyImages, 900);
+        } else if (Number(result.failedCount || 0) > 0) {
+          console.warn("Some legacy product images could not be moved to R2:", result.failedCount);
+        }
+      } catch (error) {
+        console.warn("Legacy product image migration paused:", error);
+      }
+    }
+
+    migrateLegacyImages();
+
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [isSuperAdmin]);
   const isStoreAdmin = admin?.role === "UTHY" || admin?.role === "ALOMZIEE";
 
   useEffect(() => {
