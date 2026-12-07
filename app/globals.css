@@ -3414,3 +3414,46 @@ body.storefront-shell .verane-variation-modal button:focus-visible {
   outline: 3px solid var(--variation-accent);
   outline-offset: 3px;
 }
+
+
+/* Site-wide theme safety net: root page canvases and arbitrary hex utility
+   surfaces follow the storefront palette rather than leaking fixed colours. */
+body.storefront-shell[data-store-theme="dark"] main {
+  background-color: var(--vf-bg) !important;
+}
+body.storefront-shell[data-store-theme="light"] main {
+  background-color: var(--vf-bg) !important;
+}
+body.storefront-shell :is(main,footer,header,nav,aside,article,section,div)[class*="bg-[#"]:not([style*="background"]) {
+  background-color: var(--vf-surface-2) !important;
+  color: var(--vf-text) !important;
+  border-color: var(--vf-border) !important;
+}
+/* A solid action's label and icon must contrast with its actual fill. Do not
+   let generic text utility remapping turn dark text pale on gold buttons. */
+body.storefront-shell :is(a,button)[class*="bg-amber-"],
+body.storefront-shell :is(a,button)[class*="bg-yellow-"],
+body.storefront-shell :is(a,button)[class*="bg-orange-"],
+body.storefront-shell :is(a,button)[class*="bg-emerald-"] {
+  color: #21180f !important;
+}
+body.storefront-shell :is(a,button)[class*="bg-amber-"] :is(span,strong,small,svg),
+body.storefront-shell :is(a,button)[class*="bg-yellow-"] :is(span,strong,small,svg),
+body.storefront-shell :is(a,button)[class*="bg-orange-"] :is(span,strong,small,svg),
+body.storefront-shell :is(a,button)[class*="bg-emerald-"] :is(span,strong,small,svg) {
+  color: #21180f !important;
+  stroke: currentColor;
+}
+body.storefront-shell :is(a,button)[class*="bg-red-"],
+body.storefront-shell :is(a,button)[class*="bg-blue-"],
+body.storefront-shell :is(a,button)[class*="bg-indigo-"],
+body.storefront-shell :is(a,button)[class*="bg-purple-"] {
+  color: #fff !important;
+}
+body.storefront-shell :is(a,button)[class*="bg-red-"] :is(span,strong,small,svg),
+body.storefront-shell :is(a,button)[class*="bg-blue-"] :is(span,strong,small,svg),
+body.storefront-shell :is(a,button)[class*="bg-indigo-"] :is(span,strong,small,svg),
+body.storefront-shell :is(a,button)[class*="bg-purple-"] :is(span,strong,small,svg) {
+  color: #fff !important;
+  stroke: currentColor;
+}
