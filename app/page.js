@@ -221,9 +221,38 @@ async function getProducts() {
       orderBy: {
         createdAt: "desc",
       },
-      include: {
-        variants: { include: { color: true }, orderBy: { createdAt: "asc" } },
-        productColors: { orderBy: { createdAt: "asc" } },
+      // The homepage cards only need storefront display and quick-add data.
+      // Avoid hydrating every product field and unrelated database columns.
+      select: {
+        id: true,
+        name: true,
+        brand: true,
+        category: true,
+        price: true,
+        description: true,
+        images: true,
+        inventory: true,
+        initialInventory: true,
+        customSizingEnabled: true,
+        fulfillmentTime: true,
+        preOrderEnabled: true,
+        sizeType: true,
+        optionGroups: true,
+        variants: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            stock: true,
+            initialStock: true,
+            size: true,
+            colorId: true,
+            color: { select: { id: true, name: true, hex: true } },
+          },
+        },
+        productColors: {
+          orderBy: { createdAt: "asc" },
+          select: { id: true, name: true, hex: true },
+        },
       },
     });
 
@@ -250,7 +279,7 @@ function SectionImage({ section, className = "" }) {
   const mobile = { x: 50, y: 50, zoom: 1, fit: "cover", brightness: 100, contrast: 100, saturation: 100, opacity: 100, blur: 0, ...(section?.copyLayout?.image?.mobile || {}) };
   const key = String(section?.key || "section").replace(/[^a-z0-9_-]/gi, "");
   const responsiveCss = `@media(max-width:767px){html:not([data-verane-editor-preview="true"]) .homepage-section-image-${key}{object-position:${mobile.x}% ${mobile.y}%!important;object-fit:${mobile.fit}!important;transform:scale(${mobile.zoom})!important;filter:brightness(${mobile.brightness}%) contrast(${mobile.contrast}%) saturate(${mobile.saturation}%) blur(${mobile.blur}px)!important;opacity:${mobile.opacity / 100}!important}html:not([data-verane-editor-preview="true"]) .homepage-overlay-${key}{opacity:${(mobile.overlayOpacity ?? 100) / 100}!important}}`;
-  return <><style>{responsiveCss}</style><picture className="absolute inset-0 block h-full w-full"><source media="(max-width: 767px)" srcSet={mobileImage || image} /><img src={image} alt={section?.title || "VÉRANE"} data-homepage-image="" data-homepage-section-image={key} className={`${className} homepage-section-image-${key}`} style={{ objectPosition: `${desktop.x}% ${desktop.y}%`, objectFit: desktop.fit, transform: `scale(${desktop.zoom})`, filter: `brightness(${desktop.brightness}%) contrast(${desktop.contrast}%) saturate(${desktop.saturation}%) blur(${desktop.blur}px)`, opacity: desktop.opacity / 100 }} /></picture></>;
+  return <><style>{responsiveCss}</style><picture className="absolute inset-0 block h-full w-full"><source media="(max-width: 767px)" srcSet={mobileImage || image} /><img src={image} alt={section?.title || "VÉRANE"} data-homepage-image="" data-homepage-section-image={key} loading={section?.key === "hero" ? "eager" : "lazy"} fetchPriority={section?.key === "hero" ? "high" : "auto"} decoding="async" className={`${className} homepage-section-image-${key}`} style={{ objectPosition: `${desktop.x}% ${desktop.y}%`, objectFit: desktop.fit, transform: `scale(${desktop.zoom})`, filter: `brightness(${desktop.brightness}%) contrast(${desktop.contrast}%) saturate(${desktop.saturation}%) blur(${desktop.blur}px)`, opacity: desktop.opacity / 100 }} /></picture></>;
 }
 
 /* =========================================================
