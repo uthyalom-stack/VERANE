@@ -33,7 +33,7 @@ async function serve(request, context, headOnly = false) {
   const key = parts.join("/");
 
   // Only product-upload objects are publicly readable through this route.
-  if (!key.startsWith("uploads/") || key.includes("..") || key.includes("\\\\")) {
+  if (!key.startsWith("uploads/") || key.includes("..") || key.includes("\\")) {
     return notFound();
   }
 
