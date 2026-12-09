@@ -340,8 +340,8 @@ function BrandPickupForm({
         type="button"
         disabled={saving}
         onClick={() => {
-          const normalizedContactName = contactName.trim().replace(/\\s+/g, " ");
-          if (!/^[\\p{L}]+(?:\\s+[\\p{L}]+)+$/u.test(normalizedContactName)) {
+          const normalizedContactName = contactName.trim().replace(/\s+/g, " ");
+          if (!/^[\p{L}]+(?:\s+[\p{L}]+)+$/u.test(normalizedContactName)) {
             setContactNameError("Enter a real first and last name. Remove numbers and symbols.");
             return;
           }
