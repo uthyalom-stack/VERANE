@@ -132,6 +132,7 @@ export async function POST(request) {
         width: parcelDetails.width,
         height: parcelDetails.height,
       },
+      pickupBrand,
     });
 
     if (!rateResult.couriers || rateResult.couriers.length === 0) {
