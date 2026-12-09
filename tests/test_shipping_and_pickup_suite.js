@@ -379,6 +379,9 @@ async function runTests() {
   console.log("✓ 4.3e Shipbubble status=failed correctly rejects address validation");
 
   // TEST 4.3f: Shipbubble global validation receives the complete sender address
+  // Force live-mode code path so the request reaches the mocked fetch implementation.
+  process.env.NODE_ENV = "production";
+  process.env.SHIPBUBBLE_MOCK_MODE = "false";
   let capturedValidationPayload = null;
   const addressPayloadFetch = global.fetch;
   global.fetch = async (url, opts) => {
