@@ -378,6 +378,42 @@ async function runTests() {
   process.env.SHIPBUBBLE_MOCK_MODE = "true";
   console.log("✓ 4.3e Shipbubble status=failed correctly rejects address validation");
 
+  // TEST 4.3f: Shipbubble global validation receives the complete sender address
+  let capturedValidationPayload = null;
+  const addressPayloadFetch = global.fetch;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/shipping/address/validate")) {
+      capturedValidationPayload = JSON.parse(opts.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ status: "success", data: { address_code: 12345678 } }),
+      };
+    }
+    return addressPayloadFetch(url, opts);
+  };
+  await resolveShipbubbleAddressCode({
+    name: "UTHY LUXURY Atelier",
+    email: "orders@uthy.example",
+    phone: "+2348111111111",
+    address: "Suite 4, Victoria Island",
+    city: "Victoria Island",
+    state: "Lagos",
+    country: "Nigeria",
+  });
+  assert.strictEqual(
+    capturedValidationPayload.address,
+    "Suite 4, Victoria Island, Lagos, Nigeria",
+    "Shipbubble validation address contains street, city, state and country in one field"
+  );
+  assert.strictEqual("city" in capturedValidationPayload, false, "Undocumented city property is not sent");
+  assert.strictEqual("state" in capturedValidationPayload, false, "Undocumented state property is not sent");
+  assert.strictEqual("country" in capturedValidationPayload, false, "Undocumented country property is not sent");
+  global.fetch = addressPayloadFetch;
+  process.env.NODE_ENV = "test";
+  process.env.SHIPBUBBLE_MOCK_MODE = "true";
+  console.log("✓ 4.3f Complete sender address matches Shipbubble's documented validation payload");
+
 
   // TEST 4.3b: Customer destination dynamic address code resolution and fetch_rates payload verification
   const customerDestination = {
