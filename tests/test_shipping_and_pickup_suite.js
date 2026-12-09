@@ -55,12 +55,14 @@ async function runTests() {
   // Seed site settings for pickup address and operating parameters
   db.siteSettings.push(
     { key: "uthyPickupAddress", value: "UTHY LUXURY Atelier, Victoria Island, Lagos" },
+    { key: "uthyPickupContactName", value: "Aisha Adewole" },
     { key: "uthyImmediatePickupEnabled", value: "true" },
     { key: "uthyPickupInstructions", value: "Show ID upon arrival." },
     { key: "uthyPickupLeadDays", value: "2" },
     { key: "uthyPickupAllowedDays", value: '["MON", "TUE", "WED", "THU", "FRI", "SAT"]' },
 
     { key: "alomzieePickupAddress", value: "ALOMZIEE FOOTIES Boutique, Ikoyi, Lagos" },
+    { key: "alomzieePickupContactName", value: "Bola Adeyemi" },
     { key: "alomzieeImmediatePickupEnabled", value: "false" },
     { key: "alomzieePickupInstructions", value: "Show receipt upon arrival." },
     { key: "alomzieePickupLeadDays", value: "2" },
@@ -378,6 +380,45 @@ async function runTests() {
   process.env.SHIPBUBBLE_MOCK_MODE = "true";
   console.log("✓ 4.3e Shipbubble status=failed correctly rejects address validation");
 
+  // TEST 4.3f: Shipbubble global validation receives the complete sender address
+  // Force live-mode code path so the request reaches the mocked fetch implementation.
+  process.env.NODE_ENV = "production";
+  process.env.SHIPBUBBLE_MOCK_MODE = "false";
+  let capturedValidationPayload = null;
+  const addressPayloadFetch = global.fetch;
+  global.fetch = async (url, opts) => {
+    if (String(url).includes("/shipping/address/validate")) {
+      capturedValidationPayload = JSON.parse(opts.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ status: "success", data: { address_code: 12345678 } }),
+      };
+    }
+    return addressPayloadFetch(url, opts);
+  };
+  await resolveShipbubbleAddressCode({
+    name: "UTHY LUXURY Atelier",
+    email: "orders@uthy.example",
+    phone: "+2348111111111",
+    address: "Suite 4, Victoria Island",
+    city: "Victoria Island",
+    state: "Lagos",
+    country: "Nigeria",
+  });
+  assert.strictEqual(
+    capturedValidationPayload.address,
+    "Suite 4, Victoria Island, Lagos, Nigeria",
+    "Shipbubble validation address contains street, city, state and country in one field"
+  );
+  assert.strictEqual("city" in capturedValidationPayload, false, "Undocumented city property is not sent");
+  assert.strictEqual("state" in capturedValidationPayload, false, "Undocumented state property is not sent");
+  assert.strictEqual("country" in capturedValidationPayload, false, "Undocumented country property is not sent");
+  global.fetch = addressPayloadFetch;
+  process.env.NODE_ENV = "test";
+  process.env.SHIPBUBBLE_MOCK_MODE = "true";
+  console.log("✓ 4.3f Complete sender address matches Shipbubble's documented validation payload");
+
 
   // TEST 4.3b: Customer destination dynamic address code resolution and fetch_rates payload verification
   const customerDestination = {
@@ -498,6 +539,7 @@ async function runTests() {
     { key: "uthyShipbubbleOriginState", value: "Lagos" },
     { key: "uthyShipbubbleOriginCity", value: "Victoria Island" },
     { key: "uthyShipbubbleOriginStreet", value: "10 UTHY Way, VI, Lagos" },
+    { key: "uthyPickupContactName", value: "Aisha Adewole" },
 
     { key: "alomzieeShipbubbleOriginName", value: "ALOMZIEE FOOTIES Hub" },
     { key: "alomzieeShipbubbleOriginEmail", value: "alomziee_shipping@verane.com" },
@@ -505,19 +547,36 @@ async function runTests() {
     { key: "alomzieeShipbubbleOriginCountry", value: "Nigeria" },
     { key: "alomzieeShipbubbleOriginState", value: "Lagos" },
     { key: "alomzieeShipbubbleOriginCity", value: "Ikoyi" },
-    { key: "alomzieeShipbubbleOriginStreet", value: "20 ALOMZIEE Street, Ikoyi, Lagos" }
+    { key: "alomzieeShipbubbleOriginStreet", value: "20 ALOMZIEE Street, Ikoyi, Lagos" },
+    { key: "alomzieePickupContactName", value: "Bola Adeyemi" }
   );
 
   process.env.NODE_ENV = "production";
   process.env.SHIPBUBBLE_MOCK_MODE = "false";
 
   const uthyOrigin = await getShipbubbleOriginAddress("UTHY");
-  assert.strictEqual(uthyOrigin.name, "UTHY LUXURY Atelier", "UTHY brand origin name resolves correctly");
+  assert.strictEqual(uthyOrigin.name, "Aisha Adewole", "UTHY Shipbubble sender uses its configured pickup contact person");
   assert.strictEqual(uthyOrigin.city, "Victoria Island", "UTHY brand origin city resolves correctly");
 
   const alomzieeOrigin = await getShipbubbleOriginAddress("ALOMZIEE");
-  assert.strictEqual(alomzieeOrigin.name, "ALOMZIEE FOOTIES Hub", "ALOMZIEE brand origin name resolves correctly");
+  assert.strictEqual(alomzieeOrigin.name, "Bola Adeyemi", "ALOMZIEE Shipbubble sender uses its own configured pickup contact person");
   assert.strictEqual(alomzieeOrigin.city, "Ikoyi", "ALOMZIEE brand origin city resolves correctly");
+
+  // Brand-specific sender resolution must not fall back to another brand's contact name.
+  db.siteSettings = db.siteSettings.filter((setting) => setting.key !== "alomzieePickupContactName");
+  await assert.rejects(
+    async () => getShipbubbleOriginAddress("ALOMZIEE"),
+    /incomplete or not configured/,
+    "ALOMZIEE cannot silently reuse UTHY's pickup contact name"
+  );
+
+  // Contact names containing numbers or symbols are rejected before calling Shipbubble.
+  db.siteSettings.push({ key: "alomzieePickupContactName", value: "Bola Adeyemi 2!" });
+  await assert.rejects(
+    async () => getShipbubbleOriginAddress("ALOMZIEE"),
+    /full name using letters and spaces only/,
+    "Shipbubble sender contact must be a full name with letters and spaces only"
+  );
 
   process.env.NODE_ENV = "test";
   process.env.SHIPBUBBLE_MOCK_MODE = "true";

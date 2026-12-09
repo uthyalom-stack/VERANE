@@ -144,7 +144,8 @@ function HomeDeliveryForm({
       {/* DISPATCH ORIGIN ADDRESS */}
       <div>
         <h3 className="text-base font-black text-amber-400 mb-1">Physical Dispatch Origin</h3>
-        <p className="text-xs text-neutral-500 mb-5">The physical origin address used to quote live Shipbubble courier rates and generate waybill labels.</p>
+        <p className="text-xs text-neutral-500 mb-2">The physical origin address used to quote live Shipbubble courier rates and generate waybill labels.</p>
+        <p className="text-xs text-amber-200/80 mb-5">Shipbubble requires a person's full name as the sender. The sender contact is taken from <strong>Pickup Settings → Pickup Contact Person Name</strong>, not this business/store name field. Use a real first and last name with letters and spaces only.</p>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
