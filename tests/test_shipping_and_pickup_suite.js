@@ -582,6 +582,122 @@ async function runTests() {
   process.env.SHIPBUBBLE_MOCK_MODE = "true";
   console.log("✓ 4.5 Brand-scoped Home Delivery origin address resolution verified");
 
+  // TEST 4.6: Brand-specific package category takes precedence over the legacy global category.
+  process.env.NODE_ENV = "production";
+  process.env.SHIPBUBBLE_MOCK_MODE = "false";
+  process.env.SHIPBUBBLE_API_KEY = "sb_test_category_key";
+  delete process.env.SHIPBUBBLE_CATEGORY_ID;
+  db.siteSettings.push(
+    { key: "shipbubbleCategoryId", value: "98246239" },
+    { key: "alomzieeShipbubbleCategoryId", value: "90097994" }
+  );
+  const categoryFetchOriginal = global.fetch;
+  global.fetch = async (url) => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      status: "success",
+      data: [
+        { category_id: 98246239, category: "Fashion wears" },
+        { category_id: 90097994, category: "Accessories" },
+      ],
+    }),
+  });
+  const alomzieeCategory = await getShipbubbleCategoryId("ALOMZIEE");
+  assert.strictEqual(alomzieeCategory, 90097994, "ALOMZIEE category takes precedence over the legacy global category");
+  global.fetch = categoryFetchOriginal;
+  db.siteSettings = db.siteSettings.filter((setting) =>
+    !["shipbubbleCategoryId", "alomzieeShipbubbleCategoryId"].includes(setting.key)
+  );
+
+  // TEST 4.7: If Shipbubble rejects a stale category, rates are retried once with Fashion wears.
+  process.env.SHIPBUBBLE_CATEGORY_ID = "90097994";
+  const attemptedRateCategories = [];
+  const makeShipbubbleResponse = (status, data) => ({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => data,
+    clone() {
+      return makeShipbubbleResponse(status, data);
+    },
+  });
+  global.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.includes("/shipping/address/validate")) {
+      return makeShipbubbleResponse(200, {
+        status: "success",
+        data: { address_code: "addr_test_valid" },
+      });
+    }
+    if (target.includes("/shipping/labels/categories")) {
+      return makeShipbubbleResponse(200, {
+        status: "success",
+        data: [
+          { category_id: 98246239, category: "Fashion wears" },
+          { category_id: 90097994, category: "Accessories" },
+        ],
+      });
+    }
+    if (target.includes("/shipping/fetch_rates")) {
+      const requestPayload = JSON.parse(options.body);
+      attemptedRateCategories.push(requestPayload.category_id);
+      if (requestPayload.category_id === 90097994) {
+        return makeShipbubbleResponse(422, {
+          status: "failed",
+          message: "Invalid package category selected",
+        });
+      }
+      return makeShipbubbleResponse(200, {
+        status: "success",
+        data: {
+          request_token: "req_category_fallback",
+          couriers: [{
+            courier_id: "cour_test",
+            courier_name: "Test Courier",
+            service_code: "test_service",
+            service_type: "pickup",
+            rate_card_amount: 2500,
+            total: 2500,
+          }],
+        },
+      });
+    }
+    throw new Error("Unexpected Shipbubble test URL: " + target);
+  };
+
+  const categoryFallbackRates = await fetchShipbubbleRates({
+    pickupBrand: "ALOMZIEE",
+    senderAddress: {
+      name: "Bola Adeyemi",
+      email: "shipping@example.com",
+      phone: "+2348123456789",
+      address: "20 ALOMZIEE Street",
+      city: "Ikoyi",
+      state: "Lagos",
+      country: "Nigeria",
+    },
+    receiverAddress: {
+      name: "Jane Doe",
+      email: "jane@example.com",
+      phone: "+2348012345678",
+      address: "45 Allen Avenue",
+      city: "Ikeja",
+      state: "Lagos",
+      country: "Nigeria",
+    },
+    packageItems: [{ name: "Handmade Footwear", unit_weight: 1, unit_amount: 50000, quantity: 1 }],
+    packageDimension: { length: 20, width: 20, height: 10 },
+  });
+  assert.deepStrictEqual(attemptedRateCategories, [90097994, 98246239], "Rejected category is retried once with Fashion wears");
+  assert.strictEqual(categoryFallbackRates.request_token, "req_category_fallback");
+  assert.strictEqual(categoryFallbackRates.couriers.length, 1);
+  global.fetch = categoryFetchOriginal;
+  delete process.env.SHIPBUBBLE_CATEGORY_ID;
+  delete process.env.SHIPBUBBLE_API_KEY;
+  process.env.NODE_ENV = "test";
+  process.env.SHIPBUBBLE_MOCK_MODE = "true";
+  console.log("✓ 4.6 Brand-specific category precedence and 4.7 rejected-category fallback verified");
+
   // 5. Geoapify + Photon Nigeria Fallback Address Search & Gate Isolation
   console.log("\n--- TEST GROUP 5: Geoapify & Photon Address Autocomplete Pipeline ---");
 
