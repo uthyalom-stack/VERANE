@@ -137,6 +137,7 @@ function BrandPickupForm({
   const [locationName, setLocationName] = useState(initialLocationName || "");
   const [address, setAddress] = useState(initialAddress || "");
   const [contactName, setContactName] = useState(initialContactName || "");
+  const [contactNameError, setContactNameError] = useState("");
   const [contactPhone, setContactPhone] = useState(initialContactPhone || "");
   const [immediate, setImmediate] = useState(Boolean(initialImmediate));
   const [instructions, setInstructions] = useState(initialInstructions || "");
@@ -186,13 +187,18 @@ function BrandPickupForm({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-white mb-1">Pickup Contact Person Name</label>
+            <label className="block text-xs font-bold text-white mb-1">Pickup Contact Person Full Name</label>
             <input
               value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              placeholder="e.g. Atelier Concierge"
+              onChange={(e) => {
+                setContactName(e.target.value);
+                setContactNameError("");
+              }}
+              placeholder="e.g. Aisha Adewole"
               className={inputClass}
             />
+            <p className="mt-1 text-[10px] text-neutral-500">Enter a real first and last name using letters and spaces only. Shipbubble uses this as the dispatch sender name.</p>
+            {contactNameError && <p className="mt-1 text-xs text-red-400">{contactNameError}</p>}
           </div>
         </div>
 
@@ -333,11 +339,17 @@ function BrandPickupForm({
       <button
         type="button"
         disabled={saving}
-        onClick={() =>
+        onClick={() => {
+          const normalizedContactName = contactName.trim().replace(/\\s+/g, " ");
+          if (!/^[\\p{L}]+(?:\\s+[\\p{L}]+)+$/u.test(normalizedContactName)) {
+            setContactNameError("Enter a real first and last name. Remove numbers and symbols.");
+            return;
+          }
+          setContactNameError("");
           onSave({
             [`${prefix}PickupLocationName`]: locationName,
             [`${prefix}PickupAddress`]: address,
-            [`${prefix}PickupContactName`]: contactName,
+            [`${prefix}PickupContactName`]: normalizedContactName,
             [`${prefix}PickupContactPhone`]: contactPhone,
             [`${prefix}ImmediatePickupEnabled`]: String(immediate),
             [`${prefix}PickupInstructions`]: instructions,
@@ -345,8 +357,8 @@ function BrandPickupForm({
             [`${prefix}PickupMaxDays`]: String(maxDays),
             [`${prefix}PickupLeadDays`]: String(leadDays),
             [`${prefix}PickupAllowedDays`]: allowedDays,
-          })
-        }
+          });
+        }}
         className="bg-amber-400 text-black px-6 py-3 rounded-full text-xs font-black uppercase hover:bg-amber-300 transition disabled:opacity-50"
       >
         {saving ? "Saving..." : `Save ${brandName} Pickup Settings`}
