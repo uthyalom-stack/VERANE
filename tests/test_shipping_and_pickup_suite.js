@@ -55,12 +55,14 @@ async function runTests() {
   // Seed site settings for pickup address and operating parameters
   db.siteSettings.push(
     { key: "uthyPickupAddress", value: "UTHY LUXURY Atelier, Victoria Island, Lagos" },
+    { key: "uthyPickupContactName", value: "Aisha Adewole" },
     { key: "uthyImmediatePickupEnabled", value: "true" },
     { key: "uthyPickupInstructions", value: "Show ID upon arrival." },
     { key: "uthyPickupLeadDays", value: "2" },
     { key: "uthyPickupAllowedDays", value: '["MON", "TUE", "WED", "THU", "FRI", "SAT"]' },
 
     { key: "alomzieePickupAddress", value: "ALOMZIEE FOOTIES Boutique, Ikoyi, Lagos" },
+    { key: "alomzieePickupContactName", value: "Bola Adeyemi" },
     { key: "alomzieeImmediatePickupEnabled", value: "false" },
     { key: "alomzieePickupInstructions", value: "Show receipt upon arrival." },
     { key: "alomzieePickupLeadDays", value: "2" },
@@ -322,6 +324,7 @@ async function runTests() {
   const dynamicOrigin = await getShipbubbleOriginAddress();
   assert.strictEqual(dynamicOrigin.state, "Lagos", "Dynamic origin state loaded correctly");
   assert.ok(dynamicOrigin.city, "Dynamic origin city loaded correctly");
+  assert.strictEqual(dynamicOrigin.name, "Aisha Adewole", "Shipbubble sender uses the pickup contact person's full name, not the store name");
 
   const originAddressCode = await resolveShipbubbleAddressCode(dynamicOrigin);
   assert.ok(originAddressCode.startsWith("addr_"), "Dynamic origin physical address resolves to Shipbubble address_code");
@@ -537,6 +540,7 @@ async function runTests() {
     { key: "uthyShipbubbleOriginState", value: "Lagos" },
     { key: "uthyShipbubbleOriginCity", value: "Victoria Island" },
     { key: "uthyShipbubbleOriginStreet", value: "10 UTHY Way, VI, Lagos" },
+    { key: "uthyPickupContactName", value: "Aisha Adewole" },
 
     { key: "alomzieeShipbubbleOriginName", value: "ALOMZIEE FOOTIES Hub" },
     { key: "alomzieeShipbubbleOriginEmail", value: "alomziee_shipping@verane.com" },
@@ -544,19 +548,36 @@ async function runTests() {
     { key: "alomzieeShipbubbleOriginCountry", value: "Nigeria" },
     { key: "alomzieeShipbubbleOriginState", value: "Lagos" },
     { key: "alomzieeShipbubbleOriginCity", value: "Ikoyi" },
-    { key: "alomzieeShipbubbleOriginStreet", value: "20 ALOMZIEE Street, Ikoyi, Lagos" }
+    { key: "alomzieeShipbubbleOriginStreet", value: "20 ALOMZIEE Street, Ikoyi, Lagos" },
+    { key: "alomzieePickupContactName", value: "Bola Adeyemi" }
   );
 
   process.env.NODE_ENV = "production";
   process.env.SHIPBUBBLE_MOCK_MODE = "false";
 
   const uthyOrigin = await getShipbubbleOriginAddress("UTHY");
-  assert.strictEqual(uthyOrigin.name, "UTHY LUXURY Atelier", "UTHY brand origin name resolves correctly");
+  assert.strictEqual(uthyOrigin.name, "Aisha Adewole", "UTHY Shipbubble sender uses its configured pickup contact person");
   assert.strictEqual(uthyOrigin.city, "Victoria Island", "UTHY brand origin city resolves correctly");
 
   const alomzieeOrigin = await getShipbubbleOriginAddress("ALOMZIEE");
-  assert.strictEqual(alomzieeOrigin.name, "ALOMZIEE FOOTIES Hub", "ALOMZIEE brand origin name resolves correctly");
+  assert.strictEqual(alomzieeOrigin.name, "Bola Adeyemi", "ALOMZIEE Shipbubble sender uses its own configured pickup contact person");
   assert.strictEqual(alomzieeOrigin.city, "Ikoyi", "ALOMZIEE brand origin city resolves correctly");
+
+  // Brand-specific sender resolution must not fall back to another brand's contact name.
+  db.siteSettings = db.siteSettings.filter((setting) => setting.key !== "alomzieePickupContactName");
+  await assert.rejects(
+    async () => getShipbubbleOriginAddress("ALOMZIEE"),
+    /incomplete or not configured/,
+    "ALOMZIEE cannot silently reuse UTHY's pickup contact name"
+  );
+
+  // Contact names containing numbers or symbols are rejected before calling Shipbubble.
+  db.siteSettings.push({ key: "alomzieePickupContactName", value: "Bola Adeyemi 2!" });
+  await assert.rejects(
+    async () => getShipbubbleOriginAddress("ALOMZIEE"),
+    /full name using letters and spaces only/,
+    "Shipbubble sender contact must be a full name with letters and spaces only"
+  );
 
   process.env.NODE_ENV = "test";
   process.env.SHIPBUBBLE_MOCK_MODE = "true";
