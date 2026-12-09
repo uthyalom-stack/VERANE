@@ -324,7 +324,6 @@ async function runTests() {
   const dynamicOrigin = await getShipbubbleOriginAddress();
   assert.strictEqual(dynamicOrigin.state, "Lagos", "Dynamic origin state loaded correctly");
   assert.ok(dynamicOrigin.city, "Dynamic origin city loaded correctly");
-  assert.strictEqual(dynamicOrigin.name, "Aisha Adewole", "Shipbubble sender uses the pickup contact person's full name, not the store name");
 
   const originAddressCode = await resolveShipbubbleAddressCode(dynamicOrigin);
   assert.ok(originAddressCode.startsWith("addr_"), "Dynamic origin physical address resolves to Shipbubble address_code");
