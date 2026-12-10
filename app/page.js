@@ -1,7 +1,7 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
 import SiteFooter from "@/components/SiteFooter";
-import StorefrontProductCard from "@/components/storefront/ProductCard";
+import StorefrontProductRail from "@/components/storefront/ProductRail";
 import { getSeasonalPreset } from "@/lib/seasonal-themes";
 
 export const dynamic = "force-dynamic";
@@ -282,67 +282,6 @@ function SectionImage({ section, className = "" }) {
   return <><style>{responsiveCss}</style><picture className="absolute inset-0 block h-full w-full"><source media="(max-width: 767px)" srcSet={mobileImage || image} /><img src={image} alt={section?.title || "VÉRANE"} data-homepage-image="" data-homepage-section-image={key} loading={section?.key === "hero" ? "eager" : "lazy"} fetchPriority={section?.key === "hero" ? "high" : "auto"} decoding="async" className={`${className} homepage-section-image-${key}`} style={{ objectPosition: `${desktop.x}% ${desktop.y}%`, objectFit: desktop.fit, transform: `scale(${desktop.zoom})`, filter: `brightness(${desktop.brightness}%) contrast(${desktop.contrast}%) saturate(${desktop.saturation}%) blur(${desktop.blur}px)`, opacity: desktop.opacity / 100 }} /></picture></>;
 }
 
-/* =========================================================
-   HORIZONTAL PRODUCT RAIL
-========================================================= */
-
-function ProductRail({
-  products,
-  variantMode = "standard",
-  emptyText = "No products available yet.",
-}) {
-  if (!products.length) {
-    return (
-      <div className="rounded-2xl border border-dashed border-white/10 bg-neutral-950/40 px-6 py-16 text-center">
-        <p className="text-sm font-light text-neutral-500">
-          {emptyText}
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative">
-      <div
-        className="
-          flex
-          gap-4
-          md:gap-6
-          overflow-x-auto
-          snap-x
-          snap-mandatory
-          pb-6
-          pr-5
-          scrollbar-hide
-          overscroll-x-contain
-        "
-        style={{
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        {products.map((product) => (
-          <div
-            key={product.id}
-            className="shrink-0 snap-start w-[72vw] sm:w-[42vw] md:w-[30vw] lg:w-[23vw]"
-          >
-            <StorefrontProductCard
-              product={product}
-              variant={variantMode}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-3 flex items-center gap-3 text-[9px] uppercase tracking-luxury text-neutral-500">
-        <span className="h-px w-8 bg-amber-400/40" />
-        <span>Swipe to explore atelier pieces</span>
-        <span className="text-amber-400">→</span>
-      </div>
-    </div>
-  );
-}
-
 export default async function HomePage() {
   const [sections, products, seasonalTheme] = await Promise.all([
     getHomepageSections(),
@@ -508,7 +447,7 @@ export default async function HomePage() {
             )}
           </div>
 
-          <ProductRail
+          <StorefrontProductRail
             products={selectedProducts}
             variantMode="standard"
             emptyText="Products will appear here once added from the admin."
@@ -587,7 +526,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <ProductRail
+            <StorefrontProductRail
               products={uthyProducts}
               variantMode="uthy"
               emptyText="UTHY products will appear here once added."
@@ -670,7 +609,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <ProductRail
+            <StorefrontProductRail
               products={alomzieeProducts}
               variantMode="alomziee"
               emptyText="ALOMZIEE products will appear here once added."
@@ -813,7 +752,7 @@ export default async function HomePage() {
             )}
           </div>
 
-          <ProductRail
+          <StorefrontProductRail
             products={newArrivals}
             variantMode="standard"
             emptyText="New arrivals will appear here once products are added."
